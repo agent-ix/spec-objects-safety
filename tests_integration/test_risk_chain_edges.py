@@ -215,7 +215,7 @@ def requirement(root, rid, kind, edge, target):
     (root / f"{rid}.md").write_text(_with_edges(text, [(edge, target)]))
 
 
-def validate(root, *flags, extra_modules=()):
+def validate(root, *flags):
     return subprocess.run(
         [
             _quire(),
@@ -226,9 +226,13 @@ def validate(root, *flags, extra_modules=()):
             str(_module("spec_artifacts_iso")),
             "--module",
             str(_module("spec_objects_security")),
+            # spec-objects-security imports from the next two modules.
+            "--module",
+            str(_module("spec_objects_architecture")),
+            "--module",
+            str(_module("spec_artifacts_process")),
             "--module",
             str(PACKAGE_ROOT),
-            *[arg for m in extra_modules for arg in ("--module", str(_module(m)))],
             str(root),
         ],
         capture_output=True,
@@ -1173,22 +1177,45 @@ def test_a_verification_recording_a_failing_result_still_satisfies_the_relation(
     result = validate(tmp_path)
     for check in CONTROL_CHECKS:
         assert findings(result, check) == [], result.stderr
-    # No module key records or reads the result.
+    # The failing result draws no finding on either verifying document.
+    named = [
+        line
+        for line in result.stderr.splitlines()
+        if "TC-901" in line or "IT-901" in line
+    ]
+    assert named == [], named
     manifest = yaml.safe_load((PACKAGE_ROOT / "manifest.yaml").read_text())
+    # No relation, from either side, selects on a result. `tension` alone
+    # selects on `status`, its own authored disposition.
+    selecting_on_a_result = {
+        relation["from"]
+        for relation in manifest["traceability"]["required_relations"]
+        if relation.get("where", {}).get("field")
+        in {"status", "result", "passed", "verified", "effective"}
+    }
+    assert selecting_on_a_result == {"tension"}, selecting_on_a_result
+    # Nor do the control relations or the plan's verification table record one.
+    plan_type = next(
+        t for t in manifest["object_types"] if t["name"] == "risk_management_plan"
+    )
+    plan_tables = plan_type["body_extraction"]["yield_pattern"]["match"]
     names = set()
 
     def walk(node):
         if isinstance(node, dict):
             for key, value in node.items():
-                names.add(key)
-                if key in ("field", "fields") and isinstance(value, (str, list)):
-                    names.update([value] if isinstance(value, str) else value)
+                names.add(key.lower())
+                if key in ("field", "fields", "columns"):
+                    values = [value] if isinstance(value, str) else value
+                    names.update(v.lower() for v in values)
                 walk(value)
         elif isinstance(node, list):
             for item in node:
                 walk(item)
 
-    walk(manifest)
+    walk(list(_control_relations().values()))
+    walk(plan_tables["control_verification"])
+    assert {"when_any", "applies to"} <= names, names
     assert not names & {"status", "result", "passed", "verified", "effective"}
 
 
@@ -1233,17 +1260,13 @@ def _failure_mode_to_part(root, target):
 @pytest.mark.trace("TC-114", "FR-010-AC-2")
 def test_a_failure_mode_may_reference_a_part(tmp_path):
     _failure_mode_to_part(tmp_path, "scoring_engine")
-    clean_of_edge_errors(
-        validate(tmp_path, extra_modules=("spec_objects_architecture",))
-    )
+    clean_of_edge_errors(validate(tmp_path))
 
 
 @pytest.mark.trace("TC-114", "FR-010-AC-2")
 def test_a_failure_mode_reference_to_an_undeclared_part_is_dangling(tmp_path):
     _failure_mode_to_part(tmp_path, "no_such_part")
-    result = validate(
-        tmp_path, "--strict", extra_modules=("spec_objects_architecture",)
-    )
+    result = validate(tmp_path, "--strict")
     assert result.returncode != 0, result.stderr
     line = next(iter(findings(result, "dangling-reference")), "")
     assert "FM-001.md" in line and "no_such_part" in line, line
