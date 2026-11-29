@@ -4,10 +4,9 @@ FR-107), their skeletons and their negative fixtures.
 
 Record assertions are over hand-built records for the module-specific keys, as
 `test_risk_chain.py` does. Document assertions run filled copies of the shipped
-skeletons through the engine. The cross-row rules of a policy, the checks of a
-reference's far end, and the reports of FR-102, FR-105 and FR-107 are not here:
-the engine's table assertions cannot state the first, a required relation
-cannot test the second, and the third is the quoin report.
+skeletons through the engine. The checks of a reference's far end and the
+reports of FR-102, FR-105 and FR-107 are not here: a required relation cannot
+test the first, and the second is the quoin report.
 """
 
 from __future__ import annotations
@@ -182,6 +181,83 @@ def test_a_three_by_three_policy_with_two_regions_outside_validates(
     assert sum(r["outside_acceptable"] for r in REGIONS) == 2
     result = validate_text(quire_engine, "acceptability_policy", filled_policy())
     assert result["is_valid"], result["errors"]
+
+
+def policy_errors(quire_engine, text) -> list[str]:
+    result = validate_text(quire_engine, "acceptability_policy", text)
+    assert not result["is_valid"]
+    return [e["message"] for e in result["errors"]]
+
+
+def cell_row(cell) -> str:
+    return f"| {cell['severity']} | {cell['probability']} | {cell['region']} |"
+
+
+def pairing(cell) -> str:
+    return f"Severity '{cell['severity']}', Probability '{cell['probability']}'"
+
+
+@pytest.mark.trace("FR-101-AC-3")
+def test_a_missing_cell_fails_naming_the_severity_and_probability_pairing(
+    quire_engine,
+):
+    removed = CELLS[4]
+    text = filled_policy().replace(f"{cell_row(removed)}\n", "")
+    assert cell_row(removed) not in text
+
+    (message,) = policy_errors(quire_engine, text)
+    assert f"no row for the combination {pairing(removed)}" in message
+
+
+@pytest.mark.trace("FR-101-AC-4")
+def test_a_duplicated_pairing_fails_naming_it(quire_engine):
+    repeated = cell_row(CELLS[4])
+    text = filled_policy().replace(repeated, f"{repeated}\n{repeated}")
+
+    (message,) = policy_errors(quire_engine, text)
+    assert f"more than one row for the combination {pairing(CELLS[4])}" in message
+
+
+@pytest.mark.trace("FR-101-AC-4")
+def test_a_cell_naming_an_unlisted_region_fails_naming_its_pairing(quire_engine):
+    cell = CELLS[4]
+    text = filled_policy().replace(
+        cell_row(cell), cell_row(dict(cell, region="tolerated"))
+    )
+
+    (message,) = policy_errors(quire_engine, text)
+    assert "value 'tolerated' is not listed" in message
+    assert f"(row has {pairing(cell)})" in message
+
+
+@pytest.mark.trace("FR-101-AC-5")
+@pytest.mark.parametrize(
+    "column,level",
+    [("Severity level", SEVERITIES[0]), ("Probability level", PROBABILITIES[0])],
+)
+def test_a_document_repeating_a_level_name_fails_naming_the_level(
+    quire_engine, column, level
+):
+    row = f"| {level} |\n"
+    text = filled_policy()
+    assert text.count(row) == 1
+
+    (message,) = policy_errors(quire_engine, text.replace(row, row * 2))
+    assert f"more than one row for the combination {column} '{level}'" in message
+
+
+@pytest.mark.trace("FR-101-AC-9")
+def test_a_region_listed_twice_with_contradictory_flags_fails_naming_it(
+    quire_engine,
+):
+    row = "| acceptable | false |\n"
+    text = filled_policy()
+    assert text.count(row) == 1
+
+    (message,) = policy_errors(
+        quire_engine, text.replace(row, f"{row}| acceptable | true |\n")
+    )
+    assert "more than one row for the combination Region 'acceptable'" in message
 
 
 @pytest.mark.trace("FR-101-AC-5")
