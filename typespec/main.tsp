@@ -533,7 +533,7 @@ model PolicyCell {
  * and the region of each pairing. A level name is listed once per list.
  * Whether every pairing has exactly one cell naming a listed region is a
  * cross-row rule a JSON Schema cannot state; it is checked over the document
- * by the engine's table assertions once they can (see the manifest).
+ * by the engine's `key_product` table assertion (see the manifest).
  */
 @extension("additionalProperties", false)
 model PolicyTable {

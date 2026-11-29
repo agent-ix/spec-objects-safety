@@ -389,12 +389,12 @@ object_types:
 # regions flagged `false`; any number of regions may be flagged `true`.
 #
 # What the engine's table assertions check here: every table is present with
-# its exact columns, no cell is an unfilled placeholder, and every
-# `outside_acceptable` is `true` or `false`. A rule across rows (every
-# severity and probability pairing has exactly one cell, a cell names a listed
-# region, a level is not repeated) is a cross-table rule the assertions cannot
-# state; the emitted schema carries the part a schema can (`uniqueItems` on the
-# level lists) and the rest waits on an engine assertion.
+# its exact columns, no cell is an unfilled placeholder, every
+# `outside_acceptable` is `true` or `false`, and across tables (`key_product`
+# on the cells) every severity and probability pairing has exactly one cell,
+# which names a listed level of each and a listed region. A repeated level name
+# is refused by the emitted schema (`uniqueItems` on the level lists), not by
+# a table assertion.
 - name: acceptability_policy
   data_schema:
     schema: schemas/AcceptabilityPolicy.json
@@ -451,6 +451,12 @@ object_types:
               Severity: '^[^<>\s][^<>]*$'
               Probability: '^[^<>\s][^<>]*$'
               Region: '^[^<>\s][^<>]*$'
+            key_product:
+              keys:
+                Severity: { section: Severity levels, column: Severity level }
+                Probability: { section: Probability levels, column: Probability level }
+              references:
+                Region: { section: Regions, column: Region }
         properties:
           from: section_body
           after_heading: Properties
