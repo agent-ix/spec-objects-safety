@@ -1,3 +1,7 @@
+---
+type: how-to
+---
+
 # How to record a requirement tension
 
 Use a tension record when two requirements cannot both be satisfied as written.
@@ -7,18 +11,13 @@ conflict is acceptable.
 
 ## Prerequisites
 
-- The `tension` type is on the `main` branch of this repository and is not in
-  any release. The v0.9.0 module, which `quoin module ensure-defaults`
-  installs, reports `unknown type 'tension'`. Use a checkout of `main` for the
-  safety module:
+- Use the safety module from a checkout of this repository, not the installed
+  default module:
 
   ```sh
   git clone https://github.com/agent-ix/spec-objects-safety.git
   ```
-
-  With `main`, Quire CLI 0.53.5 prints `UnknownEdgeType` warnings for
-  `conflicts_with` and `resolved_by`. The checks below still run.
-- Install Quire CLI 0.53.5 and make the ISO, safety, architecture, business, and security
+- Install Quire and make the ISO, safety, architecture, business, and security
   modules available to it. The shared registry lets validation resolve the
   edge verbs and cross-module object roles declared by those modules.
 - Each `--module` path below points to the module package directory that
@@ -26,6 +25,12 @@ conflict is acceptable.
 - Keep both source requirements in the same corpus or load their repositories
   together so the links can be resolved.
 - Choose a unique document ID for the tension.
+
+Follow these steps:
+
+1. Write the record.
+2. Resolve or accept the conflict.
+3. Verify the record.
 
 ## Write the record
 
@@ -125,6 +130,8 @@ quire relations --repo agent-ix/spec-objects-safety=/path/to/corpus \
   --relation resolved-tension-has-link \
   --json
 ```
+
+## Result
 
 The report marks an open tension without a closing edge and a
 resolved-by-design tension without its outgoing `resolved_by` link as
