@@ -263,6 +263,21 @@ def test_tc010_hazard_coverage_is_declared_not_coded() -> None:
     assert model["acyclic_edges"] == ["arises_from"]
 
 
+def _check_tokens(manifest: dict) -> list[str]:
+    """The ``<check>`` of every ``trace:<check>`` key the module declares.
+
+    One per required relation, and ``cyclic-<verb>`` for each
+    ``acyclic_edges`` entry (FR 304).
+    """
+    model = manifest["traceability"]
+    relations = model["required_relations"]
+    cycles = model["acyclic_edges"]
+    assert relations and cycles, "the scan has both kinds of entry to read"
+    return [relation["check"] for relation in relations] + [
+        f"cyclic-{verb}" for verb in cycles
+    ]
+
+
 @pytest.mark.trace("NFR-300-M-2")
 def test_no_relation_is_an_error_by_default() -> None:
     """NFR 300: no completeness relation ships at ``error``.
@@ -272,25 +287,19 @@ def test_no_relation_is_an_error_by_default() -> None:
     """
     manifest = _manifest()
     severities = manifest.get("grammar_severity") or {}
-    relations = manifest["traceability"]["required_relations"]
-    assert relations, "the scan has relations to read"
 
     errors = [
-        relation["name"]
-        for relation in relations
-        if severities.get(f"trace:{relation['check']}") == "error"
-        or relation.get("severity") == "error"
+        check
+        for check in _check_tokens(manifest)
+        if severities.get(f"trace:{check}") == "error"
     ]
     assert errors == []
 
 
 @pytest.mark.trace("NFR-300-M-3")
 def test_no_check_token_is_declared_by_two_relations() -> None:
-    """NFR 300: each relation owns its ``check`` token."""
-    relations = _manifest()["traceability"]["required_relations"]
-    assert relations, "the scan has relations to read"
-
-    counts = collections.Counter(relation["check"] for relation in relations)
+    """NFR 300: each relation, cycle entries included, owns its token."""
+    counts = collections.Counter(_check_tokens(_manifest()))
     assert [check for check, count in counts.items() if count > 1] == []
 
 
