@@ -59,9 +59,8 @@ def _bundle(root, hazards, failure_modes, mitigates):
     for cid, targets in mitigates.items():
         edges = "".join(f"  - target: {t}\n    type: mitigates\n" for t in targets)
         text = _skeleton(security, "control", "CTRL-001", cid)
-        text = text.replace(
-            "object: control\n---", f"object: control\nrelationships:\n{edges}---", 1
-        )
+        assert "\n---\n<!--" in text, "no frontmatter end to add the edges before"
+        text = text.replace("\n---\n<!--", f"\nrelationships:\n{edges}---\n<!--", 1)
         (root / f"{cid}.md").write_text(text)
 
 
@@ -76,6 +75,9 @@ def _validate(root, *flags):
             str(_module("spec_artifacts_iso")),
             "--module",
             str(_module("spec_objects_security")),
+            # spec-objects-security imports roles and edge verbs from here.
+            "--module",
+            str(_module("spec_objects_architecture")),
             "--module",
             str(PACKAGE_ROOT),
             str(root),
