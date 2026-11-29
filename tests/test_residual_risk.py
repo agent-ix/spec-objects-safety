@@ -231,6 +231,36 @@ def test_a_cell_naming_an_unlisted_region_fails_naming_its_pairing(quire_engine)
 
 
 @pytest.mark.trace("FR-101-AC-5")
+@pytest.mark.parametrize(
+    "column,level",
+    [("Severity level", SEVERITIES[0]), ("Probability level", PROBABILITIES[0])],
+)
+def test_a_document_repeating_a_level_name_fails_naming_the_level(
+    quire_engine, column, level
+):
+    row = f"| {level} |\n"
+    text = filled_policy()
+    assert text.count(row) == 1
+
+    (message,) = policy_errors(quire_engine, text.replace(row, row * 2))
+    assert f"more than one row for the combination {column} '{level}'" in message
+
+
+@pytest.mark.trace("FR-101-AC-9")
+def test_a_region_listed_twice_with_contradictory_flags_fails_naming_it(
+    quire_engine,
+):
+    row = "| acceptable | false |\n"
+    text = filled_policy()
+    assert text.count(row) == 1
+
+    (message,) = policy_errors(
+        quire_engine, text.replace(row, f"{row}| acceptable | true |\n")
+    )
+    assert "more than one row for the combination Region 'acceptable'" in message
+
+
+@pytest.mark.trace("FR-101-AC-5")
 @pytest.mark.parametrize("key", ["severities", "probabilities"])
 def test_a_repeated_level_name_fails_naming_the_level(schema_registry, key):
     repeated = dict(POLICY, **{key: [POLICY[key][0]] * 2})

@@ -390,11 +390,12 @@ object_types:
 #
 # What the engine's table assertions check here: every table is present with
 # its exact columns, no cell is an unfilled placeholder, every
-# `outside_acceptable` is `true` or `false`, and across tables (`key_product`
-# on the cells) every severity and probability pairing has exactly one cell,
-# which names a listed level of each and a listed region. A repeated level name
-# is refused by the emitted schema (`uniqueItems` on the level lists), not by
-# a table assertion.
+# `outside_acceptable` is `true` or `false`. Across rows and tables
+# (`key_product`): every severity and probability pairing has exactly one cell,
+# which names a listed level of each and a listed region; and no severity
+# level, probability level or region is listed twice (each list is its own
+# key). The schema's `uniqueItems` on the level lists checks records only; it
+# is not applied to a document's rows.
 - name: acceptability_policy
   data_schema:
     schema: schemas/AcceptabilityPolicy.json
@@ -414,6 +415,9 @@ object_types:
             min_rows: 1
             column_patterns:
               Severity level: '^[^<>\s][^<>]*$'
+            key_product:
+              keys:
+                Severity level: { section: Severity levels, column: Severity level }
         probability_levels:
           from: table_row
           under_section: Probability levels
@@ -424,6 +428,9 @@ object_types:
             min_rows: 1
             column_patterns:
               Probability level: '^[^<>\s][^<>]*$'
+            key_product:
+              keys:
+                Probability level: { section: Probability levels, column: Probability level }
         regions:
           from: table_row
           under_section: Regions
@@ -437,6 +444,9 @@ object_types:
               Outside acceptable: ['true', 'false']
             column_patterns:
               Region: '^[^<>\s][^<>]*$'
+            key_product:
+              keys:
+                Region: { section: Regions, column: Region }
         cells:
           from: table_row
           under_section: Cells

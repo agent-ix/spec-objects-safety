@@ -50,6 +50,7 @@ policy only names the levels they are matched against.
 - The cell table SHALL carry one row per severity and probability pairing, each naming exactly one region from the region list.
 - If a policy omits a pairing, repeats a pairing, or names a region absent from the region list, then validation SHALL fail naming that pairing.
 - If a policy repeats a level name within a list, then validation SHALL fail naming the level.
+- If the region list names a region twice, then validation SHALL fail naming the region.
 - The module SHALL NOT ship a policy document, a default region assignment, or a region fallback for a missing cell.
 - The skeleton SHALL contain placeholders only.
 - The skeleton SHALL fail validation until a person fills every cell and every flag.
@@ -66,6 +67,7 @@ policy only names the levels they are matched against.
 | FR-101-AC-6 | The package contains no document of type `acceptability_policy` other than the unfilled skeleton, and the unfilled skeleton fails validation. | Inspection |
 | FR-101-AC-7 | The fixture with one region's `outside_acceptable` removed fails validation naming that region, and the emitted schema declares no default for the property. | Test |
 | FR-101-AC-8 | A fixture with 3 regions, two flagged `true` and one `false`, validates, so more than one region can lie outside the acceptable region. | Test |
+| FR-101-AC-9 | A fixture listing one region name twice, with differing `outside_acceptable` flags, fails validation naming the region. | Test |
 
 ## Dependencies
 
