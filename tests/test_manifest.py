@@ -15,6 +15,7 @@ flow mappings silently truncated two definitions in `spec-objects-security`
 
 from __future__ import annotations
 
+import collections
 import pathlib
 
 import pytest
@@ -260,6 +261,46 @@ def test_tc010_hazard_coverage_is_declared_not_coded() -> None:
     assert len(checks) == len(by_name), "each relation is independently tunable"
 
     assert model["acyclic_edges"] == ["arises_from"]
+
+
+def _check_tokens(manifest: dict) -> list[str]:
+    """The ``<check>`` of every ``trace:<check>`` key the module declares.
+
+    One per required relation, and ``cyclic-<verb>`` for each
+    ``acyclic_edges`` entry (FR 304).
+    """
+    model = manifest["traceability"]
+    relations = model["required_relations"]
+    cycles = model["acyclic_edges"]
+    assert relations and cycles, "the scan has both kinds of entry to read"
+    return [relation["check"] for relation in relations] + [
+        f"cyclic-{verb}" for verb in cycles
+    ]
+
+
+@pytest.mark.trace("NFR-300-M-2")
+def test_no_relation_is_an_error_by_default() -> None:
+    """NFR 300: no completeness relation ships at ``error``.
+
+    A relation's severity is the module's ``grammar_severity`` entry for its
+    ``trace:<check>`` key, and the engine's advisory default without one.
+    """
+    manifest = _manifest()
+    severities = manifest.get("grammar_severity") or {}
+
+    errors = [
+        check
+        for check in _check_tokens(manifest)
+        if severities.get(f"trace:{check}") == "error"
+    ]
+    assert errors == []
+
+
+@pytest.mark.trace("NFR-300-M-3")
+def test_no_check_token_is_declared_by_two_relations() -> None:
+    """NFR 300: each relation, cycle entries included, owns its token."""
+    counts = collections.Counter(_check_tokens(_manifest()))
+    assert [check for check, count in counts.items() if count > 1] == []
 
 
 @pytest.mark.trace("TC-107", "FR-009-AC-10")
