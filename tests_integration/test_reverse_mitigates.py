@@ -85,9 +85,11 @@ def _validate(root, *flags):
             str(_module("spec_artifacts_iso")),
             "--module",
             str(_module("spec_objects_security")),
-            # spec-objects-security imports roles and edge verbs from here.
+            # spec-objects-security imports from the next two modules.
             "--module",
             str(_module("spec_objects_architecture")),
+            "--module",
+            str(_module("spec_artifacts_process")),
             "--module",
             str(PACKAGE_ROOT),
             str(root),
@@ -109,6 +111,8 @@ def _validate_repos(*repos, flags=()):
             str(_module("spec_objects_security")),
             "--module",
             str(_module("spec_objects_architecture")),
+            "--module",
+            str(_module("spec_artifacts_process")),
             "--module",
             str(PACKAGE_ROOT),
         ]

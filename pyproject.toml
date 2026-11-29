@@ -41,9 +41,13 @@ spec-artifacts-iso = {git = "https://github.com/agent-ix/spec-artifacts-iso.git"
 # The mitigates-edge integration tests (tests_integration/test_mitigates_edge.py)
 # load the security module so a `control` can mitigate a hazard.
 spec-objects-security = {git = "https://github.com/agent-ix/spec-objects-security.git", tag = "v0.19.0"}
-# Tension integration checks resolve a `resolved_by` edge to an architecture
-# `part`; pin the current module commit that exports this systems-model kind.
+# Loaded beside spec-objects-security by every integration `validate` helper that
+# loads it, for the roles and kinds it imports, and for the `part` that tension
+# and failure-mode checks resolve to.
 spec-objects-architecture = {git = "https://github.com/agent-ix/spec-objects-architecture.git", rev = "df01e2430759452fdea23ef95cd7e251976719c3"}
+# spec-objects-security also imports this module; loaded with it so that its
+# imports resolve.
+spec-artifacts-process = {git = "https://github.com/agent-ix/spec-artifacts-process.git", tag = "v0.38.0"}
 
 [tool.poetry.scripts]
 build-tools = "scripts.build_tools:main"

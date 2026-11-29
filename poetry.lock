@@ -1165,6 +1165,22 @@ reference = "54519e4523c01c52d2c99c08dc0bd4b70793a8e8"
 resolved_reference = "54519e4523c01c52d2c99c08dc0bd4b70793a8e8"
 
 [[package]]
+name = "spec-artifacts-process"
+version = "0.38.0"
+description = "Filament Module: process-artifact templates (ADR, Plan, Task, Review, Finding, TestMatrix, Standard) — Jinja .md.j2 templates and archetypes"
+optional = false
+python-versions = ">=3.13,<3.14"
+groups = ["dev"]
+files = []
+develop = false
+
+[package.source]
+type = "git"
+url = "https://github.com/agent-ix/spec-artifacts-process.git"
+reference = "v0.38.0"
+resolved_reference = "caa02e57eefd3b8e86de77ca4ff35962a4c1f3c2"
+
+[[package]]
 name = "spec-objects-architecture"
 version = "0.15.0"
 description = "Filament Module: tier-2 architecture ObjectTypes (api_endpoint, ui_component, data_schema, action, queue, integration, dto, middleware)"
@@ -1211,4 +1227,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<3.14"
-content-hash = "7031a5afabe30eb15d3f20deb417324090d09b19d169ec20a57a3863515fb09e"
+content-hash = "3dc6aeb3ff371af5385060a374fbcf08d9b32e478db75d5cfdd51d857c24ac3a"

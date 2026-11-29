@@ -226,9 +226,11 @@ def validate(root, *flags):
             str(_module("spec_artifacts_iso")),
             "--module",
             str(_module("spec_objects_security")),
-            # spec-objects-security imports roles and edge verbs from here.
+            # spec-objects-security imports from the next two modules.
             "--module",
             str(_module("spec_objects_architecture")),
+            "--module",
+            str(_module("spec_artifacts_process")),
             "--module",
             str(PACKAGE_ROOT),
             str(root),
@@ -1175,9 +1177,24 @@ def test_a_verification_recording_a_failing_result_still_satisfies_the_relation(
     result = validate(tmp_path)
     for check in CONTROL_CHECKS:
         assert findings(result, check) == [], result.stderr
-    # Neither the control relations nor the plan's verification table records or
-    # reads the result. Other types, such as `tension`, have their own `status`.
+    # The failing result draws no finding on either verifying document.
+    named = [
+        line
+        for line in result.stderr.splitlines()
+        if "TC-901" in line or "IT-901" in line
+    ]
+    assert named == [], named
     manifest = yaml.safe_load((PACKAGE_ROOT / "manifest.yaml").read_text())
+    # No relation, from either side, selects on a result. `tension` alone
+    # selects on `status`, its own authored disposition.
+    selecting_on_a_result = {
+        relation["from"]
+        for relation in manifest["traceability"]["required_relations"]
+        if relation.get("where", {}).get("field")
+        in {"status", "result", "passed", "verified", "effective"}
+    }
+    assert selecting_on_a_result == {"tension"}, selecting_on_a_result
+    # Nor do the control relations or the plan's verification table record one.
     plan_type = next(
         t for t in manifest["object_types"] if t["name"] == "risk_management_plan"
     )
