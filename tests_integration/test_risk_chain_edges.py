@@ -215,7 +215,7 @@ def requirement(root, rid, kind, edge, target):
     (root / f"{rid}.md").write_text(_with_edges(text, [(edge, target)]))
 
 
-def validate(root, *flags, extra_modules=()):
+def validate(root, *flags):
     return subprocess.run(
         [
             _quire(),
@@ -226,9 +226,13 @@ def validate(root, *flags, extra_modules=()):
             str(_module("spec_artifacts_iso")),
             "--module",
             str(_module("spec_objects_security")),
+            # spec-objects-security imports from the next two modules.
+            "--module",
+            str(_module("spec_objects_architecture")),
+            "--module",
+            str(_module("spec_artifacts_process")),
             "--module",
             str(PACKAGE_ROOT),
-            *[arg for m in extra_modules for arg in ("--module", str(_module(m)))],
             str(root),
         ],
         capture_output=True,
@@ -1173,22 +1177,45 @@ def test_a_verification_recording_a_failing_result_still_satisfies_the_relation(
     result = validate(tmp_path)
     for check in CONTROL_CHECKS:
         assert findings(result, check) == [], result.stderr
-    # No module key records or reads the result.
+    # The failing result draws no finding on either verifying document.
+    named = [
+        line
+        for line in result.stderr.splitlines()
+        if "TC-901" in line or "IT-901" in line
+    ]
+    assert named == [], named
     manifest = yaml.safe_load((PACKAGE_ROOT / "manifest.yaml").read_text())
+    # No relation, from either side, selects on a result. `tension` alone
+    # selects on `status`, its own authored disposition.
+    selecting_on_a_result = {
+        relation["from"]
+        for relation in manifest["traceability"]["required_relations"]
+        if relation.get("where", {}).get("field")
+        in {"status", "result", "passed", "verified", "effective"}
+    }
+    assert selecting_on_a_result == {"tension"}, selecting_on_a_result
+    # Nor do the control relations or the plan's verification table record one.
+    plan_type = next(
+        t for t in manifest["object_types"] if t["name"] == "risk_management_plan"
+    )
+    plan_tables = plan_type["body_extraction"]["yield_pattern"]["match"]
     names = set()
 
     def walk(node):
         if isinstance(node, dict):
             for key, value in node.items():
-                names.add(key)
-                if key in ("field", "fields") and isinstance(value, (str, list)):
-                    names.update([value] if isinstance(value, str) else value)
+                names.add(key.lower())
+                if key in ("field", "fields", "columns"):
+                    values = [value] if isinstance(value, str) else value
+                    names.update(v.lower() for v in values)
                 walk(value)
         elif isinstance(node, list):
             for item in node:
                 walk(item)
 
-    walk(manifest)
+    walk(list(_control_relations().values()))
+    walk(plan_tables["control_verification"])
+    assert {"when_any", "applies to"} <= names, names
     assert not names & {"status", "result", "passed", "verified", "effective"}
 
 
@@ -1233,17 +1260,13 @@ def _failure_mode_to_part(root, target):
 @pytest.mark.trace("TC-114", "FR-010-AC-2")
 def test_a_failure_mode_may_reference_a_part(tmp_path):
     _failure_mode_to_part(tmp_path, "scoring_engine")
-    clean_of_edge_errors(
-        validate(tmp_path, extra_modules=("spec_objects_architecture",))
-    )
+    clean_of_edge_errors(validate(tmp_path))
 
 
 @pytest.mark.trace("TC-114", "FR-010-AC-2")
 def test_a_failure_mode_reference_to_an_undeclared_part_is_dangling(tmp_path):
     _failure_mode_to_part(tmp_path, "no_such_part")
-    result = validate(
-        tmp_path, "--strict", extra_modules=("spec_objects_architecture",)
-    )
+    result = validate(tmp_path, "--strict")
     assert result.returncode != 0, result.stderr
     line = next(iter(findings(result, "dangling-reference")), "")
     assert "FM-001.md" in line and "no_such_part" in line, line
@@ -1253,3 +1276,58 @@ def test_a_failure_mode_reference_to_an_undeclared_part_is_dangling(tmp_path):
 def test_a_hazard_with_no_cause_edge_has_no_edge_diagnostic(tmp_path):
     hazard(tmp_path)
     clean_of_edge_errors(validate(tmp_path))
+
+
+# ── NFR-300: the same bundle yields the same findings on every run ──────────
+
+
+def _bundle_breaking_every_relation(root):
+    """Several records that each miss a link, so every relation of the manifest
+    fires, most of them more than once, beside two separate cycles."""
+    for n in ("001", "002"):
+        hazard(root, f"HAZ-{n}")
+        _write(root, "failure_mode", SKELETONS_DIR, f"FM-{n}", "FM-001")
+        situation(root, f"SIT-{n}")
+        control(root, f"CTRL-{n}")
+        estimate(root, f"EST-{n}", assumes=[f"CTRL-{n}"])
+        estimate(root, f"EST-1{n[1:]}")  # post-control, assuming nothing
+        residual_risk(root, f"RR-{n}")
+        benefit_risk(root, f"BR-{n}")
+        evaluation(root, f"ORE-{n}")
+        plan(root, f"RMP-{n}")
+        review(root, f"RMR-{n}")
+        nfr = (_module("spec_artifacts_iso") / "skeletons" / "nfr.md").read_text()
+        nfr = re.sub(
+            r"^quality_attribute: .*$", "quality_attribute: safety", nfr, flags=re.M
+        )
+        nfr = re.sub(r"^relationships:\n(?:  .*\n)+", "", nfr, count=1, flags=re.M)
+        (root / f"NFR-9{n[1:]}.md").write_text(nfr.replace("NFR-001", f"NFR-9{n[1:]}"))
+    tension = (SKELETONS_DIR / "tension.md").read_text()
+    for tid, status in (("TEN-001", "open"), ("TEN-002", "resolved-by-design")):
+        text = tension.replace("TEN-001", tid)
+        text = text.replace("status: open", f"status: {status}")
+        (root / f"{tid}.md").write_text(text)
+    for n in ("003", "004"):
+        situation(root, f"SIT-{n}", f"HARM-{n}")
+        harm(root, f"HARM-{n}", f"SIT-{n}")
+
+
+@pytest.mark.trace("NFR-300-M-4")
+def test_repeated_runs_over_one_bundle_yield_identical_findings(tmp_path):
+    _bundle_breaking_every_relation(tmp_path)
+    manifest = yaml.safe_load((PACKAGE_ROOT / "manifest.yaml").read_text())
+    relations = manifest["traceability"]["required_relations"]
+    checks = [r["check"] for r in relations] + ["cyclic-arises_from"]
+
+    first = validate(tmp_path)
+    # A run that reports nothing is trivially repeatable.
+    silent = [check for check in checks if not findings(first, check)]
+    assert silent == [], first.stderr
+    # Each run is a new process, so an order taken from a hash map would vary.
+    for _ in range(4):
+        again = validate(tmp_path)
+        assert (again.returncode, again.stdout, again.stderr) == (
+            first.returncode,
+            first.stdout,
+            first.stderr,
+        )
