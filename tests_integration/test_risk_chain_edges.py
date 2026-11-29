@@ -1253,3 +1253,58 @@ def test_a_failure_mode_reference_to_an_undeclared_part_is_dangling(tmp_path):
 def test_a_hazard_with_no_cause_edge_has_no_edge_diagnostic(tmp_path):
     hazard(tmp_path)
     clean_of_edge_errors(validate(tmp_path))
+
+
+# ── NFR-300: the same bundle yields the same findings on every run ──────────
+
+
+def _bundle_breaking_every_relation(root):
+    """Several records that each miss a link, so every relation of the manifest
+    fires, most of them more than once, beside two separate cycles."""
+    for n in ("001", "002"):
+        hazard(root, f"HAZ-{n}")
+        _write(root, "failure_mode", SKELETONS_DIR, f"FM-{n}", "FM-001")
+        situation(root, f"SIT-{n}")
+        control(root, f"CTRL-{n}")
+        estimate(root, f"EST-{n}", assumes=[f"CTRL-{n}"])
+        estimate(root, f"EST-1{n[1:]}")  # post-control, assuming nothing
+        residual_risk(root, f"RR-{n}")
+        benefit_risk(root, f"BR-{n}")
+        evaluation(root, f"ORE-{n}")
+        plan(root, f"RMP-{n}")
+        review(root, f"RMR-{n}")
+        nfr = (_module("spec_artifacts_iso") / "skeletons" / "nfr.md").read_text()
+        nfr = re.sub(
+            r"^quality_attribute: .*$", "quality_attribute: safety", nfr, flags=re.M
+        )
+        nfr = re.sub(r"^relationships:\n(?:  .*\n)+", "", nfr, count=1, flags=re.M)
+        (root / f"NFR-9{n[1:]}.md").write_text(nfr.replace("NFR-001", f"NFR-9{n[1:]}"))
+    tension = (SKELETONS_DIR / "tension.md").read_text()
+    for tid, status in (("TEN-001", "open"), ("TEN-002", "resolved-by-design")):
+        text = tension.replace("TEN-001", tid)
+        text = text.replace("status: open", f"status: {status}")
+        (root / f"{tid}.md").write_text(text)
+    for n in ("003", "004"):
+        situation(root, f"SIT-{n}", f"HARM-{n}")
+        harm(root, f"HARM-{n}", f"SIT-{n}")
+
+
+@pytest.mark.trace("NFR-300-M-4")
+def test_repeated_runs_over_one_bundle_yield_identical_findings(tmp_path):
+    _bundle_breaking_every_relation(tmp_path)
+    manifest = yaml.safe_load((PACKAGE_ROOT / "manifest.yaml").read_text())
+    relations = manifest["traceability"]["required_relations"]
+    checks = [r["check"] for r in relations] + ["cyclic-arises_from"]
+
+    first = validate(tmp_path)
+    # A run that reports nothing is trivially repeatable.
+    silent = [check for check in checks if not findings(first, check)]
+    assert silent == [], first.stderr
+    # Each run is a new process, so an order taken from a hash map would vary.
+    for _ in range(4):
+        again = validate(tmp_path)
+        assert (again.returncode, again.stdout, again.stderr) == (
+            first.returncode,
+            first.stdout,
+            first.stderr,
+        )
