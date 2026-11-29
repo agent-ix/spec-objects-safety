@@ -1,3 +1,7 @@
+---
+type: how-to
+---
+
 # How to record a requirement tension
 
 Use a tension record when two requirements cannot both be satisfied as written.
@@ -7,6 +11,12 @@ conflict is acceptable.
 
 ## Prerequisites
 
+- Use the safety module from a checkout of this repository, not the installed
+  default module:
+
+  ```sh
+  git clone https://github.com/agent-ix/spec-objects-safety.git
+  ```
 - Install Quire and make the ISO, safety, architecture, business, and security
   modules available to it. The shared registry lets validation resolve the
   edge verbs and cross-module object roles declared by those modules.
@@ -15,6 +25,12 @@ conflict is acceptable.
 - Keep both source requirements in the same corpus or load their repositories
   together so the links can be resolved.
 - Choose a unique document ID for the tension.
+
+Follow these steps:
+
+1. Write the record.
+2. Resolve or accept the conflict.
+3. Verify the record.
 
 ## Write the record
 
@@ -114,6 +130,8 @@ quire relations --repo agent-ix/spec-objects-safety=/path/to/corpus \
   --relation resolved-tension-has-link \
   --json
 ```
+
+## Result
 
 The report marks an open tension without a closing edge and a
 resolved-by-design tension without its outgoing `resolved_by` link as
