@@ -7,7 +7,18 @@ conflict is acceptable.
 
 ## Prerequisites
 
-- Install Quire and make the ISO, safety, architecture, business, and security
+- The `tension` type is on the `main` branch of this repository and is not in
+  any release. The v0.9.0 module, which `quoin module ensure-defaults`
+  installs, reports `unknown type 'tension'`. Use a checkout of `main` for the
+  safety module:
+
+  ```sh
+  git clone https://github.com/agent-ix/spec-objects-safety.git
+  ```
+
+  With `main`, Quire CLI 0.53.5 prints `UnknownEdgeType` warnings for
+  `conflicts_with` and `resolved_by`. The checks below still run.
+- Install Quire CLI 0.53.5 and make the ISO, safety, architecture, business, and security
   modules available to it. The shared registry lets validation resolve the
   edge verbs and cross-module object roles declared by those modules.
 - Each `--module` path below points to the module package directory that
