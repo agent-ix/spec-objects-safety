@@ -114,7 +114,7 @@ make build
 
 | Secret Name | Purpose |
 |:------------|:--------|
-| `GCP_SERVICE_ACCOUNT_KEY` | Raw JSON of GCP Service Account Key |
+| `GCP_PYPI_KEY` | Raw JSON of GCP Service Account Key |
 
 | Variable Name | Purpose |
 |:------------|:--------|
