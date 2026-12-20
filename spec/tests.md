@@ -35,8 +35,10 @@ relationships:
 The verification contract for the module: the object-type declaration
 (FR-001) and the issue #2 semantic-module migration (US-001, FR-002..FR-006,
 IT-001). Coverage is complete when every acceptance criterion, named
-constraint, and NFR metric maps to at least one test case backed by a real
-`@pytest.mark.trace` tag.
+constraint, and NFR metric maps to at least one test case backed by a Rust
+test naming it in an `Implements:` line or by an invalid case in
+`tests/fixtures/invalid/` (amended 2026-12-20: before, a `@pytest.mark.trace`
+tag).
 
 ## Test Matrix Rules
 
@@ -67,7 +69,7 @@ constraint, and NFR metric maps to at least one test case backed by a real
 |---|---|---|---|
 | FR-001 | FR-001-AC-1..4, AC-6, AC-7, FR-001-CON-1..2 | TC-002..TC-007, TC-046 | 🚧 AC-1's "declares no role" clause is unbacked; see Coverage Gaps |
 | FR-002 | FR-002-AC-1..4, FR-002-AC-6..7, FR-002-AC-9, FR-002-CON-1..4 | TC-012..TC-025 | ✅ |
-| FR-003 | FR-003-AC-1..6, FR-003-CON-1..2 | TC-026..TC-032 | ✅ AC-6's naming half is an expected failure |
+| FR-003 | FR-003-AC-1..6, FR-003-CON-1..2 | TC-026..TC-032 | ✅ |
 | FR-004 | FR-004-AC-1..14, FR-004-CON-1..3 | TC-035..TC-047, TC-071, TC-072 | ✅ |
 | FR-005 | FR-005-AC-1..10, FR-005-CON-1..3 | TC-048..TC-059 | ✅ |
 | FR-006 | FR-006-AC-1, AC-2, AC-4, FR-006-CON-1 | TC-060, TC-061, TC-063, TC-064, TC-109 | ✅ |
@@ -81,7 +83,7 @@ constraint, and NFR metric maps to at least one test case backed by a real
 
 | Integration Test | Success Criteria | Test Cases | Coverage Status |
 |---|---|---|---|
-| IT-001 | IT-001-SC-01..06 | TC-070 | ✅ |
+| IT-001 | IT-001-SC-01..06 | TC-070 | 🚧 manual since 2026-12-20 |
 
 ## Test Case Summary
 
@@ -91,14 +93,14 @@ constraint, and NFR metric maps to at least one test case backed by a real
 | TC-003 | `hazard` requires Condition plus an Assessment table; `failure_mode` requires Description plus an Analysis table, and the two shapes differ | Unit | P0 | FR-001-AC-2, FR-001-AC-3 | ✅ |
 | TC-004 | Every lexicon entry is exactly `{definition: <text>}`, asserted structurally | Unit | P0 | FR-001-AC-6 | ✅ |
 | TC-005 | Each object type ships a skeleton supplying every heading its contract requires | Unit | P0 | FR-001-AC-4 | ✅ |
-| TC-006 | The pack exposes `MANIFEST_PATH` / `PACK_ROOT` as importable resource data | Unit | P1 | FR-001-AC-4 | ✅ |
+| TC-006 | Retired (2026-12-20) with the Python package: the npm package root is the module, and no importable resource data ships | Inspection | P1 | FR-001-AC-4 | ✅ retired |
 | TC-007 | Every `allowed_links` verb exists in the iso edge vocabulary as a forward key or a declared inverse label | Unit | P0 | FR-001-AC-7, FR-001-CON-2 | ✅ |
 | TC-010 | Bidirectional hazard coverage is manifest data: three independently tunable relations (the hazard and failure-mode relations `incoming`, the NFR relation `outgoing`), `arises_from` acyclic | Unit | P0 | FR-003-AC-5 | ✅ |
 | TC-011 | Every relation names an object type this module declares or an archetype `spec-artifacts-iso` declares, and a verb the iso vocabulary carries | Unit | P0 | FR-006-AC-4 | ✅ |
 | TC-013 | Every shipped schema declares the 2020-12 `$schema` and the `$id` matching its file name | Unit | P0 | FR-002-AC-2 | ✅ |
 | TC-014 | Every `$ref` resolves to a shipped sibling or to semantic-core | Unit | P0 | FR-002-AC-3 | ✅ |
 | TC-015 | `make schemas-check` exits zero on the committed tree and non-zero naming a mutated schema | Integration | P1 | FR-002-AC-4 | ✅ |
-| TC-017 | The built wheel contains every emitted schema file | Integration | P1 | FR-002-AC-6 | ✅ |
+| TC-017 | Retired (2026-12-20) with the Python wheel | Inspection | P1 | FR-002-AC-6 | ✅ retired |
 | TC-018 | The packed npm tarball carries `manifest.yaml` and a sibling `schemas/<Model>.json`, and `postpack` leaves no staged copy at the repository root | Integration | P1 | FR-002-AC-7 | ✅ |
 | TC-020 | `make schemas-check` names a stale committed schema with no emitted counterpart and writes nothing | Integration | P1 | FR-002-AC-9 | ✅ |
 | TC-021 | Two generator runs over one source are byte-identical | Integration | P1 | FR-002-CON-3 | ✅ |
@@ -106,7 +108,7 @@ constraint, and NFR metric maps to at least one test case backed by a real
 | TC-023 | No `.npmrc`, no `file:`/`link:` dependency in `package.json` | Unit | P2 | FR-002-CON-2 | ✅ |
 | TC-024 | `package-lock.json` resolves every package from `registry.npmjs.org` and none from `npm.ix` | Unit | P2 | FR-002-CON-4 | ✅ |
 | TC-026 | The `semantic` block equals the eight admitted keys and `exports` equals the two types | Unit | P0 | FR-003-AC-1, FR-003-CON-1 | ✅ |
-| TC-030 | Quire's registry loader lists both archetypes and `validate_document` reports no `semantic.*` load failure on any skeleton | Integration | P0 | FR-003-AC-4 | ✅ |
+| TC-030 | Every type validates and extracts in the strict test corpus, and `quire validate` reports no `semantic.*` load failure on any skeleton | Integration | P0 | FR-003-AC-4 | ✅ |
 | TC-032 | An unknown `semantic` key, a non-`<org>/<repo>` `package`, an unregistered `targets` value are each refused by the loader against a loading control | Unit | P0 | FR-003-AC-6 | ✅ |
 | TC-035 | `Hazard.json` and `FailureMode.json` differ in a required key, a forbidden key or an item rule; neither is `type: object` only | Unit | P0 | FR-004-AC-1 | ✅ |
 | TC-036 | Hazard: an identity record validates; the identity flag removed fails; no `fields` fails | Integration | P0 | FR-004-AC-2 | ✅ |
@@ -124,14 +126,14 @@ constraint, and NFR metric maps to at least one test case backed by a real
 | TC-072 | No shipped schema names an ASIL, a SIL or any other integrity level, and `Severity` is the four-band harm scale | Unit | P0 | FR-004-AC-14 | ✅ |
 | TC-048 | All four skeletons validate with no error | Integration | P0 | FR-005-AC-1 | ✅ |
 | TC-049 | Table and `sysml` skeletons extract to identical normalized fields with the recorded forms | Integration | P0 | FR-005-AC-2, FR-005-CON-2 | ✅ |
-| TC-050 | Under the skeleton bundle index every skeleton extracts with zero errors and zero unresolved tokens | Integration | P0 | FR-005-AC-3 | ✅ |
+| TC-050 | In the test corpus every declaration extracts with zero diagnostics and zero unresolved tokens | Integration | P0 | FR-005-AC-3 | ✅ |
 | TC-051 | Availability per skeleton is `fields: available`, `clauses: available`, `operations: not_applicable` | Integration | P1 | FR-005-AC-4 | ✅ |
-| TC-052 | Every negative fixture fails with its `expect` token and carries detail beyond it; all seven named cases exist | Integration | P0 | FR-005-AC-5 | ✅ |
+| TC-052 | Every invalid case fails strict validation with each diagnostic its `expected-diagnostic.txt` names; all seven named cases exist | Integration | P0 | FR-005-AC-5 | ✅ |
 | TC-053 | Every skeleton H2 is a heading a locator names, and every required heading is present | Unit | P1 | FR-005-AC-6 | ✅ |
 | TC-054 | Every skeleton is placeholder-free with non-empty asserted sections | Unit | P2 | FR-005-AC-7 | ✅ |
 | TC-055 | Skeleton titles are distinct `Identifier`s outside `KernelScalar`, and `object` equals `type` | Unit | P1 | FR-005-AC-8 | ✅ |
 | TC-056 | No `## Properties` row names a column of the same type's `Assessment` or `Analysis` table | Unit | P1 | FR-005-AC-9 | ✅ |
-| TC-057 | With the engine absent the semantic helper fails naming `poetry install`, and no test skips | Unit | P0 | FR-005-AC-10, FR-005-CON-3 | ✅ |
+| TC-057 | With the Quire CLI absent every Quire test fails naming `make modules`, and no test skips | Inspection | P0 | FR-005-AC-10, FR-005-CON-3 | ✅ |
 | TC-058 | A Properties section holding both forms is refused at the second form | Integration | P1 | FR-005-CON-2 | ✅ |
 | TC-059 | The tracked tree holds no `corpus/` path, no `fixtures/semantic-module` path and no `/vendor/` path; an empty listing fails the gate rather than passing it | Static | P2 | FR-005-CON-1 | ✅ |
 | TC-060 | The manifest declares exactly `hazard` and `failure_mode` | Unit | P0 | FR-006-AC-1 | ✅ |
@@ -162,16 +164,34 @@ constraint, and NFR metric maps to at least one test case backed by a real
 | TC-115 | No required relation obliges a hazard to carry an outgoing `arises_from`, and a lone hazard validates | Unit | P1 | FR-010-AC-6 | ✅ |
 | TC-116 | No Hazard or FailureMode schema key is named for a cause, severity, likelihood or acceptability beyond `assessment` | Unit | P1 | FR-010-AC-7 | ✅ |
 | TC-108 | The composed `RiskEstimate` data schema accepts its top-level frontmatter `phase` and rejects unsupported or missing values | Unit | P1 | FR-203-AC-15 | ✅ |
-| TC-070 | Quoin install roundtrip: install, list, load through Quire, validate a skeleton, restore the catalog | Integration | P1 | IT-001-SC-01, IT-001-SC-02, IT-001-SC-03, IT-001-SC-04, IT-001-SC-05, IT-001-SC-06 | ✅ |
+| TC-070 | Quoin install roundtrip: install, list, load through Quire, validate a skeleton, restore the catalog | Manual | P1 | IT-001-SC-01, IT-001-SC-02, IT-001-SC-03, IT-001-SC-04, IT-001-SC-05, IT-001-SC-06 | 🚧 run by hand; its pytest harness left with the Python tooling (2026-12-20) |
 | TC-071 | Each ordinal scale's emitted enum equals the stated member list, and each advisory lint allow-list is its scale plus the three epistemic states | Unit | P0 | FR-004-AC-12 | ✅ |
 
 ## Test Environment
 
-Every `Integration` row that names Quire runs against the Quire wheel FR-005
-Inputs names, a dev dependency resolved from `internal-pypi`
-by `poetry install`. The suite **fails** rather than skips when
-`extract_semantic` is absent, so no row here can be reported green without the
-engine under test — TC-057 is the test of that policy.
+Every `Integration` row that names Quire runs against the Quire CLI that FR-005
+Inputs pins in `tools/package.json` with the upstream modules the test corpus
+loads, installed from public npm by `make modules`; `make test` runs the Rust
+suites in `tests/*.rs` with cargo. The suite **fails** rather than skips when
+the CLI is absent, so no row here can be reported green without the engine
+under test.
+
+(Amended 2026-12-20.) The pytest suites, `tests/` and `tests_integration/`,
+were removed with the Python tooling. Every row whose check Quire can observe
+runs as a case in `tests/fixtures/invalid/` over the strict corpus
+`tests/fixtures/valid/` or as a Rust test (`records`, `skeletons`,
+`manifest`); the former `tests_integration/` rows (TC-093..TC-106, TC-113,
+TC-114 and the FR-1xx..FR-4xx bundle rows) are cases now, and their tunability
+rows are one `manifest` test. Checks over the manifest text, the emitted schema
+files, keys the extractor does not populate, and the repository tree (TC-002,
+TC-004, TC-007, TC-010, TC-011, TC-013, TC-014, TC-018, TC-020..TC-024, TC-026,
+TC-035, TC-038, TC-041, TC-042, TC-044, TC-046, TC-047, TC-053..TC-056, TC-059,
+TC-060, TC-061, TC-063, TC-064, TC-071's enum half, TC-072, TC-099, TC-107,
+TC-109..TC-112, TC-115, TC-116, and the schema-only halves of TC-036, TC-037,
+TC-039, TC-040, TC-043, TC-045 and TC-108) keep their history here but have no
+running test; they are verified by inspection, and `make lint` still runs the
+schema drift gate of TC-015. The Quoin rows (TC-070 and the FR-104/FR-105 report
+contracts) need a Quoin build this repository does not pin and are run by hand.
 
 Conformance to the FR-035 module-manifest schema is observed where that schema
 is applied: Quire's registry loader (TC-030, TC-032) and `quoin module install`
@@ -181,10 +201,13 @@ This repository holds no copy of it to judge the manifest against (PLAT-902).
 TC-011 read the shared `edge_types` vocabulary from its own manifest, which it
 owns under its FR-004.
 
-Rows over the record keys the extractor does not populate (`assessment`,
-`context`, `analysis`, `status`, `provenance`, `evidence`) are verified against
-hand-built records, not extracted ones — TC-036 through TC-046 in particular —
-and their tests say so; they are schema evidence, not extraction evidence. The
+Rows over the record keys the extractor does not populate (`context`, `status`,
+`provenance`, `evidence`) were verified against hand-built records, not
+extracted ones — TC-036 through TC-046 in particular. Those records left with
+the Python tooling (2026-12-20); the keys are verified by inspection of the
+emitted schemas, which is schema evidence, not extraction evidence. The Quire
+CLI extracts `assessment` and `analysis`, so the test corpus checks those
+through documents. The
 mapping that would populate them is `agent-ix/quoin#335`.
 
 ## Coverage Gaps
@@ -193,18 +216,18 @@ Every acceptance criterion, constraint, and metric above has a row backed by a
 tagged test, with two recorded exceptions:
 
 1. **FR-001-AC-1** says the object types "declare no role", but TC-002 asserts only `data_schema` and `allowed_links`; nothing tests the no-role clause.
-2. **FR-003-AC-6** (TC-032) — the refusal is verified; the half that requires
-   the refusal to *name* the offending key or path is an expected failure while
-   `agent-ix/quire-rs#221` and `agent-ix/quire-rs#394` are open.
+2. **FR-003-AC-6** (TC-032) — closed 2026-12-20: the Quire CLI names the
+   offending key, package or target in each refusal, and the test asserts it.
 
 The incoming `mitigates` edge is no longer a gap: it is authored from the control end.
 `spec-objects-security`'s `control` admits `hazard` and `failure_mode` as
 `mitigates` targets (its FR-007), so the two `required_relations` can be
-satisfied without a diagnostic. TC-093..TC-098 (`tests_integration/`) show
+satisfied without a diagnostic. TC-093..TC-098 (now invalid cases and a
+`manifest` test) show
 the edge accepted, the dangling target failing under `--okf --strict`, and
 `unmitigated-hazard` and `unmitigated-failure-mode` firing on one fixture and
-staying silent on another. They need the `quire` CLI, so `make test-integrations`
-runs them, and they land after `agent-ix/spec-objects-security` FR-007 and
+staying silent on another. They need the `quire` CLI, which `make modules`
+installs, and they landed after `agent-ix/spec-objects-security` FR-007 and
 the strict dangling-reference exit of `agent-ix/quire-cli` FR-014-AC-11. TC-010
 still asserts the model as *data* only.
 
@@ -216,3 +239,7 @@ human procedure: the four constraints that read `Inspection` at the start of the
 review round are each backed by an automated test, and their Verification cells
 now say `Test`. TC-059 is the one row that stays `Static` — it inspects the
 tracked file list — and it too runs as a test.
+
+(Amended 2026-12-20.) With the pytest suite removed, TC-059 and the other rows
+that Test Environment lists as verified by inspection have no automated test;
+no `Inspections` document records that procedure yet.

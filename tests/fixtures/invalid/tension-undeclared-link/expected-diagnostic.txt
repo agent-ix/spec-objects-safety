@@ -1,0 +1,2 @@
+edge type 'references' on 'TEN-907' (target 'FR-101') is not in the resolved allowed_links vocabulary
+[disallowed-edge-type]

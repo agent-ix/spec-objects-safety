@@ -1,0 +1,2 @@
+nothing reaches 'HAZ-901' by 'mitigates'
+[unmitigated-hazard]

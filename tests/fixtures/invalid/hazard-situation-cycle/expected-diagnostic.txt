@@ -1,0 +1,2 @@
+'arises_from' edges form a cycle: HAZ-001 → SIT-001 → HAZ-001
+[cyclic-arises_from]

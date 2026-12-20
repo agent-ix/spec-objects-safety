@@ -1,0 +1,1 @@
+'severity_levels': more than one row for the combination Severity level 'minor'

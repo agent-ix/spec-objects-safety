@@ -1,0 +1,2 @@
+required 'phase'
+at phase: "phase" is a required property

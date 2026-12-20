@@ -1,0 +1,2 @@
+'SIT-902' has no 'arises_from' edge to any hazard
+[situation-without-hazard]

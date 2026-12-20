@@ -1,0 +1,3 @@
+dangling reference 'HAZ-999' (edge 'arises_from')
+[dangling-reference]
+[situation-without-hazard]

@@ -1,0 +1,2 @@
+semantic.invalid-type-token
+type token "42 not an identifier" is not an Identifier

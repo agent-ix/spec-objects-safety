@@ -1,0 +1,2 @@
+dangling reference 'HAZ-999' (edge 'mitigates')
+[dangling-reference]

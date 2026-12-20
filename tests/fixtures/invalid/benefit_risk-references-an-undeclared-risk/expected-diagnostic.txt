@@ -1,0 +1,2 @@
+dangling reference 'RR-999' (edge 'references')
+[dangling-reference]

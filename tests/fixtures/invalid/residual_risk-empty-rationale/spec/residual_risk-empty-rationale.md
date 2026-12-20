@@ -1,0 +1,32 @@
+---
+id: negative-23
+title: "residual_risk-empty-rationale"
+type: residual_risk
+object: residual_risk
+---
+<!-- Refused: a decision without a stated rationale is refused. -->
+# [negative-23] residual_risk-empty-rationale
+
+## Determination
+
+| Decision | Rationale | Decided by |
+| -------- | --------- | ---------- |
+| accepted |  | A. Person |
+
+## Properties
+
+| Field | Type | Multiplicity | Constraints |
+|---|---|---|---|
+| residual_risk_id | UUID | 1..1 | identity |
+
+## Invariants
+
+The clauses this residual-risk declaration enforces. Each clause owns one `ocl`
+fence under its own `### <clauseId>` heading; the fence text is carried
+verbatim and never evaluated here.
+
+### ResidualRiskCarriesNoVerdict
+
+```filament
+not present(self.score)
+```

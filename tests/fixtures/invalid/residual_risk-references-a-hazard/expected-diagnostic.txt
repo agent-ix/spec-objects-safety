@@ -1,0 +1,3 @@
+normalized forward edge 'references' from 'RR-904'
+whose target type 'hazard'
+[disallowed-edge-target]

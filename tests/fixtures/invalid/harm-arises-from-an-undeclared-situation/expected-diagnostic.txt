@@ -1,0 +1,2 @@
+dangling reference 'SIT-999' (edge 'arises_from')
+[dangling-reference]

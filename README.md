@@ -1,4 +1,4 @@
-# 🐍 spec-objects-safety
+# spec-objects-safety
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/k8DVhuYBR2)
 
@@ -9,10 +9,13 @@
 ## 🧭 What this module ships
 
 The package root **is** the Filament module. `spec_objects_safety/manifest.yaml`
-declares two object types — `hazard` (a system state that can lead to harm) and
-`failure_mode` (the manner in which a component fails) — with their body
-contracts, their authoring skeletons, the domain lexicon, and the
-`traceability` model that reports a hazard nothing mitigates.
+declares twelve object types — among them `hazard` (a system state that can
+lead to harm) and `failure_mode` (the manner in which a component fails), the
+hazardous situation and harm they lead to, risk estimates, the acceptability
+policy and the decisions on residual risk, the risk management plan and review,
+and authored requirement tensions — with their body contracts, their authoring
+skeletons, the domain lexicon, and the `traceability` model that reports, among
+other gaps, a hazard nothing mitigates.
 
 It is a **semantic module** (quoin FR-070): the archetypes are
 authored in `typespec/main.tsp` against `@agent-ix/semantic-core`, emitted to
@@ -27,166 +30,56 @@ looked at can never be read, sorted or scored as a safe one. Nothing here
 defaults a safety judgement, and `status: accepted` requires a `provenance`
 naming who accepted the risk and when.
 
-### Working on the schemas
+## Contract assets
+
+- `typespec/main.tsp` is the only definition of the types, built on
+  `@agent-ix/semantic-core` without redeclaring its grammar items.
+- `spec_objects_safety/schemas/` holds the JSON Schemas the official
+  `@typespec/json-schema` emitter writes from it through
+  `scripts/generate-schemas.mjs` (`make schemas`). Never edit them by hand;
+  `make schemas-check` fails when they drift from the source.
+- `spec_objects_safety/manifest.yaml` is written by hand: the semantic block,
+  the exported object types, their allowed links, Markdown extraction, the
+  advisory lint rules and the `traceability` relations.
+- `spec_objects_safety/skeletons/` holds one starter artifact per object type,
+  plus `sysml` fence alternates for hazard and failure mode. The skeletons that
+  record a judgement or a decision ship with a placeholder in every value cell
+  and fail validation until a person fills them.
+
+The npm package ships only the manifest, schemas, skeletons, README and
+LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
+
+## Development
+
+The tooling is the official TypeSpec compiler for the types and Rust for the
+tests. There is no Python.
 
 ```bash
-make schemas        # re-emit spec_objects_safety/schemas/ from typespec/main.tsp
-make schemas-check  # fail on schema drift (also run by `make lint`)
-make dev-quire      # install the Quire wheel the semantic tests need
+make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
+make schemas        # emit spec_objects_safety/schemas/ from typespec/main.tsp
+make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make test           # cargo test: Quire over tests/fixtures and the skeletons
+make lint           # schemas-check, cargo fmt --check, clippy
 ```
 
-`make schemas` needs `npm ci` first and a user-level npm config that routes
-`@agent-ix` to npm.ix; the repository carries no `.npmrc`. A wrong schema is
-fixed in `typespec/main.tsp` and regenerated — never hand-edited.
+`cargo test` runs four suites. `corpus` validates the synthetic risk file in
+`tests/fixtures/valid/` (the safety declarations, with the controls,
+requirements, verifications, threat, vulnerability, SOUP record, part and ADR
+they link to from the upstream modules) with `quire validate --okf --strict`
+and expects no findings; each case in `tests/fixtures/invalid/<case>/` replaces
+or adds a few of those files and must raise every diagnostic its
+`expected-diagnostic.txt` names. `records` checks what
+`quire extract --semantic` reads from the valid corpus. `skeletons` validates
+each shipped skeleton against this module, and checks that each judgement
+skeleton fails until it is filled. `manifest` checks that Quire refuses an
+unknown `semantic` key by name, that the completeness findings are warnings
+that `--severity trace:<check>=error` escalates one at a time, and that
+`quire lint` applies the lint rules. The corpus writes its invariants as
+`filament` clauses, because strict validation refuses `ocl` clauses Quire
+carries unchecked. The Cargo package is test-only: it is never published and is
+not in the npm package. The Quire CLI and the upstream modules the corpus loads
+are pinned in `tools/package.json`.
 
-`make dev-quire` exists because the Quire build exposing `extract_semantic` is
-on no index this repository may commit a dependency against
-(`agent-ix/quire-rs#392`). Without it the semantic tests **fail**; they never
-skip, because a skipped row is not coverage.
-
----
-
-## 📐 Project Structure and Development Philosophy
-
-- **Library Name:** `spec_objects_safety`
-- **Layout:** Flat project layout (package at root, no `src/`)
-- **Language:** Python 3.13+
-- **Dependency Management:** [Poetry](https://python-poetry.org/)
-- **Build and CI:** GitHub Actions
-- **Publishing:** Google Artifact Registry (PyPI-compatible)
-
----
-
-## 🛠 Prerequisites
-
-- **Python 3.13+** installed on your system
-- **Poetry 2.x** installed (`pip install poetry` or [official installer](https://python-poetry.org/docs/#installation))
-- **devpi-client** (optional, for local publishing): `pip install devpi-client`
-
----
-
-## 🚀 Quick Start
-
-```bash
-# Install dependencies and create venv
-make install
-
-# Run tests
-make test
-
-# Format code
-make format
-
-# Lint code
-make lint
-
-# Build distribution
-make build
-```
-
----
-
-## 📦 Build Process
-
-- **Local Development**:
-  - `make install` - Install dependencies in Poetry venv
-  - `make test` - Run tests
-  - `make format` - Auto-format code (Black + Ruff)
-  - `make lint` - Run linting checks
-- **Artifact Building**:
-  - `make build` - Build wheel and sdist under `dist/`
-- **Artifact Upload**:
-  - Artifacts uploaded via `twine upload` in CI
-
----
-
-## 🚀 Continuous Integration (CI)
-
-- **GitHub Actions Workflow**:
-  - Triggers: `push`, `pull_request`, `tag v*.*.*`
-  - Runs tests and lint checks
-  - Builds artifacts with `poetry build`
-  - Publishes to Google Artifact Registry using `twine upload -r internal-pypi`
-
----
-
-## 🔑 Required GitHub Secrets
-
-| Secret Name | Purpose |
-|:------------|:--------|
-| `GCP_PYPI_KEY` | Raw JSON of GCP Service Account Key |
-
-| Variable Name | Purpose |
-|:------------|:--------|
-| `GCP_REGION` | GCP Region for Artifact Registry (e.g., `us-west1`) |
-| `GCP_PROJECT_NAME` | GCP Project ID (e.g., `agent-ix`) |
-| `GCP_PYPI` | Artifact Registry repository name (e.g., `internal-pypi`) |
-
----
-
-## 🐳 Makefile Targets
-
-| Target | Description |
-|:-------|:------------|
-| `install` | Install dependencies in Poetry venv |
-| `build` | Build wheel and sdist artifacts |
-| `test` | Run tests |
-| `lint` | Run linting (Ruff + Black check + schema drift gate) |
-| `schemas` | Re-emit `spec_objects_safety/schemas/` from `typespec/main.tsp` |
-| `schemas-check` | Fail on schema drift |
-| `dev-quire` | Install the Quire wheel the semantic tests need |
-| `format` | Auto-format code (Black + Ruff --fix) |
-| `shell` | Open Poetry shell |
-| `clean` | Remove all build artifacts |
-| `version` | Show project version |
-| `info` | Show Git and version info |
-| `update-lock` | Update poetry.lock |
-| `update-packages` | Update all dependencies |
-| `add-package p=<name>` | Add a production dependency |
-| `add-dev-package p=<name>` | Add a dev dependency |
-| `local-publish` | Build and publish to local PyPI |
-
----
-
-## 🏠 Local Development with Local PyPI
-
-For local development and testing, you can publish packages to the local PyPI proxy.
-
-### Prerequisites
-
-1. **Local Kubernetes cluster** running with PyPI proxy:
-   ```bash
-   # In the local repo
-   make up
-   make pypi-up
-   ```
-
-2. **devpi-client** installed locally:
-   ```bash
-   pip install devpi-client
-   ```
-
-### Publishing Locally
-
-```bash
-make local-publish
-```
-
-### Installing from Local PyPI
-
-```bash
-pip install --index-url http://pypi.ix/root/dev/+simple/ spec_objects_safety
-```
-
----
-
-## 📜 Design Philosophy
-
-- Native Poetry-based development (no Docker required for development)
-- Isolated Poetry virtualenv (no global pip pollution)
-- Direct uploads to Artifact Registry using correct PyPI-style authentication
-- Always source-driven — no hand-editing built artifacts
-- Dynamic, Git-tag-based versioning
-- Clear Makefile and CI workflows matching production standards
-
----
+To add a rule, add the record to `valid/` if it needs one, then one
+`invalid/<case>/` holding only the changed or added files and the diagnostic it
+must raise.
