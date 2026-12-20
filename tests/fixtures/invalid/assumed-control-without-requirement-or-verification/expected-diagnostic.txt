@@ -1,0 +1,4 @@
+nothing reaches 'CTRL-902' by 'satisfies'
+[control-without-requirement]
+[control-without-implementation-verification]
+[control-without-effectiveness-verification]

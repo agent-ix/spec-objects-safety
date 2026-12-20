@@ -1,0 +1,2 @@
+nothing reaches 'HAZ-903' by 'arises_from' from any hazardous_situation
+[hazard-without-situation]

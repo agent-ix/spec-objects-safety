@@ -1,0 +1,3 @@
+normalized forward edge 'mitigates' from 'CTRL-001'
+whose target type 'asset'
+[disallowed-edge-target]

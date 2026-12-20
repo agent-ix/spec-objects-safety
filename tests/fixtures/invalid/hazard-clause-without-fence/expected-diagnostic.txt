@@ -1,0 +1,2 @@
+semantic.clause-missing-body
+clause AcceptedHazardCarriesProvenance has no fence

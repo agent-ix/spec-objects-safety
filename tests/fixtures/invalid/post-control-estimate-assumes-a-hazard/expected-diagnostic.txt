@@ -1,0 +1,3 @@
+normalized forward edge 'assumes' from 'EST-904'
+whose target type 'hazard'
+[disallowed-edge-target]

@@ -1,0 +1,3 @@
+dangling reference 'CTRL-999' (edge 'assumes')
+[dangling-reference]
+[post-control-without-control]

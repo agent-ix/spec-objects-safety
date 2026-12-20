@@ -1,0 +1,2 @@
+'arises_from' edges form a cycle
+[cyclic-arises_from]

@@ -1,0 +1,2 @@
+nothing reaches 'CTRL-904' by 'verifies_effectiveness'
+[control-without-effectiveness-verification]

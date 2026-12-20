@@ -3,7 +3,7 @@ type: master-requirements
 name: spec-objects-safety
 org: agent-ix
 component_type: filament-module
-implementation_language: python
+implementation_language: typespec
 tags:
   - filament-module
   - safety
@@ -100,8 +100,10 @@ sees the contract that was authored instead of guessing at it.
   FR-071/FR-072); no mapping exists for a domain table or for the lifecycle
   keys, which `agent-ix/quoin#342` owns. Until it lands and an extractor
   follows in `agent-ix/quire-rs`, those keys are declared optional and are
-  verified against hand-built records rather than extracted ones — the tests
-  that do so say which they are — and FR-004-AC-8's "risk acceptance names a
+  verified by inspection of the emitted schemas rather than against extracted
+  records (amended 2026-12-20: before, against hand-built records, which left with the
+  Python tooling; the Quire CLI now extracts `assessment` and `analysis`, and
+  the test corpus checks both) — and FR-004-AC-8's "risk acceptance names a
   person" is typed but unreachable from any document.
 - Widening the `Assessment` table with `Exposure` and `Controllability`
   columns. The `Assessment` contract asserts the columns exactly, so adding one would
@@ -172,8 +174,8 @@ manifest; FR-004 fixes each type's schema and the epistemic distinctions the
 safety domain needs; FR-005 makes the skeletons executable fixtures; FR-006
 keeps the cross-module types referenced rather than copied. `integration/` carries the Quoin install
 boundary; the Quire engine boundary has no IT artifact of its own — the FR-003
-and FR-005 test harness is this module's Quire contract test, and the wheel
-version is pinned once in FR-005 Inputs. The Test Matrix in `tests.md` records
+and FR-005 test harness is this module's Quire contract test, and the Quire
+CLI version is pinned once in `tools/package.json` (FR-005 Inputs). The Test Matrix in `tests.md` records
 every criterion's test case.
 
 ## References

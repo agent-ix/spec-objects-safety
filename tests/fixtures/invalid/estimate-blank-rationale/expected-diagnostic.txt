@@ -1,0 +1,1 @@
+column 'Rationale' cell '' does not match pattern

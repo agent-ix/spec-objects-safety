@@ -1,0 +1,2 @@
+whose target type 'harm'
+[disallowed-edge-target]

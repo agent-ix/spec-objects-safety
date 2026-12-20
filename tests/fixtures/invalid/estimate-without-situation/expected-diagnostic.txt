@@ -1,0 +1,2 @@
+'EST-901' has no 'estimates' edge to any hazardous_situation
+[estimate-without-situation]

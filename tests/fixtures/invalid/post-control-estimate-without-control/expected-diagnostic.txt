@@ -1,0 +1,2 @@
+'EST-903' has no 'assumes' edge to any control
+[post-control-without-control]

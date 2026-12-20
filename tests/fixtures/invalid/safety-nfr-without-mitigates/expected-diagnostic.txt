@@ -1,0 +1,2 @@
+'NFR-901' has no 'mitigates' edge to any hazard/failure_mode
+[unjustified-safety-nfr]

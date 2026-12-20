@@ -1,0 +1,3 @@
+normalized forward edge 'references' from 'RMP-902'
+whose target type 'hazard'
+[disallowed-edge-target]

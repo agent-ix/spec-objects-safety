@@ -1,0 +1,179 @@
+//! What Quire extracts from the valid corpus: typed fields resolved in the
+//! bundle, availability, the table and `sysml` forms, and the record keys the
+//! module reads from tables and frontmatter (assessment, analysis, phase,
+//! determination, tension status).
+
+mod support;
+
+use serde_json::{Value, json};
+use support::{extract_semantic, fixtures};
+
+/// The corpus's own package: a type cell that names a declaration resolves here.
+const TYPE_PREFIX: &str = "ix://example-org/example-kb/type/";
+
+const KERNEL_SCALARS: [&str; 11] = [
+    "UUID",
+    "Boolean",
+    "Integer",
+    "Float32",
+    "Float64",
+    "Decimal",
+    "String",
+    "Timestamp",
+    "Duration",
+    "Bytes",
+    "JsonObject",
+];
+
+/// Every safety declaration in the valid corpus.
+const DECLARATIONS: [&str; 17] = [
+    "spec/HAZ-001.md",
+    "spec/HAZ-002.md",
+    "spec/FM-001.md",
+    "spec/FM-002.md",
+    "spec/SIT-001.md",
+    "spec/HARM-001.md",
+    "spec/EST-001.md",
+    "spec/EST-002.md",
+    "spec/EST-003.md",
+    "spec/POL-001.md",
+    "spec/RR-001.md",
+    "spec/BR-001.md",
+    "spec/ORE-001.md",
+    "spec/RMP-001.md",
+    "spec/RMR-001.md",
+    "spec/TEN-001.md",
+    "spec/TEN-002.md",
+];
+
+fn record(document: &str) -> Value {
+    let semantic = extract_semantic(&fixtures().join("valid"), document);
+    assert_eq!(semantic["diagnostics"], json!([]), "{document}: {semantic}");
+    semantic
+}
+
+/// Implements: FR-005-AC-3, FR-005-AC-4, FR-003-AC-4.
+#[test]
+fn every_declaration_extracts_clean_with_resolved_types() {
+    for document in DECLARATIONS {
+        let semantic = record(document);
+        for field in semantic["fields"].as_array().expect("fields") {
+            let target = &field["type"]["target"];
+            match target["kind"].as_str() {
+                Some("KernelScalar") => assert!(
+                    KERNEL_SCALARS.contains(&target["value"].as_str().unwrap_or_default()),
+                    "{document}: {target}"
+                ),
+                Some("SemanticId") => assert!(
+                    target["value"]
+                        .as_str()
+                        .is_some_and(|v| v.starts_with(TYPE_PREFIX)),
+                    "{document}: {target}"
+                ),
+                _ => panic!("{document}: unexpected target {target}"),
+            }
+        }
+        let availability = &semantic["availability"];
+        assert_eq!(availability["fields"]["state"], "available", "{document}");
+        assert_eq!(availability["clauses"]["state"], "available", "{document}");
+        assert_eq!(
+            availability["operations"]["state"], "not_applicable",
+            "{document}"
+        );
+    }
+}
+
+/// Implements: FR-005-AC-2, FR-005-CON-2.
+#[test]
+fn table_and_sysml_forms_extract_identical_fields() {
+    for (table, fence) in [
+        ("spec/HAZ-001.md", "spec/HAZ-002.md"),
+        ("spec/FM-001.md", "spec/FM-002.md"),
+    ] {
+        let table = record(table);
+        let fence = record(fence);
+        assert_eq!(table["fieldsForm"], "table");
+        assert_eq!(fence["fieldsForm"], "fence");
+        assert_eq!(table["fields"], fence["fields"]);
+    }
+}
+
+/// Implements: FR-004-AC-5, FR-004-AC-6, FR-004-AC-11.
+#[test]
+fn an_unassessed_axis_is_recorded_as_such_and_never_as_a_scale_value() {
+    let assessed = record("spec/HAZ-001.md");
+    assert_eq!(assessed["record"]["assessment"]["severity"], "critical");
+    assert_eq!(assessed["record"]["assessment"]["likelihood"], "remote");
+    let unassessed = record("spec/HAZ-002.md");
+    assert_eq!(
+        unassessed["record"]["assessment"]["severity"],
+        "not_assessed"
+    );
+    assert_eq!(unassessed["record"]["assessment"]["likelihood"], "unknown");
+
+    assert_eq!(
+        record("spec/FM-001.md")["record"]["analysis"]["detection"],
+        "direct"
+    );
+    assert_eq!(
+        record("spec/FM-002.md")["record"]["analysis"]["detection"],
+        "not_assessed"
+    );
+}
+
+/// Implements: FR-203-AC-6, FR-204-AC-5.
+#[test]
+fn phase_is_read_from_frontmatter() {
+    for (document, phase) in [
+        ("spec/EST-001.md", "pre_control"),
+        ("spec/EST-002.md", "post_control"),
+        ("spec/EST-003.md", "pre_control"),
+    ] {
+        assert_eq!(
+            record(document)["record"],
+            json!({ "phase": phase }),
+            "{document}"
+        );
+    }
+}
+
+/// Implements: FR-103-AC-1, FR-103-AC-3, FR-106-AC-1, FR-107-AC-1.
+#[test]
+fn each_decision_records_who_decided_what_and_why() {
+    assert_eq!(
+        record("spec/RR-001.md")["record"]["determination"],
+        json!({
+            "decision": "accepted",
+            "rationale": "Within the acceptability policy.",
+            "decided_by": "A. Person"
+        })
+    );
+    assert_eq!(
+        record("spec/BR-001.md")["record"]["determination"],
+        json!({
+            "benefit": "Shorter stopping distance in the common case.",
+            "decision": "not_accepted",
+            "rationale": "The benefit does not outweigh the residual risk.",
+            "decided_by": "A. Person"
+        })
+    );
+    assert_eq!(
+        record("spec/ORE-001.md")["record"]["determination"],
+        json!({
+            "product": "Brake controller",
+            "decision": "undecided",
+            "rationale": "The review of the benefit-risk record is pending."
+        })
+    );
+}
+
+/// Implements: FR-401-AC-2, FR-403-AC-1.
+#[test]
+fn a_tension_records_its_disposition_and_only_acceptance_names_a_person() {
+    let resolved = record("spec/TEN-001.md");
+    assert_eq!(resolved["record"]["status"], "resolved-by-design");
+    assert!(resolved["record"].get("decided_by").is_none());
+    let accepted = record("spec/TEN-002.md");
+    assert_eq!(accepted["record"]["status"], "accepted-by-person");
+    assert_eq!(accepted["record"]["decided_by"], "A. Person");
+}

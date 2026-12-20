@@ -1,0 +1,2 @@
+column 'Benefit' cell ''
+at determination.benefit: "benefit" is a required property

@@ -58,8 +58,8 @@ declaration record against them, while every existing extraction locator keeps i
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-003-AC-1 | The loaded `semantic` block equals the eight admitted keys with the values above, and `exports` equals the manifest's declared object-type names. | Test |
-| FR-003-AC-4 | `quire.Registry.load_from` lists every declared archetype and `validate_document` on each skeleton reports no `semantic.*` load failure. | Test |
-| FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo`, carries a `package` that is not `<org>/<repo>`, or carries an unregistered `targets` value is refused by Quire's loader; an unmutated control loads in each case. | Test |
+| FR-003-AC-4 | The Quire CLI loads every declared archetype from the module directory: each type validates and extracts in the strict test corpus, and `quire validate` on each skeleton reports no `semantic.*` load failure. | Test |
+| FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo`, carries a `package` that is not `<org>/<repo>`, or carries an unregistered `targets` value is refused by Quire's loader; an unmutated control loads in each case. (Amended 2026-12-20: the Quire CLI names the fault in each refusal — `semantic.unknown-key`, `semantic.invalid-package`, `semantic.unknown-target` — and the test asserts it.) | Test |
 
 ## Dependencies
 

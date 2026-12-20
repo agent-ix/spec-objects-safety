@@ -1,0 +1,1 @@
+column 'Outside acceptable' cell '<true or false>' is not one of
