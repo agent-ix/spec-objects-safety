@@ -6,7 +6,7 @@
 mod support;
 
 use serde_json::{Value, json};
-use support::{extract_semantic, fixtures};
+use support::{extract_semantic, fixtures, root};
 
 /// The corpus's own package: a type cell that names a declaration resolves here.
 const TYPE_PREFIX: &str = "ix://example-org/example-kb/type/";
@@ -26,7 +26,7 @@ const KERNEL_SCALARS: [&str; 11] = [
 ];
 
 /// Every safety declaration in the valid corpus.
-const DECLARATIONS: [&str; 17] = [
+const DECLARATIONS: [&str; 20] = [
     "spec/HAZ-001.md",
     "spec/HAZ-002.md",
     "spec/FM-001.md",
@@ -44,12 +44,103 @@ const DECLARATIONS: [&str; 17] = [
     "spec/RMR-001.md",
     "spec/TEN-001.md",
     "spec/TEN-002.md",
+    "spec/USE-SCENARIO-001.md",
+    "spec/USE-ERROR-001.md",
+    "spec/USABILITY-EVALUATION-001.md",
 ];
 
 fn record(document: &str) -> Value {
     let semantic = extract_semantic(&fixtures().join("valid"), document);
     assert_eq!(semantic["diagnostics"], json!([]), "{document}: {semantic}");
     semantic
+}
+
+/// Implements: FR-011-AC-1, FR-011-AC-3.
+#[test]
+fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
+    for (name, required, details_name, values) in [
+        (
+            "UseScenario",
+            "scenario",
+            "UseScenarioDetails",
+            &["user_goal", "intended_actions", "conditions"][..],
+        ),
+        (
+            "UseError",
+            "error",
+            "UseErrorDetails",
+            &["action_or_omission", "consequence"][..],
+        ),
+        (
+            "UsabilityEvaluation",
+            "evaluation",
+            "UsabilityEvaluationDetails",
+            &["method", "evaluated_at", "scope", "result"][..],
+        ),
+    ] {
+        let schema: Value = serde_json::from_slice(
+            &std::fs::read(
+                root()
+                    .join("spec_objects_safety/schemas")
+                    .join(format!("{name}.json")),
+            )
+            .expect("generated schema"),
+        )
+        .expect("valid generated schema JSON");
+        let required_members = schema["required"].as_array().expect("required members");
+        assert!(
+            required_members.iter().any(|item| item == "fields"),
+            "{name}"
+        );
+        assert!(
+            required_members.iter().any(|item| item == required),
+            "{name} must require {required}"
+        );
+        assert_eq!(schema["additionalProperties"], false, "{name}");
+        assert_eq!(schema["properties"]["fields"]["minItems"], 1, "{name}");
+        assert!(
+            schema["properties"]["fields"].get("contains").is_some(),
+            "{name} must require an identity field"
+        );
+        let details: Value = serde_json::from_slice(
+            &std::fs::read(
+                root()
+                    .join("spec_objects_safety/schemas")
+                    .join(format!("{details_name}.json")),
+            )
+            .expect("generated details schema"),
+        )
+        .expect("valid details schema JSON");
+        assert_eq!(details["additionalProperties"], false, "{details_name}");
+        for value in values {
+            assert!(
+                details["properties"].get(value).is_some(),
+                "{name} has no {required}.{value}"
+            );
+            assert!(
+                details["required"]
+                    .as_array()
+                    .is_some_and(|members| members.iter().any(|item| item == value)),
+                "{name} does not require {required}.{value}"
+            );
+        }
+    }
+
+    let scenario = record("spec/USE-SCENARIO-001.md");
+    assert_eq!(
+        scenario["record"]["scenario"]["user_goal"],
+        "Complete a routine task"
+    );
+    let error = record("spec/USE-ERROR-001.md");
+    assert_eq!(
+        error["record"]["error"]["action_or_omission"],
+        "Omit the confirmation action"
+    );
+    let evaluation = record("spec/USABILITY-EVALUATION-001.md");
+    assert_eq!(
+        evaluation["record"]["evaluation"]["method"],
+        "Observed task walkthrough"
+    );
 }
 
 /// Implements: FR-005-AC-3, FR-005-AC-4, FR-003-AC-4.

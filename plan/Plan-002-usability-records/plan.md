@@ -21,11 +21,11 @@ records that any Quire consumer can use.
 
 ## Types
 
-| Type | Holds | Links | Multiplicity and reader rules |
+| Type | Required structured values | Links | Multiplicity and reader rules |
 |---|---|---|---|
-| `use_scenario` | The user goal, intended actions, and use conditions being considered. | `references` hazards. | One or more identity fields; links are authored references, never inferred. |
-| `use_error` | An erroneous action or omission and its stated consequence. | `references` one or more use scenarios, hazards, and controls. | One or more identity fields; at least one scenario, hazard, and control reference is required by the reader contract. |
-| `usability_evaluation` | The method, date, scope and authored result of an evaluation. | `references` one or more use scenarios and may reference use errors, hazards and controls. | One or more identity fields; dates and results are authored, never derived. |
+| `use_scenario` | `scenario.user_goal`, `scenario.intended_actions`, `scenario.conditions` | `references` hazards. | One or more identity fields; links are authored references, never inferred. |
+| `use_error` | `error.action_or_omission`, `error.consequence` | `references` one or more use scenarios, hazards, and controls. | One or more identity fields; at least one scenario, hazard, and control reference is required by the reader contract. |
+| `usability_evaluation` | `evaluation.method`, `evaluation.evaluated_at`, `evaluation.scope`, `evaluation.result` | `references` one or more use scenarios and may reference use errors, hazards and controls. | One or more identity fields; dates and results are authored, never derived. |
 
 Use the existing `references` verb; add no vocabulary. The manifest owns the
 allowed target types. TypeSpec is the only source of JSON Schema; generated

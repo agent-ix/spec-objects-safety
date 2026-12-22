@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/UsabilityEvaluationDetails.json",
+  "type": "object",
+  "properties": {
+    "method": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "result": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    }
+  },
+  "required": [
+    "method",
+    "evaluated_at",
+    "scope",
+    "result"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "An evaluation's authored method, date, scope and result.",
+  "additionalProperties": false
+}

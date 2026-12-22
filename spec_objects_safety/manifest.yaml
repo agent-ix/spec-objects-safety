@@ -23,6 +23,9 @@ semantic:
   - software_development_plan
   - configuration_management_plan
   - design_review
+  - use_scenario
+  - use_error
+  - usability_evaluation
   - tension
   # EMPTY ON PURPOSE, and not a claim that this module stands alone. A hazard
   # references controls (`agent-ix/spec-objects-security` `control`), risks
@@ -940,6 +943,106 @@ object_types:
           from: section_body
           after_heading: Invariants
           required: false
+
+# FR-011: generic records for human interaction and its evaluated outcomes.
+# Their vocabulary is standard-neutral. `references` already exists; do not
+# add parallel edge verbs for scenario/error/evaluation links.
+- name: use_scenario
+  allowed_links:
+    references: [hazard]
+  data_schema:
+    schema: schemas/UseScenario.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        scenario:
+          from: table_row
+          under_section: Scenario
+          required: true
+          assert:
+            columns: [User goal, Intended actions, Conditions]
+            min_rows: 1
+        properties:
+          from: section_body
+          after_heading: Properties
+          required: false
+        invariants:
+          from: section_body
+          after_heading: Invariants
+          required: false
+        relationships:
+          from: table_row
+          under_section: Relationships
+          required: false
+          assert:
+            columns: [Name, Verb, Target, Multiplicity]
+- name: use_error
+  allowed_links:
+    references: [use_scenario, hazard, control]
+  data_schema:
+    schema: schemas/UseError.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        error:
+          from: table_row
+          under_section: Error
+          required: true
+          assert:
+            columns: [Action or omission, Consequence]
+            min_rows: 1
+        properties:
+          from: section_body
+          after_heading: Properties
+          required: false
+        invariants:
+          from: section_body
+          after_heading: Invariants
+          required: false
+        relationships:
+          from: table_row
+          under_section: Relationships
+          required: false
+          assert:
+            columns: [Name, Verb, Target, Multiplicity]
+- name: usability_evaluation
+  allowed_links:
+    references: [use_scenario, use_error, hazard, control]
+  data_schema:
+    schema: schemas/UsabilityEvaluation.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        evaluation:
+          from: table_row
+          under_section: Evaluation
+          required: true
+          assert:
+            columns: [Method, Evaluated at, Scope, Result]
+            min_rows: 1
+        properties:
+          from: section_body
+          after_heading: Properties
+          required: false
+        invariants:
+          from: section_body
+          after_heading: Invariants
+          required: false
+        relationships:
+          from: table_row
+          under_section: Relationships
+          required: false
+          assert:
+            columns: [Name, Verb, Target, Multiplicity]
 
 # FR-058 (quire-rs): upward-trace completeness. THE POINT OF THIS
 # MODULE, and the reason agent-ix/spec-objects-security#5 exists.

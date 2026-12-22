@@ -882,3 +882,86 @@ model Tension {
   clauses?: ClauseRef[];
   ...Record<never>;
 }
+
+/** Required authored values that describe a planned or observed interaction. */
+@extension("additionalProperties", false)
+model UseScenarioDetails {
+  user_goal: StatedText;
+  intended_actions: StatedText;
+  conditions: StatedText;
+  ...Record<never>;
+}
+
+/**
+ * An authored use-error statement: what was done or omitted and its stated
+ * consequence. A record is not a safety judgement.
+ */
+@extension("additionalProperties", false)
+model UseErrorDetails {
+  action_or_omission: StatedText;
+  consequence: StatedText;
+  ...Record<never>;
+}
+
+/** An evaluation's authored method, date, scope and result. */
+@extension("additionalProperties", false)
+model UsabilityEvaluationDetails {
+  method: StatedText;
+  evaluated_at: utcDateTime;
+  scope: StatedText;
+  result: StatedText;
+  ...Record<never>;
+}
+
+/**
+ * A planned interaction: the goal, actions and conditions under which a person
+ * uses a system. The record states an intended or observed situation; it does
+ * not decide whether the interaction is safe or successful.
+ */
+@extension("additionalProperties", false)
+model UseScenario {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  scenario: UseScenarioDetails;
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}
+
+/**
+ * An erroneous action or omission during use, with its authored consequence.
+ * Reader rule: an assessed use error names the scenario in which it occurs,
+ * the hazard it can contribute to, and the control intended to address it.
+ * These links are authored references, not inferred from text.
+ */
+@extension("additionalProperties", false)
+model UseError {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  error: UseErrorDetails;
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}
+
+/**
+ * An authored evaluation of one or more planned interactions. Reader rule:
+ * state the method, scope and outcome in the record; an evaluation references
+ * the scenarios it examined and any use errors it observed. No result is
+ * inferred from the presence of an evaluation record.
+ */
+@extension("additionalProperties", false)
+model UsabilityEvaluation {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  evaluation: UsabilityEvaluationDetails;
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}
