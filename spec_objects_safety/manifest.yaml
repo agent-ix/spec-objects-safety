@@ -20,6 +20,9 @@ semantic:
   - overall_residual_risk_evaluation
   - risk_management_plan
   - risk_management_review
+  - software_development_plan
+  - configuration_management_plan
+  - design_review
   - tension
   # EMPTY ON PURPOSE, and not a claim that this module stands alone. A hazard
   # references controls (`agent-ix/spec-objects-security` `control`), risks
@@ -733,6 +736,165 @@ object_types:
             column_patterns:
               Reviewer: '^[^<>\s][^<>]*$'
               Statement: '^[^<>\s][^<>]*$'
+        properties:
+          from: section_body
+          after_heading: Properties
+          required: false
+        invariants:
+          from: section_body
+          after_heading: Invariants
+          required: false
+
+# ── software_development_plan ────────────────────────────────────────────
+# A person-authored lifecycle plan. It records the planned work, responsibilities
+# and deliverables; no schedule, conformity or readiness is inferred.
+- name: software_development_plan
+  allowed_links: {}
+  data_schema:
+    schema: schemas/SoftwareDevelopmentPlan.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        development_approach:
+          from: table_row
+          under_section: Development approach
+          required: true
+          assert:
+            columns: [Objective, Scope, Method]
+            min_rows: 1
+            column_patterns:
+              Objective: '^[^<>\s][^<>]*$'
+              Scope: '^[^<>\s][^<>]*$'
+              Method: '^[^<>\s][^<>]*$'
+        lifecycle_activities:
+          from: table_row
+          under_section: Lifecycle activities
+          required: true
+          assert:
+            columns: [Phase, Activity, Responsibility, Deliverable]
+            min_rows: 1
+            column_patterns:
+              Phase: '^[^<>\s][^<>]*$'
+              Activity: '^[^<>\s][^<>]*$'
+              Responsibility: '^[^<>\s][^<>]*$'
+              Deliverable: '^[^<>\s][^<>]*$'
+        lifecycle_practices:
+          from: table_row
+          under_section: Lifecycle practices
+          required: true
+          assert:
+            columns: [Source record id, Applies to]
+            min_rows: 1
+            column_patterns:
+              Source record id: '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+              Applies to: '^[^<>\s][^<>]*$'
+        properties:
+          from: section_body
+          after_heading: Properties
+          required: false
+        invariants:
+          from: section_body
+          after_heading: Invariants
+          required: false
+
+# ── configuration_management_plan ───────────────────────────────────────
+# The project-authored baseline and change-control approach.
+- name: configuration_management_plan
+  allowed_links: {}
+  data_schema:
+    schema: schemas/ConfigurationManagementPlan.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        configuration_items:
+          from: table_row
+          under_section: Configuration items
+          required: true
+          assert:
+            columns: [Item, Identifier, Type, Baseline]
+            min_rows: 1
+            column_patterns:
+              Item: '^[^<>\s][^<>]*$'
+              Identifier: '^[^<>\s][^<>]*$'
+              Type: '^[^<>\s][^<>]*$'
+              Baseline: '^[^<>\s][^<>]*$'
+        change_control:
+          from: table_row
+          under_section: Change control
+          required: true
+          assert:
+            columns: [Change, Review authority, Decision, Implementation and verification]
+            min_rows: 1
+            column_patterns:
+              Change: '^[^<>\s][^<>]*$'
+              Review authority: '^[^<>\s][^<>]*$'
+              Decision: '^[^<>\s][^<>]*$'
+              Implementation and verification: '^[^<>\s][^<>]*$'
+        lifecycle_practices:
+          from: table_row
+          under_section: Lifecycle practices
+          required: true
+          assert:
+            columns: [Source record id, Applies to]
+            min_rows: 1
+            column_patterns:
+              Source record id: '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+              Applies to: '^[^<>\s][^<>]*$'
+        properties:
+          from: section_body
+          after_heading: Properties
+          required: false
+        invariants:
+          from: section_body
+          after_heading: Invariants
+          required: false
+
+# ── design_review ────────────────────────────────────────────────────────
+# Every attendee has an explicit independence statement, decision and sign-off.
+- name: design_review
+  allowed_links: {}
+  data_schema:
+    schema: schemas/DesignReview.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        review:
+          from: table_row
+          under_section: Review
+          required: true
+          assert:
+            columns: [Review, Date, Scope, Decision]
+            min_rows: 1
+            max_rows: 1
+            column_patterns:
+              Review: '^[^<>\s][^<>]*$'
+              Date: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+              Scope: '^[^<>\s][^<>]*$'
+            column_choices:
+              Decision: [accepted, accepted_with_actions, rejected]
+        participants:
+          from: table_row
+          under_section: Participants
+          required: true
+          assert:
+            columns: [Attendee, Role, Independent, Decision, Signed]
+            min_rows: 1
+            column_patterns:
+              Attendee: '^[^<>\s][^<>]*$'
+              Role: '^[^<>\s][^<>]*$'
+            column_choices:
+              Independent: [yes, no]
+              Decision: [accepted, accepted_with_actions, rejected]
+              Signed: [yes]
         properties:
           from: section_body
           after_heading: Properties

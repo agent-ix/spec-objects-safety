@@ -74,11 +74,12 @@ fn validate_replaced_cell(
 }
 
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
+/// Trace: FR-110-AC-1.
 #[test]
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     let dir = skeletons_dir();
     let exported = exports();
-    assert_eq!(exported.len(), 12, "{exported:?}");
+    assert_eq!(exported.len(), 15, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),
@@ -108,6 +109,7 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
 
 /// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-3, FR-203-AC-7,
 /// FR-108-AC-2 and FR-109-AC-2.
+/// Trace: FR-110-AC-1.
 #[test]
 fn every_judgement_skeleton_validates_as_shipped() {
     let mut failures = Vec::new();
@@ -119,6 +121,9 @@ fn every_judgement_skeleton_validates_as_shipped() {
         "overall_residual_risk_evaluation",
         "risk_management_plan",
         "risk_management_review",
+        "software_development_plan",
+        "configuration_management_plan",
+        "design_review",
     ] {
         let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
         if !success || !errors.is_empty() {
@@ -126,6 +131,190 @@ fn every_judgement_skeleton_validates_as_shipped() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements FR-110-AC-3: a participant cannot appear without an explicit
+/// signed acknowledgement.
+/// Trace: FR-110-AC-3.
+#[test]
+fn design_review_requires_every_participant_to_sign() {
+    let (success, errors) = validate_replaced_cell(
+        "design-review-signoff",
+        "design_review",
+        "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+        "| Example participant; replace | Example role; replace | yes | accepted_with_actions | no |",
+    );
+    assert!(
+        !success,
+        "a missing participant sign-off must fail validation"
+    );
+    assert!(
+        errors.iter().any(|line| line.contains("column 'Signed'")),
+        "the failure must name the signed column: {errors:?}"
+    );
+}
+
+/// Implements FR-110-AC-3: independence, decision and sign-off are all
+/// mandatory participant values.
+/// Trace: FR-110-AC-3.
+#[test]
+fn design_review_requires_participant_independence_decision_and_signoff() {
+    let cases = [
+        (
+            "independence",
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+            "| Example participant; replace | Example role; replace |  | accepted_with_actions | yes |",
+            "column 'Independent'",
+        ),
+        (
+            "decision",
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+            "| Example participant; replace | Example role; replace | yes |  | yes |",
+            "column 'Decision'",
+        ),
+        (
+            "signed",
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions |  |",
+            "column 'Signed'",
+        ),
+    ];
+    for (label, example, placeholder, expected) in cases {
+        let (success, errors) = validate_replaced_cell(
+            &format!("design-review-{label}-required"),
+            "design_review",
+            example,
+            placeholder,
+        );
+        assert!(!success, "missing {label} must fail validation");
+        assert!(
+            errors.iter().any(|line| line.contains(expected)),
+            "missing {label} must name its column: {errors:?}"
+        );
+    }
+}
+
+/// Implements FR-110-AC-2: development plan tables reject placeholders with
+/// the authored table and column in the diagnostic.
+/// Trace: FR-110-AC-2.
+#[test]
+fn development_plan_placeholder_names_its_table_and_column() {
+    let (success, errors) = validate_replaced_cell(
+        "development-plan-scope",
+        "software_development_plan",
+        "Example product; replace",
+        "<the planned scope>",
+    );
+    assert!(!success, "a scope placeholder must fail validation");
+    assert!(
+        errors.iter().any(|line| line.contains("column 'Scope'")),
+        "the failure must name the scope column: {errors:?}"
+    );
+}
+
+/// Trace: FR-110-AC-2.
+#[test]
+fn development_plan_rejects_blank_objective_cell() {
+    let (success, errors) = validate_replaced_cell(
+        "development-plan-objective-blank",
+        "software_development_plan",
+        "Example only: deliver a reviewed software release",
+        "",
+    );
+    assert!(!success, "a blank objective must fail validation");
+    assert!(
+        errors
+            .iter()
+            .any(|line| line.contains("column 'Objective'")),
+        "the failure must name the objective column: {errors:?}"
+    );
+}
+
+/// Implements FR-110-AC-2: configuration-management plan tables reject a
+/// placeholder with the authored table and column in the diagnostic.
+/// Trace: FR-110-AC-2.
+#[test]
+fn configuration_management_plan_placeholder_names_its_table_and_column() {
+    let (success, errors) = validate_replaced_cell(
+        "configuration-plan-baseline",
+        "configuration_management_plan",
+        "Example baseline; replace",
+        "<the baseline>",
+    );
+    assert!(!success, "a baseline placeholder must fail validation");
+    assert!(
+        errors.iter().any(|line| line.contains("column 'Baseline'")),
+        "the failure must name the baseline column: {errors:?}"
+    );
+}
+
+/// Trace: FR-110-AC-2.
+#[test]
+fn configuration_management_plan_rejects_blank_baseline_cell() {
+    let (success, errors) = validate_replaced_cell(
+        "configuration-plan-baseline-blank",
+        "configuration_management_plan",
+        "Example baseline; replace",
+        "",
+    );
+    assert!(!success, "a blank baseline must fail validation");
+    assert!(
+        errors.iter().any(|line| line.contains("column 'Baseline'")),
+        "the failure must name the baseline column: {errors:?}"
+    );
+}
+
+/// Trace: FR-110-AC-2.
+#[test]
+fn lifecycle_source_id_rejects_blank_and_placeholder_values() {
+    for (label, value) in [("blank", ""), ("placeholder", "<source record id>")] {
+        let (success, errors) = validate_replaced_cell(
+            &format!("lifecycle-source-id-{label}"),
+            "software_development_plan",
+            "| LIFE-001 | Example development practices source; replace |",
+            &format!("| {value} | Example development practices source; replace |"),
+        );
+        assert!(
+            !success,
+            "a {label} lifecycle source id must fail validation"
+        );
+        assert!(
+            errors
+                .iter()
+                .any(|line| line.contains("column 'Source record id'")),
+            "the failure must name the source id column: {errors:?}"
+        );
+    }
+}
+
+/// Implements FR-110-AC-4: each participant's decision is authored separately
+/// from the overall review decision.
+/// Trace: FR-110-AC-4.
+#[test]
+fn design_review_keeps_different_participant_decisions() {
+    let dir = scratch("design-review-participant-decisions");
+    let source = skeletons_dir().join("design_review.md");
+    let text = fs::read_to_string(source).expect("skeleton");
+    let changed = text
+        .replacen(
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+            "| Example participant; replace | Example role; replace | yes | rejected | yes |",
+            1,
+        )
+        .replace(
+            "| Example participant; replace | Example role; replace | yes | rejected | yes |",
+            "| Example participant; replace | Example role; replace | yes | rejected | yes |\n| Another participant; replace | Another role; replace | no | accepted | yes |",
+        );
+    assert_ne!(changed, text, "design review participant row was not found");
+    let copy = dir.join("design_review.md");
+    fs::write(&copy, changed).expect("write scratch skeleton");
+    let outcome = validate(&copy);
+    let _ = fs::remove_dir_all(dir);
+    assert!(
+        outcome.0,
+        "a differing explicit participant decision is valid: {:?}",
+        outcome.1
+    );
 }
 
 /// Implements FR-108-AC-3: every plan cell rejects an unfilled placeholder

@@ -26,6 +26,7 @@ description: "Index of artifacts in this directory."
 * [FR-107: An overall residual-risk evaluation for the product is decided by a named person](./FR-107-overall-residual-risk-evaluation.md)
 * [FR-108: A risk management plan records scope, responsibilities, control-verification and production methods, and references the acceptability criteria](./FR-108-risk-management-plan.md)
 * [FR-109: A risk management review names its reviewer, states plan execution and post-production readiness, and references the overall residual-risk evaluation](./FR-109-risk-management-review.md)
+* [FR-110: Record software development, configuration management and design reviews](./FR-110-development-and-design-records.md)
 * [FR-201: The module declares harm as an object type](./FR-201-harm-object-type.md)
 * [FR-202: A hazardous situation arises from a hazard and a harm arises from it](./FR-202-hazardous-situation-object-and-chain.md)
 * [FR-203: A pre-control risk estimate records person-entered severity and probability for a hazardous situation](./FR-203-pre-control-risk-estimate.md)
