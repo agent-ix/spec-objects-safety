@@ -1,1 +1,1 @@
-[dangling-reference]
+[semantic.invalid-model-cell]

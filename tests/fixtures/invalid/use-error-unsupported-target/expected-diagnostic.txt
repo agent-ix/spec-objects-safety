@@ -1,1 +1,1 @@
-[disallowed-edge-target]
+[semantic.invalid-model-cell]

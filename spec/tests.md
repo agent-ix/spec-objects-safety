@@ -166,7 +166,7 @@ tag).
 | TC-116 | No Hazard or FailureMode schema key is named for a cause, severity, likelihood or acceptability beyond `assessment` | Unit | P1 | FR-010-AC-7 | ✅ |
 | TC-117 | The three generic interaction types are exported with distinct generated schemas and existing relationship declarations | Unit | P0 | FR-011-AC-1, FR-011-AC-2 | 🚧 |
 | TC-118 | A use error references its scenario, hazard and control, and an evaluation references the scenario and error in the valid corpus | Integration | P0 | FR-011-AC-3 | 🚧 |
-| TC-119 | A use-error reference to an unsupported target type is refused | Integration | P0 | FR-011-AC-4 | 🚧 |
+| TC-119 | A use-error reference to a missing bundle artifact and one to an unsupported target type are refused | Integration | P0 | FR-011-AC-4 | 🚧 |
 | TC-120 | The three new skeletons validate as shipped | Integration | P0 | FR-011-AC-5 | 🚧 |
 | TC-121 | The three schemas match TypeSpec output | Static | P0 | FR-011-AC-1, FR-011-AC-5 | 🚧 |
 | TC-108 | The composed `RiskEstimate` data schema accepts its top-level frontmatter `phase` and rejects unsupported or missing values | Unit | P1 | FR-203-AC-15 | ✅ |

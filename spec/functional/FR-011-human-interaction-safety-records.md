@@ -53,7 +53,7 @@ safety judgement.
 | FR-011-AC-1 | The manifest exports the three new types and each points to its own generated schema; each schema requires `fields` and its structured value object, requires at least one identity field, and rejects unknown top-level members. | Test |
 | FR-011-AC-2 | `use_scenario`, `use_error` and `usability_evaluation` each declare only the existing `references` verb and the target lists stated in this requirement. | Test |
 | FR-011-AC-3 | The valid corpus contains a use scenario, a use error referencing that scenario, an existing hazard and an existing control, and an evaluation referencing the scenario and error; strict validation passes. | Test |
-| FR-011-AC-4 | A use error linked to a missing target is reported dangling; a reference to an unsupported target kind is rejected by the declared target rules. | Test |
+| FR-011-AC-4 | A use error link to a missing bundle artifact and a link to a bundle artifact whose type is outside the declared `allowed_links` are each refused with `semantic.invalid-model-cell`. | Test |
 | FR-011-AC-5 | Every shipped skeleton validates, and every generated schema matches TypeSpec output. | Test |
 
 ## Dependencies
