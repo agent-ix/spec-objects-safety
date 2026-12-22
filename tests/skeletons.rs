@@ -173,6 +173,49 @@ fn development_plan_placeholder_names_its_table_and_column() {
     );
 }
 
+/// Implements FR-110-AC-2: configuration-management plan tables reject a
+/// placeholder with the authored table and column in the diagnostic.
+#[trace("FR-110-AC-2")]
+#[test]
+fn configuration_management_plan_placeholder_names_its_table_and_column() {
+    let (success, errors) = validate_replaced_cell(
+        "configuration-plan-baseline",
+        "configuration_management_plan",
+        "Example baseline; replace",
+        "<the baseline>",
+    );
+    assert!(!success, "a baseline placeholder must fail validation");
+    assert!(
+        errors.iter().any(|line| line.contains("column 'Baseline'")),
+        "the failure must name the baseline column: {errors:?}"
+    );
+}
+
+/// Implements FR-110-AC-4: each participant's decision is authored separately
+/// from the overall review decision.
+#[trace("FR-110-AC-4")]
+#[test]
+fn design_review_keeps_different_participant_decisions() {
+    let dir = scratch("design-review-participant-decisions");
+    let source = skeletons_dir().join("design_review.md");
+    let text = fs::read_to_string(source).expect("skeleton");
+    let changed = text.replacen(
+        "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+        "| Example participant; replace | Example role; replace | yes | rejected | yes |",
+        1,
+    );
+    assert_ne!(changed, text, "design review participant row was not found");
+    let copy = dir.join("design_review.md");
+    fs::write(&copy, changed).expect("write scratch skeleton");
+    let outcome = validate(&copy);
+    let _ = fs::remove_dir_all(dir);
+    assert!(
+        outcome.0,
+        "a differing explicit participant decision is valid: {:?}",
+        outcome.1
+    );
+}
+
 /// Implements FR-108-AC-3: every plan cell rejects an unfilled placeholder
 /// and names the table field and column in its diagnostic.
 #[test]
