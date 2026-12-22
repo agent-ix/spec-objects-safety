@@ -51,7 +51,7 @@ phase: pre_control
 
 | Severity | Probability | Rationale |
 | -------- | ----------- | --------- |
-| Example: unassessed | Example: unassessed | Example only: no risk assessment has been made. Replace with the person's rationale. |
+| not_assessed | not_assessed | Example only: no risk assessment has been made. Replace with the person's rationale. |
 
 ## Provenance
 

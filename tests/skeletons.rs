@@ -14,7 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use support::{module_args, quire, root};
+use support::{module_args, quire, root, scratch};
 
 fn skeletons_dir() -> PathBuf {
     root().join("spec_objects_safety").join("skeletons")
@@ -55,6 +55,24 @@ fn validate(skeleton: &Path) -> (bool, Vec<String>) {
     (output.status.success(), errors)
 }
 
+fn validate_replaced_cell(
+    label: &str,
+    skeleton_name: &str,
+    example: &str,
+    placeholder: &str,
+) -> (bool, Vec<String>) {
+    let dir = scratch(label);
+    let source = skeletons_dir().join(format!("{skeleton_name}.md"));
+    let text = fs::read_to_string(source).expect("skeleton");
+    let changed = text.replacen(example, placeholder, 1);
+    assert_ne!(changed, text, "{skeleton_name}: example cell was not found");
+    let copy = dir.join(format!("{skeleton_name}.md"));
+    fs::write(&copy, changed).expect("write scratch skeleton");
+    let outcome = validate(&copy);
+    let _ = fs::remove_dir_all(dir);
+    outcome
+}
+
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
 #[test]
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
@@ -88,8 +106,8 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-5, FR-203-AC-7,
-/// FR-108-AC-2, FR-108-AC-3, FR-109-AC-2, FR-109-AC-3.
+/// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-3, FR-203-AC-7,
+/// FR-108-AC-2 and FR-109-AC-2.
 #[test]
 fn every_judgement_skeleton_validates_as_shipped() {
     let mut failures = Vec::new();
@@ -105,6 +123,103 @@ fn every_judgement_skeleton_validates_as_shipped() {
         let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
         if !success || !errors.is_empty() {
             failures.push(format!("{name}: {}", errors.join("; ")));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements FR-108-AC-3: every plan cell rejects an unfilled placeholder
+/// and names the table field and column in its diagnostic.
+#[test]
+fn each_risk_management_plan_placeholder_names_its_table_and_column() {
+    let cases = [
+        (
+            "Example only: software hazards and their controls. Replace with the actual plan scope.",
+            "<what the plan covers>",
+            "'scope': column 'Scope'",
+        ),
+        (
+            "Example only: maintain the risk file",
+            "<responsibility>",
+            "'responsibilities': column 'Responsibility'",
+        ),
+        (
+            "Example role: risk owner (replace)",
+            "<person or role>",
+            "'responsibilities': column 'Assigned to'",
+        ),
+        (
+            "Example only: review test evidence",
+            "<planned verification method>",
+            "'control_verification': column 'Method'",
+        ),
+        (
+            "Example control (replace)",
+            "<the controls it verifies>",
+            "'control_verification': column 'Applies to'",
+        ),
+        (
+            "Example only: review field incidents",
+            "<production or post-production activity>",
+            "'production_post_production': column 'Activity'",
+        ),
+        (
+            "Example only: scheduled quality review (replace)",
+            "<how it is carried out>",
+            "'production_post_production': column 'Method'",
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (index, (example, placeholder, expected)) in cases.into_iter().enumerate() {
+        let (success, errors) = validate_replaced_cell(
+            &format!("plan-cell-{index}"),
+            "risk_management_plan",
+            example,
+            placeholder,
+        );
+        if success || !errors.iter().any(|line| line.contains(expected)) {
+            failures.push(format!("{expected}: {errors:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements FR-109-AC-3: every review cell rejects an unfilled placeholder
+/// and names the review table and column in its diagnostic.
+#[test]
+fn each_risk_management_review_placeholder_names_its_table_and_column() {
+    let cases = [
+        (
+            "Example reviewer (replace; no review made)",
+            "<person who reviewed>",
+            "'review': column 'Reviewer'",
+        ),
+        (
+            " | no | ",
+            " | <yes, partly or no> | ",
+            "'review': column 'Plan executed'",
+        ),
+        (
+            " | not_ready | ",
+            " | <ready or not_ready> | ",
+            "'review': column 'Post-production readiness'",
+        ),
+        (
+            "Example only: no review or participant sign-off has taken place.",
+            "<the reviewer's statement>",
+            "'review': column 'Statement'",
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (index, (example, placeholder, expected)) in cases.into_iter().enumerate() {
+        let (success, errors) = validate_replaced_cell(
+            &format!("review-cell-{index}"),
+            "risk_management_review",
+            example,
+            placeholder,
+        );
+        if success || !errors.iter().any(|line| line.contains(expected)) {
+            failures.push(format!("{expected}: {errors:?}"));
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
