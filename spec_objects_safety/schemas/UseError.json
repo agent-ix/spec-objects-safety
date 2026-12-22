@@ -19,7 +19,7 @@
     "relations": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json"
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/LocatedRelationDecl.json"
       }
     },
     "clauses": {

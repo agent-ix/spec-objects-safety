@@ -124,6 +124,12 @@ fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
             "{name} must require {required}"
         );
         assert_eq!(schema["additionalProperties"], false, "{name}");
+        assert!(
+            schema["properties"]["relations"]["items"]["$ref"]
+                .as_str()
+                .is_some_and(|reference| reference.ends_with("/LocatedRelationDecl.json")),
+            "{name} must use the located relation carrier"
+        );
         assert_eq!(schema["properties"]["fields"]["minItems"], 1, "{name}");
         assert!(
             schema["properties"]["fields"].get("contains").is_some(),
@@ -152,6 +158,34 @@ fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
             );
         }
     }
+
+    let located_relation: Value = serde_json::from_slice(
+        &std::fs::read(root().join("spec_objects_safety/schemas/LocatedRelationDecl.json"))
+            .expect("located relation schema"),
+    )
+    .expect("valid located relation schema JSON");
+    for member in [
+        "name",
+        "verb",
+        "category",
+        "composite",
+        "target",
+        "multiplicity",
+        "sourceMultiplicity",
+        "sourceSpan",
+    ] {
+        assert!(
+            located_relation["required"]
+                .as_array()
+                .is_some_and(|required| required.iter().any(|item| item == member)),
+            "located relation schema does not require {member}"
+        );
+    }
+    assert_eq!(located_relation["additionalProperties"], false);
+    assert_eq!(
+        located_relation["anyOf"][0]["$ref"],
+        "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json"
+    );
 
     let scenario = record("spec/USE-SCENARIO-001.md");
     assert_eq!(

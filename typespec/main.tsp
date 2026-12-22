@@ -22,9 +22,28 @@ using AgentIx.Semantic.Core;
 @jsonSchema("https://schemas.agent-ix.org/agent-ix/spec-objects-safety/")
 namespace AgentIx.SpecObjects.Safety;
 
-// The located-relationships mapping selects this carrier from Quire's schema provider.
-const locatedRelationItems = #{
+// Quire's located-relationship carrier adds source metadata around the pinned
+// semantic-core RelationDecl. Keep its grammar fields provider-typed and retain
+// the provider schema as an accepted alternative; the located shape is required
+// because the provider's sealed RelationDecl omits those carrier members.
+@extension("anyOf", #[#{
   `$ref`: "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json",
+}])
+@extension("additionalProperties", false)
+/** A located relationship row with provider-typed declaration fields. */
+model LocatedRelationDecl {
+  name: Identifier;
+  verb: Identifier;
+  category: EdgeCategory;
+  composite: boolean;
+  target: SemanticId;
+  multiplicity: Multiplicity;
+  sourceMultiplicity: string;
+  sourceSpan: SourceLocus;
+}
+
+const locatedRelationItems = #{
+  `$ref`: "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/LocatedRelationDecl.json",
 };
 
 // ---------------------------------------------------------------------------
@@ -931,7 +950,7 @@ model UseScenario {
 
   scenario: UseScenarioDetails;
   @extension("items", locatedRelationItems)
-  relations?: RelationDecl[];
+  relations?: LocatedRelationDecl[];
   clauses?: ClauseRef[];
   ...Record<never>;
 }
@@ -950,7 +969,7 @@ model UseError {
 
   error: UseErrorDetails;
   @extension("items", locatedRelationItems)
-  relations?: RelationDecl[];
+  relations?: LocatedRelationDecl[];
   clauses?: ClauseRef[];
   ...Record<never>;
 }
@@ -969,7 +988,7 @@ model UsabilityEvaluation {
 
   evaluation: UsabilityEvaluationDetails;
   @extension("items", locatedRelationItems)
-  relations?: RelationDecl[];
+  relations?: LocatedRelationDecl[];
   clauses?: ClauseRef[];
   ...Record<never>;
 }
