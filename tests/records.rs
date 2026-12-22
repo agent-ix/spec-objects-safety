@@ -312,7 +312,18 @@ fn every_declaration_extracts_clean_with_resolved_types() {
         }
         let availability = &semantic["availability"];
         assert_eq!(availability["fields"]["state"], "available", "{document}");
-        assert_eq!(availability["clauses"]["state"], "available", "{document}");
+        if document.contains("USE-") || document.contains("USABILITY-") {
+            assert_eq!(
+                availability["clauses"]["state"], "not_applicable",
+                "{document}"
+            );
+            assert_eq!(
+                availability["relations"]["state"], "not_applicable",
+                "{document}"
+            );
+        } else {
+            assert_eq!(availability["clauses"]["state"], "available", "{document}");
+        }
         assert_eq!(
             availability["operations"]["state"], "not_applicable",
             "{document}"

@@ -1061,6 +1061,20 @@ object_types:
 # Every field here is data. The engine holds no archetype name, no verb and no
 # direction — a different module states a different chain with the same code.
 traceability:
+  trace_targets:
+  - name: acceptance-criterion
+    archetype: FR
+    section: Acceptance Criteria
+    id_column: ID
+  - name: test-case
+    archetype: TestMatrix
+    section: Test Case Summary
+    id_column: Test ID
+  trace_tags:
+    markers:
+    - name: rust-test-trace-attribute
+      language: rust
+      pattern: '#\[trace\(([^)]*)\)\]'
   required_relations:
   - name: resolved-tension-has-link
     from: tension
