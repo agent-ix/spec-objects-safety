@@ -14,7 +14,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use ix_trace_rs::trace;
 use support::{module_args, quire, root, scratch};
 
 fn skeletons_dir() -> PathBuf {
@@ -75,7 +74,7 @@ fn validate_replaced_cell(
 }
 
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
-#[trace("FR-110-AC-1")]
+/// Trace: FR-110-AC-1.
 #[test]
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     let dir = skeletons_dir();
@@ -110,7 +109,7 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
 
 /// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-3, FR-203-AC-7,
 /// FR-108-AC-2 and FR-109-AC-2.
-#[trace("FR-110-AC-1")]
+/// Trace: FR-110-AC-1.
 #[test]
 fn every_judgement_skeleton_validates_as_shipped() {
     let mut failures = Vec::new();
@@ -136,7 +135,7 @@ fn every_judgement_skeleton_validates_as_shipped() {
 
 /// Implements FR-110-AC-3: a participant cannot appear without an explicit
 /// signed acknowledgement.
-#[trace("FR-110-AC-3")]
+/// Trace: FR-110-AC-3.
 #[test]
 fn design_review_requires_every_participant_to_sign() {
     let (success, errors) = validate_replaced_cell(
@@ -157,7 +156,7 @@ fn design_review_requires_every_participant_to_sign() {
 
 /// Implements FR-110-AC-2: development plan tables reject placeholders with
 /// the authored table and column in the diagnostic.
-#[trace("FR-110-AC-2")]
+/// Trace: FR-110-AC-2.
 #[test]
 fn development_plan_placeholder_names_its_table_and_column() {
     let (success, errors) = validate_replaced_cell(
@@ -175,7 +174,7 @@ fn development_plan_placeholder_names_its_table_and_column() {
 
 /// Implements FR-110-AC-2: configuration-management plan tables reject a
 /// placeholder with the authored table and column in the diagnostic.
-#[trace("FR-110-AC-2")]
+/// Trace: FR-110-AC-2.
 #[test]
 fn configuration_management_plan_placeholder_names_its_table_and_column() {
     let (success, errors) = validate_replaced_cell(
@@ -193,7 +192,7 @@ fn configuration_management_plan_placeholder_names_its_table_and_column() {
 
 /// Implements FR-110-AC-4: each participant's decision is authored separately
 /// from the overall review decision.
-#[trace("FR-110-AC-4")]
+/// Trace: FR-110-AC-4.
 #[test]
 fn design_review_keeps_different_participant_decisions() {
     let dir = scratch("design-review-participant-decisions");
