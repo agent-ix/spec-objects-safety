@@ -39,7 +39,7 @@ authored them. It may read what a person wrote and report disagreement
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-104-AC-1 | Running validation and the discrepancy report over fixtures leaves the bytes of every fixture file unchanged. | Test |
-| FR-104-AC-3 | No emitted schema and no report schema of the module declares a numeric score, weight or total property, and the shipped package contains no `acceptability_policy` document other than the unfilled skeleton. | Inspection |
+| FR-104-AC-3 | No emitted schema and no report schema of the module declares a numeric score, weight or total property, and the shipped package contains no `acceptability_policy` document other than the clearly labelled fictional example skeleton. | Inspection |
 
 The report's treatment of undecided decisions is tested by Quoin FR-155, and
 its attribution is tested by Quoin FR-145. See

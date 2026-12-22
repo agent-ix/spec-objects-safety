@@ -5,8 +5,8 @@ type: overall_residual_risk_evaluation
 object: overall_residual_risk_evaluation
 ---
 <!-- overall_residual_risk_evaluation authoring skeleton (spec-objects-safety).
-     THIS SKELETON FAILS VALIDATION AS SHIPPED, ON PURPOSE: the product,
-     decision and rationale are placeholders that a person replaces. Contract
+     FICTIONAL EXAMPLE ONLY: the product and rationale are demonstrative and
+     MUST be replaced before use. This example records no decision or approval. Contract
      (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type:
        overall_residual_risk_evaluation, object:
@@ -45,7 +45,7 @@ object: overall_residual_risk_evaluation
 
 | Product | Decision | Rationale | Decided by |
 | ------- | -------- | --------- | ---------- |
-| <product> | <undecided, accepted or not_accepted> | <why the person decided so> | <person who decided, empty while undecided> |
+| Example product (replace) | undecided | Example only: no overall residual-risk decision has been made. |  |
 
 ## Properties
 

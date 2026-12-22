@@ -4,9 +4,9 @@ title: "ProjectAcceptabilityPolicy"
 type: acceptability_policy
 object: acceptability_policy
 ---
-<!-- acceptability_policy authoring skeleton (spec-objects-safety). THIS
-     SKELETON FAILS VALIDATION AS SHIPPED, ON PURPOSE: every level, region,
-     flag and cell is a placeholder that your project's people replace. This
+<!-- acceptability_policy authoring skeleton (spec-objects-safety). FICTIONAL
+     EXAMPLE ONLY: every level, region, flag and cell is demonstrative and
+     MUST be replaced with the project's approved policy before use. This
      module ships no policy, no default levels, no default regions and no
      default flag, and no tool fills one in. Contract (manifest body_extraction
      asserts):
@@ -39,25 +39,25 @@ object: acceptability_policy
 
 | Severity level |
 | -------------- |
-| <severity level> |
+| Example: low |
 
 ## Probability levels
 
 | Probability level |
 | ----------------- |
-| <probability level> |
+| Example: unlikely |
 
 ## Regions
 
 | Region | Outside acceptable |
 | ------ | ------------------ |
-| <region> | <true or false> |
+| Example: not evaluated | true |
 
 ## Cells
 
 | Severity | Probability | Region |
 | -------- | ----------- | ------ |
-| <severity level> | <probability level> | <region> |
+| Example: low | Example: unlikely | Example: not evaluated |
 
 ## Properties
 

@@ -5,8 +5,8 @@ type: risk_management_review
 object: risk_management_review
 ---
 <!-- risk_management_review authoring skeleton (spec-objects-safety).
-     THIS SKELETON FAILS VALIDATION AS SHIPPED, ON PURPOSE: every cell is a
-     placeholder that a person replaces. This module ships no review, and no tool
+     FICTIONAL EXAMPLE ONLY: every cell is demonstrative and MUST be replaced
+     before use. This module ships no completed review, and no tool
      fills one in or derives one from the records it references.
      Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: risk_management_review,
@@ -43,7 +43,7 @@ object: risk_management_review
 
 | Reviewer | Plan executed | Post-production readiness | Statement |
 | -------- | ------------- | ------------------------- | --------- |
-| <person who reviewed> | <yes, partly or no> | <ready or not_ready> | <the reviewer's statement> |
+| Example reviewer (replace; no review made) | no | not_ready | Example only: no review or participant sign-off has taken place. |
 
 ## Properties
 

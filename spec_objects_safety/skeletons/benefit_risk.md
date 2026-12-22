@@ -4,9 +4,9 @@ title: "BenefitWeighedAgainstDecelerationRisk"
 type: benefit_risk
 object: benefit_risk
 ---
-<!-- benefit_risk authoring skeleton (spec-objects-safety). THIS SKELETON FAILS
-     VALIDATION AS SHIPPED, ON PURPOSE: the benefit, decision and rationale are
-     placeholders that a person replaces. Contract (manifest body_extraction
+<!-- benefit_risk authoring skeleton (spec-objects-safety). FICTIONAL EXAMPLE
+     ONLY: the benefit and rationale are demonstrative and MUST be replaced
+     before use. This example records no decision or approval. Contract (manifest body_extraction
      asserts):
      - Frontmatter MUST carry id, title, type: benefit_risk,
        object: benefit_risk.
@@ -42,7 +42,7 @@ object: benefit_risk
 
 | Benefit | Decision | Rationale | Decided by |
 | ------- | -------- | --------- | ---------- |
-| <the benefit that justifies the residual risks> | <undecided, accepted or not_accepted> | <why the person decided so> | <person who decided, empty while undecided> |
+| Example only: no benefit has been evaluated. | undecided | Example only: no benefit-risk decision has been made. |  |
 
 ## Properties
 

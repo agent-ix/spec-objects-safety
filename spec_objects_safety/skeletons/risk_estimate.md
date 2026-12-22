@@ -3,11 +3,11 @@ id: EST-001
 title: "PreControlEstimateOfDecelerationSituation"
 type: risk_estimate
 object: risk_estimate
-phase: <pre_control | post_control>
+phase: pre_control
 ---
-<!-- risk_estimate authoring skeleton (spec-objects-safety). THIS SKELETON FAILS
-     VALIDATION AS SHIPPED, ON PURPOSE: the phase, severity, probability,
-     rationale and provenance are placeholders that a person replaces. No tool
+<!-- risk_estimate authoring skeleton (spec-objects-safety). FICTIONAL EXAMPLE
+     ONLY: the phase, severity, probability, rationale and provenance are
+     demonstrative and MUST be replaced before use. No tool
      fills them, defaults them or derives them. Contract (manifest
      body_extraction asserts):
      - Frontmatter MUST carry id, title, type: risk_estimate,
@@ -51,13 +51,13 @@ phase: <pre_control | post_control>
 
 | Severity | Probability | Rationale |
 | -------- | ----------- | --------- |
-| <severity> | <probability> | <why this person judges it so> |
+| not_assessed | not_assessed | Example only: no risk assessment has been made. Replace with the person's rationale. |
 
 ## Provenance
 
 | Asserted by | Asserted at |
 | ----------- | ----------- |
-| <person> | <date or UTC timestamp> |
+| Example assessor (replace; no assessment made) | 2026-01-01T00:00:00Z |
 
 ## Properties
 

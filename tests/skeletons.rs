@@ -3,10 +3,10 @@
 //! - A skeleton a person writes from validates with no error: warnings that
 //!   only a corpus resolves (unchecked OCL) are allowed; the valid corpus
 //!   carries the same declarations, with `filament` clauses, under `--strict`.
-//! - A skeleton that holds a judgement or a decision ships with a placeholder
-//!   in every value cell, so it fails until a person fills it, and the failure
-//!   names each placeholder's table and column. The valid corpus holds a
-//!   filled copy of each that passes.
+//! - Every shipped skeleton validates as an executable starting document.
+//!   Judgement and decision examples are explicitly identified as fictional
+//!   and must be replaced before use; the valid corpus contains separate
+//!   scenario evidence.
 
 mod support;
 
@@ -14,79 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use support::{module_args, quire, root};
-
-/// Skeletons that fail as shipped, with what the failure must name.
-const TEMPLATES: [(&str, &[&str]); 7] = [
-    (
-        "acceptability_policy",
-        &[
-            "'severity_levels': column 'Severity level'",
-            "'probability_levels': column 'Probability level'",
-            "'regions': column 'Region'",
-            "'regions': column 'Outside acceptable'",
-            "'cells': column 'Region'",
-        ],
-    ),
-    (
-        "risk_estimate",
-        &[
-            "'phase': value '<pre_control | post_control>'",
-            "'estimate': column 'Severity'",
-            "'estimate': column 'Probability'",
-            "'estimate': column 'Rationale'",
-            "'provenance': column 'Asserted by'",
-            "'provenance': column 'Asserted at'",
-        ],
-    ),
-    (
-        "residual_risk",
-        &[
-            "'determination': column 'Decision'",
-            "'determination': column 'Rationale'",
-            "'determination': column 'Decided by'",
-        ],
-    ),
-    (
-        "benefit_risk",
-        &[
-            "'determination': column 'Benefit'",
-            "'determination': column 'Decision'",
-            "'determination': column 'Rationale'",
-            "'determination': column 'Decided by'",
-        ],
-    ),
-    (
-        "overall_residual_risk_evaluation",
-        &[
-            "'determination': column 'Product'",
-            "'determination': column 'Decision'",
-            "'determination': column 'Rationale'",
-            "'determination': column 'Decided by'",
-        ],
-    ),
-    (
-        "risk_management_plan",
-        &[
-            "'scope': column 'Scope'",
-            "'responsibilities': column 'Responsibility'",
-            "'responsibilities': column 'Assigned to'",
-            "'control_verification': column 'Method'",
-            "'control_verification': column 'Applies to'",
-            "'production_post_production': column 'Activity'",
-            "'production_post_production': column 'Method'",
-        ],
-    ),
-    (
-        "risk_management_review",
-        &[
-            "'review': column 'Reviewer'",
-            "'review': column 'Plan executed'",
-            "'review': column 'Post-production readiness'",
-            "'review': column 'Statement'",
-        ],
-    ),
-];
+use support::{module_args, quire, root, scratch};
 
 fn skeletons_dir() -> PathBuf {
     root().join("spec_objects_safety").join("skeletons")
@@ -127,6 +55,24 @@ fn validate(skeleton: &Path) -> (bool, Vec<String>) {
     (output.status.success(), errors)
 }
 
+fn validate_replaced_cell(
+    label: &str,
+    skeleton_name: &str,
+    example: &str,
+    placeholder: &str,
+) -> (bool, Vec<String>) {
+    let dir = scratch(label);
+    let source = skeletons_dir().join(format!("{skeleton_name}.md"));
+    let text = fs::read_to_string(source).expect("skeleton");
+    let changed = text.replacen(example, placeholder, 1);
+    assert_ne!(changed, text, "{skeleton_name}: example cell was not found");
+    let copy = dir.join(format!("{skeleton_name}.md"));
+    fs::write(&copy, changed).expect("write scratch skeleton");
+    let outcome = validate(&copy);
+    let _ = fs::remove_dir_all(dir);
+    outcome
+}
+
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
 #[test]
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
@@ -152,12 +98,6 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
             .expect("name")
             .to_string_lossy()
             .into_owned();
-        if TEMPLATES
-            .iter()
-            .any(|(template, _)| name == format!("{template}.md"))
-        {
-            continue;
-        }
         let (success, errors) = validate(&skeleton);
         if !success || !errors.is_empty() {
             failures.push(format!("{name}:\n  {}", errors.join("\n  ")));
@@ -166,20 +106,120 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// Implements: FR-101-AC-6, FR-103-AC-5, FR-203-AC-7, FR-108-AC-2, FR-108-AC-3,
-/// FR-109-AC-2, FR-109-AC-3.
+/// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-3, FR-203-AC-7,
+/// FR-108-AC-2 and FR-109-AC-2.
 #[test]
-fn every_judgement_skeleton_fails_until_filled_naming_each_placeholder() {
+fn every_judgement_skeleton_validates_as_shipped() {
     let mut failures = Vec::new();
-    for (name, expected) in TEMPLATES {
+    for name in [
+        "acceptability_policy",
+        "risk_estimate",
+        "residual_risk",
+        "benefit_risk",
+        "overall_residual_risk_evaluation",
+        "risk_management_plan",
+        "risk_management_review",
+    ] {
         let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
-        if success {
-            failures.push(format!("{name}: validated as shipped"));
+        if !success || !errors.is_empty() {
+            failures.push(format!("{name}: {}", errors.join("; ")));
         }
-        for want in expected {
-            if !errors.iter().any(|line| line.contains(want)) {
-                failures.push(format!("{name}: no error names {want}"));
-            }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements FR-108-AC-3: every plan cell rejects an unfilled placeholder
+/// and names the table field and column in its diagnostic.
+#[test]
+fn each_risk_management_plan_placeholder_names_its_table_and_column() {
+    let cases = [
+        (
+            "Example only: software hazards and their controls. Replace with the actual plan scope.",
+            "<what the plan covers>",
+            "'scope': column 'Scope'",
+        ),
+        (
+            "Example only: maintain the risk file",
+            "<responsibility>",
+            "'responsibilities': column 'Responsibility'",
+        ),
+        (
+            "Example role: risk owner (replace)",
+            "<person or role>",
+            "'responsibilities': column 'Assigned to'",
+        ),
+        (
+            "Example only: review test evidence",
+            "<planned verification method>",
+            "'control_verification': column 'Method'",
+        ),
+        (
+            "Example control (replace)",
+            "<the controls it verifies>",
+            "'control_verification': column 'Applies to'",
+        ),
+        (
+            "Example only: review field incidents",
+            "<production or post-production activity>",
+            "'production_post_production': column 'Activity'",
+        ),
+        (
+            "Example only: scheduled quality review (replace)",
+            "<how it is carried out>",
+            "'production_post_production': column 'Method'",
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (index, (example, placeholder, expected)) in cases.into_iter().enumerate() {
+        let (success, errors) = validate_replaced_cell(
+            &format!("plan-cell-{index}"),
+            "risk_management_plan",
+            example,
+            placeholder,
+        );
+        if success || !errors.iter().any(|line| line.contains(expected)) {
+            failures.push(format!("{expected}: {errors:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements FR-109-AC-3: every review cell rejects an unfilled placeholder
+/// and names the review table and column in its diagnostic.
+#[test]
+fn each_risk_management_review_placeholder_names_its_table_and_column() {
+    let cases = [
+        (
+            "Example reviewer (replace; no review made)",
+            "<person who reviewed>",
+            "'review': column 'Reviewer'",
+        ),
+        (
+            " | no | ",
+            " | <yes, partly or no> | ",
+            "'review': column 'Plan executed'",
+        ),
+        (
+            " | not_ready | ",
+            " | <ready or not_ready> | ",
+            "'review': column 'Post-production readiness'",
+        ),
+        (
+            "Example only: no review or participant sign-off has taken place.",
+            "<the reviewer's statement>",
+            "'review': column 'Statement'",
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (index, (example, placeholder, expected)) in cases.into_iter().enumerate() {
+        let (success, errors) = validate_replaced_cell(
+            &format!("review-cell-{index}"),
+            "risk_management_review",
+            example,
+            placeholder,
+        );
+        if success || !errors.iter().any(|line| line.contains(expected)) {
+            failures.push(format!("{expected}: {errors:?}"));
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));

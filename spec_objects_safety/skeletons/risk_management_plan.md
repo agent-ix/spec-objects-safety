@@ -4,9 +4,9 @@ title: "ProjectRiskManagementPlan"
 type: risk_management_plan
 object: risk_management_plan
 ---
-<!-- risk_management_plan authoring skeleton (spec-objects-safety). THIS
-     SKELETON FAILS VALIDATION AS SHIPPED, ON PURPOSE: every row is a
-     placeholder that your project's people replace. This module ships no plan,
+<!-- risk_management_plan authoring skeleton (spec-objects-safety). FICTIONAL
+     EXAMPLE ONLY: every row is demonstrative and MUST be replaced with the
+     project's actual plan before use. This module ships no approved plan,
      no default responsibility and no default method, and no tool fills one in.
      Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: risk_management_plan,
@@ -46,25 +46,25 @@ object: risk_management_plan
 
 | Scope |
 | ----- |
-| <what the plan covers> |
+| Example only: software hazards and their controls. Replace with the actual plan scope. |
 
 ## Responsibilities
 
 | Responsibility | Assigned to |
 | -------------- | ----------- |
-| <responsibility> | <person or role> |
+| Example only: maintain the risk file | Example role: risk owner (replace) |
 
 ## Control verification methods
 
 | Method | Applies to |
 | ------ | ---------- |
-| <planned verification method> | <the controls it verifies> |
+| Example only: review test evidence | Example control (replace) |
 
 ## Production and post-production methods
 
 | Activity | Method |
 | -------- | ------ |
-| <production or post-production activity> | <how it is carried out> |
+| Example only: review field incidents | Example only: scheduled quality review (replace) |
 
 ## Properties
 
