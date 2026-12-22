@@ -23,7 +23,7 @@ records that any Quire consumer can use.
 
 | Type | Holds | Links | Multiplicity and reader rules |
 |---|---|---|---|
-| `use_scenario` | The user goal, intended actions, and use conditions being considered. | `references` hazards and use errors. | One or more identity fields; links are authored references, never inferred. |
+| `use_scenario` | The user goal, intended actions, and use conditions being considered. | `references` hazards. | One or more identity fields; links are authored references, never inferred. |
 | `use_error` | An erroneous action or omission and its stated consequence. | `references` one or more use scenarios, hazards, and controls. | One or more identity fields; at least one scenario, hazard, and control reference is required by the reader contract. |
 | `usability_evaluation` | The method, date, scope and authored result of an evaluation. | `references` one or more use scenarios and may reference use errors, hazards and controls. | One or more identity fields; dates and results are authored, never derived. |
 
