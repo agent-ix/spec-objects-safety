@@ -55,6 +55,33 @@ fn record(document: &str) -> Value {
     semantic
 }
 
+/// Implements: FR-011-AC-1, FR-011-AC-2.
+#[test]
+fn interaction_record_manifest_targets_are_exact() {
+    let manifest = std::fs::read_to_string(root().join("spec_objects_safety/manifest.yaml"))
+        .expect("manifest");
+    for (name, targets) in [
+        ("use_scenario", "references: [hazard]"),
+        ("use_error", "references: [use_scenario, hazard, control]"),
+        (
+            "usability_evaluation",
+            "references: [use_scenario, use_error, hazard, control]",
+        ),
+    ] {
+        let start = manifest.find(&format!("- name: {name}\n")).expect(name);
+        let block = &manifest[start..];
+        let end = block[1..]
+            .find("\n- name: ")
+            .map_or(block.len(), |offset| offset + 1);
+        let block = &block[..end];
+        assert!(block.contains(targets), "{name}: wrong targets\n{block}");
+        assert_eq!(block.matches("references:").count(), 1, "{name}");
+        assert!(!block.contains("arises_from:"), "{name}: new verb");
+    }
+    assert!(manifest.contains("id: enterprise\n    version: 1.0.0"));
+    assert!(manifest.contains("relationships, located-relationships]"));
+}
+
 /// Implements: FR-011-AC-1, FR-011-AC-3.
 #[test]
 fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
@@ -141,6 +168,44 @@ fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
         evaluation["record"]["evaluation"]["method"],
         "Observed task walkthrough"
     );
+    assert_eq!(
+        evaluation["record"]["evaluation"]["evaluated_at"],
+        "2026-12-21T01:00:00+01:00"
+    );
+
+    let targets = |document: &str| {
+        record(document)["references"]
+            .as_array()
+            .expect("extracted references")
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    let scenario_targets = targets("spec/USE-SCENARIO-001.md");
+    assert!(
+        scenario_targets
+            .iter()
+            .any(|target| target.ends_with("/HAZ-001"))
+    );
+    let error_targets = targets("spec/USE-ERROR-001.md");
+    for id in ["USE-SCENARIO-001", "HAZ-001", "CTRL-001"] {
+        assert!(
+            error_targets
+                .iter()
+                .any(|target| target.ends_with(&format!("/{id}"))),
+            "{error_targets:?}"
+        );
+    }
+    let evaluation_targets = targets("spec/USABILITY-EVALUATION-001.md");
+    for id in ["USE-SCENARIO-001", "USE-ERROR-001"] {
+        assert!(
+            evaluation_targets
+                .iter()
+                .any(|target| target.ends_with(&format!("/{id}"))),
+            "{evaluation_targets:?}"
+        );
+    }
 }
 
 /// Implements: FR-005-AC-3, FR-005-AC-4, FR-003-AC-4.

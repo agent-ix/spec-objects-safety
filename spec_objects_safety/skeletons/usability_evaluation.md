@@ -18,7 +18,7 @@ decision from the evaluation's presence or outcome.
 
 | Method | Evaluated at | Scope | Result |
 |---|---|---|---|
-| `<method>` | `<UTC date-time>` | `<scope>` | `<authored result>` |
+| Observed task walkthrough | 2026-12-21T00:00:00Z | One interaction scenario | The observed outcome is recorded |
 
 ## Properties
 

@@ -25,6 +25,7 @@ fn valid_corpus_passes_strict_validation() {
     );
 }
 
+/// Implements: FR-011-AC-4.
 #[test]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");

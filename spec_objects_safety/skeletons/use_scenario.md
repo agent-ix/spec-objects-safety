@@ -18,7 +18,7 @@ is considered.
 
 | User goal | Intended actions | Conditions |
 |---|---|---|
-| `<user goal>` | `<intended actions>` | `<use conditions>` |
+| Complete a routine task | Follow the stated sequence | Ordinary operating conditions |
 
 ## Properties
 

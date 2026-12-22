@@ -15,7 +15,7 @@ decision.
 
 | Method | Evaluated at | Scope | Result |
 |---|---|---|---|
-| Observed task walkthrough | 2026-12-21T00:00:00Z | Routine task | The author recorded the observed result |
+| Observed task walkthrough | 2026-12-21T01:00:00+01:00 | Routine task | The author recorded the observed result |
 
 ## Properties
 

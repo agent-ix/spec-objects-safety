@@ -73,7 +73,7 @@ fn validate_replaced_cell(
     outcome
 }
 
-/// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
+/// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5, FR-011-AC-5.
 /// Trace: FR-110-AC-1.
 #[test]
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
@@ -105,6 +105,16 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements: FR-011-AC-5.
+#[test]
+fn the_three_interaction_skeletons_validate_as_shipped() {
+    for name in ["use_scenario", "use_error", "usability_evaluation"] {
+        let path = skeletons_dir().join(format!("{name}.md"));
+        let (success, errors) = validate(&path);
+        assert!(success && errors.is_empty(), "{name}: {errors:?}");
+    }
 }
 
 /// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-3, FR-203-AC-7,

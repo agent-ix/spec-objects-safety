@@ -77,7 +77,7 @@ tag).
 | FR-008 | FR-008-AC-1..5 | TC-096..TC-098 | ✅ |
 | FR-009 | FR-009-AC-1..10 | TC-099..TC-102, TC-103..TC-107 | ✅ |
 | FR-010 | FR-010-AC-1..7 | TC-110..TC-116 | ✅ |
-| FR-011 | FR-011-AC-1..5 | TC-117..TC-121 | 🚧 |
+| FR-011 | FR-011-AC-1..6 | TC-117..TC-121 | 🚧 |
 | FR-203 | FR-203-AC-15 | TC-108 | ✅ |
 
 ### Integration Test Coverage
@@ -164,11 +164,11 @@ tag).
 | TC-114 | With spec-objects-architecture loaded, a failure mode referencing a real part validates and a reference to an undeclared part is dangling | Integration | P0 | FR-010-AC-2 | ✅ |
 | TC-115 | No required relation obliges a hazard to carry an outgoing `arises_from`, and a lone hazard validates | Unit | P1 | FR-010-AC-6 | ✅ |
 | TC-116 | No Hazard or FailureMode schema key is named for a cause, severity, likelihood or acceptability beyond `assessment` | Unit | P1 | FR-010-AC-7 | ✅ |
-| TC-117 | The three generic interaction types are exported with distinct generated schemas and existing relationship declarations | Unit | P0 | FR-011-AC-1, FR-011-AC-2 | 🚧 |
-| TC-118 | A use error references its scenario, hazard and control, and an evaluation references the scenario and error in the valid corpus | Integration | P0 | FR-011-AC-3 | 🚧 |
-| TC-119 | A use-error reference to a missing bundle artifact and one to an unsupported target type are refused | Integration | P0 | FR-011-AC-4 | 🚧 |
+| TC-117 | The three generic interaction types are exported with distinct schemas and exact manifest target sets | Unit | P0 | FR-011-AC-1, FR-011-AC-2 | 🚧 |
+| TC-118 | Extracted relations include the scenario hazard, use-error scenario hazard control, and evaluation scenario and error | Integration | P0 | FR-011-AC-3 | 🚧 |
+| TC-119 | Missing and unsupported use-error references report the diagnostic code and their distinct target IDs | Integration | P0 | FR-011-AC-4 | 🚧 |
 | TC-120 | The three new skeletons validate as shipped | Integration | P0 | FR-011-AC-5 | 🚧 |
-| TC-121 | The three schemas match TypeSpec output | Static | P0 | FR-011-AC-1, FR-011-AC-5 | 🚧 |
+| TC-121 | The three schemas match TypeSpec output | Static | P0 | FR-011-AC-1, FR-011-AC-6 | 🚧 |
 | TC-108 | The composed `RiskEstimate` data schema accepts its top-level frontmatter `phase` and rejects unsupported or missing values | Unit | P1 | FR-203-AC-15 | ✅ |
 | TC-070 | Quoin install roundtrip: install, list, load through Quire, validate a skeleton, restore the catalog | Manual | P1 | IT-001-SC-01, IT-001-SC-02, IT-001-SC-03, IT-001-SC-04, IT-001-SC-05, IT-001-SC-06 | 🚧 run by hand; its pytest harness left with the Python tooling (2026-12-20) |
 | TC-071 | Each ordinal scale's emitted enum equals the stated member list, and each advisory lint allow-list is its scale plus the three epistemic states | Unit | P0 | FR-004-AC-12 | ✅ |

@@ -3,9 +3,9 @@
 ## Scope
 
 Extend the existing safety module for three generic record kinds used to
-describe human interaction and its safety consequences. Keep the FMEA and
-fault-tree table presentation in private Dossier; the module only defines
-records that any Quire consumer can use.
+describe human interaction and its safety consequences. The module defines
+records that any Quire consumer can use; consumers may render those records in
+reports or tables.
 
 ## Existing contracts and gaps
 
@@ -16,16 +16,16 @@ records that any Quire consumer can use.
   omission, or an evaluation of how people use a system. Add these three types
   here because `spec-objects-safety` owns the related hazard and failure-mode
   contracts.
-- Keep types, field names and synthetic records generic. The IEC 62366
-  document profile and export rules remain in private Dossier.
+- Keep types, field names and synthetic records generic. Presentation choices
+  belong to consumers.
 
 ## Types
 
 | Type | Required structured values | Links | Multiplicity and reader rules |
 |---|---|---|---|
 | `use_scenario` | `scenario.user_goal`, `scenario.intended_actions`, `scenario.conditions` | `references` hazards. | One or more identity fields; links are authored references, never inferred. |
-| `use_error` | `error.action_or_omission`, `error.consequence` | `references` one or more use scenarios, hazards, and controls. | One or more identity fields; at least one scenario, hazard, and control reference is required by the reader contract. |
-| `usability_evaluation` | `evaluation.method`, `evaluation.evaluated_at`, `evaluation.scope`, `evaluation.result` | `references` one or more use scenarios and may reference use errors, hazards and controls. | One or more identity fields; dates and results are authored, never derived. |
+| `use_error` | `error.action_or_omission`, `error.consequence` | `references` use scenarios, hazards, and controls. | One or more identity fields; consumers check for at least one link of each required target type and report incomplete records as incomplete, not as complete evaluations. |
+| `usability_evaluation` | `evaluation.method`, `evaluation.evaluated_at`, `evaluation.scope`, `evaluation.result` | `references` use scenarios and may reference use errors, hazards and controls. | One or more identity fields; consumers require at least one scenario link and report a missing link as an incomplete record, not a complete evaluation. Date and result are authored, never derived. |
 
 Use the existing `references` verb; add no vocabulary. The manifest owns the
 allowed target types. TypeSpec is the only source of JSON Schema; generated
@@ -41,8 +41,8 @@ with a use error linked to its scenario, hazard and control.
 4. Run schema generation check and the focused module tests in one build
    request held by the lead; no cargo build is queued by the coder.
 
-## Dossier integration
+## Consumer integration
 
-Private Dossier will render existing failure-mode and risk records into FMEA
-and fault-tree tables, and will consume these generic usability records for
-the IEC 62366 document profile. It must not define duplicate source types.
+Downstream consumers may render the existing failure-mode and risk records and
+these generic usability records in their own report formats. They must not
+define duplicate source types.

@@ -1,6 +1,12 @@
 manifest_version: 1.0.0
 name: spec-objects-safety
 version: 0.4.1
+core_record:
+  version: 1.0.0
+  profile:
+    owner: agent-ix/spec-objects-enterprise
+    id: enterprise
+    version: 1.0.0
 description: 'Filament Module: safety object types for hazards, risks, and authored requirement tensions'
 semantic:
   # quoin FR-070. Declared at the module level, so a consumer that cannot read
@@ -42,7 +48,7 @@ semantic:
   # obligation to fill it.
   imports: {}
   targets: [json-schema, markdown]
-  mappings: [typed-table, sysml-fence, ocl-clause, record-sections, relationships]
+  mappings: [typed-table, sysml-fence, ocl-clause, record-sections, relationships, located-relationships]
   compatibility_posture: additive
   legacy_forms: warning
 # Order 55, following the family sequence (operational 53, security 54).

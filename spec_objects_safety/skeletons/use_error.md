@@ -17,7 +17,7 @@ Describe the action or omission and its stated consequence.
 
 | Action or omission | Consequence |
 |---|---|
-| `<action or omission>` | `<consequence>` |
+| Omit the confirmation action | The task remains in an unintended state |
 
 ## Properties
 

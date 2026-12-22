@@ -22,6 +22,11 @@ using AgentIx.Semantic.Core;
 @jsonSchema("https://schemas.agent-ix.org/agent-ix/spec-objects-safety/")
 namespace AgentIx.SpecObjects.Safety;
 
+// The located-relationships mapping selects this carrier from Quire's schema provider.
+const locatedRelationItems = #{
+  `$ref`: "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json",
+};
+
 // ---------------------------------------------------------------------------
 // Support models
 // ---------------------------------------------------------------------------
@@ -925,6 +930,7 @@ model UseScenario {
   fields: FieldDecl[];
 
   scenario: UseScenarioDetails;
+  @extension("items", locatedRelationItems)
   relations?: RelationDecl[];
   clauses?: ClauseRef[];
   ...Record<never>;
@@ -943,6 +949,7 @@ model UseError {
   fields: FieldDecl[];
 
   error: UseErrorDetails;
+  @extension("items", locatedRelationItems)
   relations?: RelationDecl[];
   clauses?: ClauseRef[];
   ...Record<never>;
@@ -961,6 +968,7 @@ model UsabilityEvaluation {
   fields: FieldDecl[];
 
   evaluation: UsabilityEvaluationDetails;
+  @extension("items", locatedRelationItems)
   relations?: RelationDecl[];
   clauses?: ClauseRef[];
   ...Record<never>;

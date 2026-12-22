@@ -1,1 +1,2 @@
-[semantic.invalid-model-cell]
+semantic.invalid-model-cell
+MISSING-HAZARD-001
