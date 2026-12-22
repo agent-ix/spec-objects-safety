@@ -14,6 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use ix_trace_rs::trace;
 use support::{module_args, quire, root, scratch};
 
 fn skeletons_dir() -> PathBuf {
@@ -74,11 +75,12 @@ fn validate_replaced_cell(
 }
 
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
+#[trace("FR-110-AC-1")]
 #[test]
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     let dir = skeletons_dir();
     let exported = exports();
-    assert_eq!(exported.len(), 12, "{exported:?}");
+    assert_eq!(exported.len(), 15, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),
@@ -108,6 +110,7 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
 
 /// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-3, FR-203-AC-7,
 /// FR-108-AC-2 and FR-109-AC-2.
+#[trace("FR-110-AC-1")]
 #[test]
 fn every_judgement_skeleton_validates_as_shipped() {
     let mut failures = Vec::new();
@@ -119,6 +122,9 @@ fn every_judgement_skeleton_validates_as_shipped() {
         "overall_residual_risk_evaluation",
         "risk_management_plan",
         "risk_management_review",
+        "software_development_plan",
+        "configuration_management_plan",
+        "design_review",
     ] {
         let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
         if !success || !errors.is_empty() {
@@ -126,6 +132,45 @@ fn every_judgement_skeleton_validates_as_shipped() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements FR-110-AC-3: a participant cannot appear without an explicit
+/// signed acknowledgement.
+#[trace("FR-110-AC-3")]
+#[test]
+fn design_review_requires_every_participant_to_sign() {
+    let (success, errors) = validate_replaced_cell(
+        "design-review-signoff",
+        "design_review",
+        "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+        "| Example participant; replace | Example role; replace | yes | accepted_with_actions | no |",
+    );
+    assert!(
+        !success,
+        "a missing participant sign-off must fail validation"
+    );
+    assert!(
+        errors.iter().any(|line| line.contains("column 'Signed'")),
+        "the failure must name the signed column: {errors:?}"
+    );
+}
+
+/// Implements FR-110-AC-2: development plan tables reject placeholders with
+/// the authored table and column in the diagnostic.
+#[trace("FR-110-AC-2")]
+#[test]
+fn development_plan_placeholder_names_its_table_and_column() {
+    let (success, errors) = validate_replaced_cell(
+        "development-plan-scope",
+        "software_development_plan",
+        "Example product; replace",
+        "<the planned scope>",
+    );
+    assert!(!success, "a scope placeholder must fail validation");
+    assert!(
+        errors.iter().any(|line| line.contains("column 'Scope'")),
+        "the failure must name the scope column: {errors:?}"
+    );
 }
 
 /// Implements FR-108-AC-3: every plan cell rejects an unfilled placeholder

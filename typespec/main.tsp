@@ -754,6 +754,54 @@ model RiskManagementReview {
 }
 
 // ---------------------------------------------------------------------------
+// Software lifecycle and design history records (PLAT-2374 / FR-110).
+//
+// These records hold the team's authored plan and review material. Their
+// section tables are extracted by the semantic module manifest, which checks
+// the required columns and refuses blank values. No record carries an inferred
+// lifecycle verdict or approval.
+// ---------------------------------------------------------------------------
+
+/** The team's authored plan for software development activities and controls. */
+@extension("additionalProperties", false)
+model SoftwareDevelopmentPlan {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  evidence?: EvidenceRef[];
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}
+
+/** The team's authored configuration identification and change-control plan. */
+@extension("additionalProperties", false)
+model ConfigurationManagementPlan {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  evidence?: EvidenceRef[];
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}
+
+/** A design review record with a signed decision for each listed participant. */
+@extension("additionalProperties", false)
+model DesignReview {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  evidence?: EvidenceRef[];
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}
+
+// ---------------------------------------------------------------------------
 // Tension between conflicting requirements (PLAT-1480 / FR-401..FR-405).
 //
 // A tension records the conflict and its authored disposition. It has no
