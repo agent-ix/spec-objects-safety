@@ -212,6 +212,24 @@ fn development_plan_placeholder_names_its_table_and_column() {
     );
 }
 
+/// Trace: FR-110-AC-2.
+#[test]
+fn development_plan_rejects_blank_objective_cell() {
+    let (success, errors) = validate_replaced_cell(
+        "development-plan-objective-blank",
+        "software_development_plan",
+        "Example only: deliver a reviewed software release",
+        "",
+    );
+    assert!(!success, "a blank objective must fail validation");
+    assert!(
+        errors
+            .iter()
+            .any(|line| line.contains("column 'Objective'")),
+        "the failure must name the objective column: {errors:?}"
+    );
+}
+
 /// Implements FR-110-AC-2: configuration-management plan tables reject a
 /// placeholder with the authored table and column in the diagnostic.
 /// Trace: FR-110-AC-2.
@@ -228,6 +246,45 @@ fn configuration_management_plan_placeholder_names_its_table_and_column() {
         errors.iter().any(|line| line.contains("column 'Baseline'")),
         "the failure must name the baseline column: {errors:?}"
     );
+}
+
+/// Trace: FR-110-AC-2.
+#[test]
+fn configuration_management_plan_rejects_blank_baseline_cell() {
+    let (success, errors) = validate_replaced_cell(
+        "configuration-plan-baseline-blank",
+        "configuration_management_plan",
+        "Example baseline; replace",
+        "",
+    );
+    assert!(!success, "a blank baseline must fail validation");
+    assert!(
+        errors.iter().any(|line| line.contains("column 'Baseline'")),
+        "the failure must name the baseline column: {errors:?}"
+    );
+}
+
+/// Trace: FR-110-AC-2.
+#[test]
+fn lifecycle_source_id_rejects_blank_and_placeholder_values() {
+    for (label, value) in [("blank", ""), ("placeholder", "<source record id>")] {
+        let (success, errors) = validate_replaced_cell(
+            &format!("lifecycle-source-id-{label}"),
+            "software_development_plan",
+            "| LIFE-001 | Example development practices source; replace |",
+            &format!("| {value} | Example development practices source; replace |"),
+        );
+        assert!(
+            !success,
+            "a {label} lifecycle source id must fail validation"
+        );
+        assert!(
+            errors
+                .iter()
+                .any(|line| line.contains("column 'Source record id'")),
+            "the failure must name the source id column: {errors:?}"
+        );
+    }
 }
 
 /// Implements FR-110-AC-4: each participant's decision is authored separately
