@@ -749,6 +749,7 @@ object_types:
 # A person-authored lifecycle plan. It records the planned work, responsibilities
 # and deliverables; no schedule, conformity or readiness is inferred.
 - name: software_development_plan
+  allowed_links: {}
   data_schema:
     schema: schemas/SoftwareDevelopmentPlan.json
   body_extraction:
@@ -802,6 +803,7 @@ object_types:
 # ── configuration_management_plan ───────────────────────────────────────
 # The project-authored baseline and change-control approach.
 - name: configuration_management_plan
+  allowed_links: {}
   data_schema:
     schema: schemas/ConfigurationManagementPlan.json
   body_extraction:
@@ -856,6 +858,7 @@ object_types:
 # ── design_review ────────────────────────────────────────────────────────
 # Every attendee has an explicit independence statement, decision and sign-off.
 - name: design_review
+  allowed_links: {}
   data_schema:
     schema: schemas/DesignReview.json
   body_extraction:

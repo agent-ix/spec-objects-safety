@@ -154,6 +154,46 @@ fn design_review_requires_every_participant_to_sign() {
     );
 }
 
+/// Implements FR-110-AC-3: independence, decision and sign-off are all
+/// mandatory participant values.
+/// Trace: FR-110-AC-3.
+#[test]
+fn design_review_requires_participant_independence_decision_and_signoff() {
+    let cases = [
+        (
+            "independence",
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+            "| Example participant; replace | Example role; replace |  | accepted_with_actions | yes |",
+            "column 'Independent'",
+        ),
+        (
+            "decision",
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+            "| Example participant; replace | Example role; replace | yes |  | yes |",
+            "column 'Decision'",
+        ),
+        (
+            "signed",
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions |  |",
+            "column 'Signed'",
+        ),
+    ];
+    for (label, example, placeholder, expected) in cases {
+        let (success, errors) = validate_replaced_cell(
+            &format!("design-review-{label}-required"),
+            "design_review",
+            example,
+            placeholder,
+        );
+        assert!(!success, "missing {label} must fail validation");
+        assert!(
+            errors.iter().any(|line| line.contains(expected)),
+            "missing {label} must name its column: {errors:?}"
+        );
+    }
+}
+
 /// Implements FR-110-AC-2: development plan tables reject placeholders with
 /// the authored table and column in the diagnostic.
 /// Trace: FR-110-AC-2.
@@ -198,11 +238,16 @@ fn design_review_keeps_different_participant_decisions() {
     let dir = scratch("design-review-participant-decisions");
     let source = skeletons_dir().join("design_review.md");
     let text = fs::read_to_string(source).expect("skeleton");
-    let changed = text.replacen(
-        "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
-        "| Example participant; replace | Example role; replace | yes | rejected | yes |",
-        1,
-    );
+    let changed = text
+        .replacen(
+            "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
+            "| Example participant; replace | Example role; replace | yes | rejected | yes |",
+            1,
+        )
+        .replace(
+            "| Example participant; replace | Example role; replace | yes | rejected | yes |",
+            "| Example participant; replace | Example role; replace | yes | rejected | yes |\n| Another participant; replace | Another role; replace | no | accepted | yes |",
+        );
     assert_ne!(changed, text, "design review participant row was not found");
     let copy = dir.join("design_review.md");
     fs::write(&copy, changed).expect("write scratch skeleton");

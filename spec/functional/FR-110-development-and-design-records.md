@@ -47,6 +47,8 @@ The module does not claim that a plan was executed or a design was approved.
 - Each participant's independence is explicitly `yes` or `no`; their decision
   is explicitly `accepted`, `accepted_with_actions` or `rejected`; and each
   participant's sign-off is explicitly `yes`.
+- Participant decisions are independent of the overall review decision and of
+  decisions recorded for other participants.
 - Required values cannot be blank or an unfilled placeholder. No plan status,
   review decision or approval is inferred or defaulted.
 - The package contains only clearly identified fictional examples.
