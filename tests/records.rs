@@ -5,6 +5,7 @@
 
 mod support;
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use std::process::Command;
 use support::{extract_semantic, fixtures, root};
@@ -56,11 +57,18 @@ fn record(document: &str) -> Value {
     semantic
 }
 
-/// Implements: FR-011-AC-1, FR-011-AC-2.
+#[trace("TC-117", "FR-011-AC-1", "FR-011-AC-2")]
 #[test]
 fn interaction_record_manifest_targets_are_exact() {
     let manifest = std::fs::read_to_string(root().join("spec_objects_safety/manifest.yaml"))
         .expect("manifest");
+    let exports = manifest
+        .split_once("  exports:\n")
+        .expect("exports")
+        .1
+        .split_once("  # EMPTY ON PURPOSE")
+        .expect("end of exports")
+        .0;
     for (name, targets) in [
         ("use_scenario", "references: [hazard]"),
         ("use_error", "references: [use_scenario, hazard, control]"),
@@ -88,12 +96,24 @@ fn interaction_record_manifest_targets_are_exact() {
             .filter(|line| !line.is_empty())
             .collect();
         assert_eq!(declared, [targets], "{name}: exact allowed targets");
+        assert!(
+            exports
+                .lines()
+                .any(|line| line.trim() == format!("- {name}"))
+        );
+        let schema = match name {
+            "use_scenario" => "schemas/UseScenario.json",
+            "use_error" => "schemas/UseError.json",
+            "usability_evaluation" => "schemas/UsabilityEvaluation.json",
+            _ => unreachable!(),
+        };
+        assert!(block.contains(&format!("schema: {schema}")), "{name}");
     }
     assert!(manifest.contains("id: enterprise\n    version: 1.0.0"));
     assert!(manifest.contains("relationships, located-relationships]"));
 }
 
-/// Implements: FR-011-AC-6.
+#[trace("TC-121", "FR-011-AC-6")]
 #[test]
 fn generated_schemas_match_the_typespec_source() {
     let output = Command::new("node")
@@ -109,7 +129,7 @@ fn generated_schemas_match_the_typespec_source() {
     );
 }
 
-/// Implements: FR-011-AC-1, FR-011-AC-3.
+#[trace("TC-118", "FR-011-AC-1", "FR-011-AC-3")]
 #[test]
 fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
     for (name, required, details_name, values) in [

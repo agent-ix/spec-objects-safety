@@ -12,8 +12,10 @@ mod support;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use ix_trace_rs::trace;
 use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
+#[trace("TC-118", "FR-011-AC-3")]
 #[test]
 fn valid_corpus_passes_strict_validation() {
     let valid = fixtures().join("valid");
@@ -25,7 +27,7 @@ fn valid_corpus_passes_strict_validation() {
     );
 }
 
-/// Implements: FR-011-AC-4.
+#[trace("TC-119", "FR-011-AC-4")]
 #[test]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
