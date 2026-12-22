@@ -9,7 +9,7 @@
 ## 🧭 What this module ships
 
 The package root **is** the Filament module. `spec_objects_safety/manifest.yaml`
-declares fifteen object types — among them `hazard` (a system state that can
+declares eighteen object types — among them `hazard` (a system state that can
 lead to harm) and `failure_mode` (the manner in which a component fails), the
 hazardous situation and harm they lead to, risk estimates, the acceptability
 policy and the decisions on residual risk, the risk management plan and review,
