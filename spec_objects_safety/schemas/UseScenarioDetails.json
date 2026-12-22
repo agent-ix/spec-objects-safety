@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/UseScenarioDetails.json",
+  "type": "object",
+  "properties": {
+    "user_goal": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "intended_actions": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "conditions": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    }
+  },
+  "required": [
+    "user_goal",
+    "intended_actions",
+    "conditions"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Required authored values that describe a planned or observed interaction.",
+  "additionalProperties": false
+}

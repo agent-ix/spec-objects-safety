@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/UseError.json",
+  "type": "object",
+  "properties": {
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/FieldDecl.json"
+      },
+      "minItems": 1,
+      "contains": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/IdentityField.json"
+      }
+    },
+    "error": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/UseErrorDetails.json"
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/LocatedRelationDecl.json"
+      }
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      }
+    }
+  },
+  "required": [
+    "fields",
+    "error"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "An erroneous action or omission during use, with its authored consequence.\nReader rule: an assessed use error names the scenario in which it occurs,\nthe hazard it can contribute to, and the control intended to address it.\nThese links are authored references, not inferred from text.",
+  "additionalProperties": false
+}

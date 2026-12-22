@@ -14,6 +14,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use ix_trace_rs::trace;
 use support::{module_args, quire, root, scratch};
 
 fn skeletons_dir() -> PathBuf {
@@ -79,7 +80,7 @@ fn validate_replaced_cell(
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     let dir = skeletons_dir();
     let exported = exports();
-    assert_eq!(exported.len(), 15, "{exported:?}");
+    assert_eq!(exported.len(), 18, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),
@@ -105,6 +106,16 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[trace("TC-120", "FR-011-AC-5")]
+#[test]
+fn the_three_interaction_skeletons_validate_as_shipped() {
+    for name in ["use_scenario", "use_error", "usability_evaluation"] {
+        let path = skeletons_dir().join(format!("{name}.md"));
+        let (success, errors) = validate(&path);
+        assert!(success && errors.is_empty(), "{name}: {errors:?}");
+    }
 }
 
 /// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-3, FR-203-AC-7,

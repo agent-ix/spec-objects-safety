@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/LocatedRelationDecl.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Identifier.json"
+    },
+    "verb": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Identifier.json"
+    },
+    "category": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/EdgeCategory.json"
+    },
+    "composite": {
+      "type": "boolean"
+    },
+    "target": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "multiplicity": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Multiplicity.json"
+    },
+    "sourceMultiplicity": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Multiplicity.json"
+    },
+    "sourceSpan": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SourceLocus.json"
+    }
+  },
+  "required": [
+    "name",
+    "verb",
+    "category",
+    "composite",
+    "target",
+    "multiplicity",
+    "sourceMultiplicity",
+    "sourceSpan"
+  ],
+  "description": "A located relationship row with provider-typed declaration fields.",
+  "additionalProperties": false
+}

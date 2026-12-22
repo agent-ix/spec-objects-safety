@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/UseErrorDetails.json",
+  "type": "object",
+  "properties": {
+    "action_or_omission": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "consequence": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    }
+  },
+  "required": [
+    "action_or_omission",
+    "consequence"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "An authored use-error statement: what was done or omitted and its stated\nconsequence. A record is not a safety judgement.",
+  "additionalProperties": false
+}

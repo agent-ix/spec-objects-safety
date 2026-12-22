@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/UsabilityEvaluation.json",
+  "type": "object",
+  "properties": {
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/FieldDecl.json"
+      },
+      "minItems": 1,
+      "contains": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/IdentityField.json"
+      }
+    },
+    "evaluation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/UsabilityEvaluationDetails.json"
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/LocatedRelationDecl.json"
+      }
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      }
+    }
+  },
+  "required": [
+    "fields",
+    "evaluation"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "An authored evaluation of one or more planned interactions. Reader rule:\nstate the method, scope and outcome in the record; an evaluation references\nthe scenarios it examined and any use errors it observed. No result is\ninferred from the presence of an evaluation record.",
+  "additionalProperties": false
+}
