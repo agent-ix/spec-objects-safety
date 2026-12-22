@@ -54,7 +54,7 @@ shipped teaching example and the shipped contract cannot disagree.
 - Every H2 heading in a skeleton SHALL be a heading some manifest locator names.
 - Every heading a required locator names SHALL be present in the skeleton.
 - The `## Properties` table SHALL NOT restate a value the `## Assessment` or `## Analysis` table already carries, so the document has one home per fact.
-- No skeleton SHALL carry a placeholder token.
+- No skeleton SHALL carry an angle-bracket placeholder token. A judgement or decision skeleton MAY carry valid demonstrative values if an adjacent comment explicitly says the values are fictional examples that must be replaced before use, and says they are not an assessment, decision or approval.
 - Every asserted section of a skeleton SHALL hold at least 200 characters of body text, so the shipped example teaches the form rather than gesturing at it.
 - Skeleton titles SHALL be distinct `Identifier`s outside the kernel-scalar set.
 - Each skeleton's frontmatter `object` SHALL equal its `type`.
@@ -78,13 +78,13 @@ shipped teaching example and the shipped contract cannot disagree.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-005-AC-1 | All four skeletons validate with zero errors. | Test |
+| FR-005-AC-1 | Every exported skeleton validates with zero errors as shipped. | Test |
 | FR-005-AC-2 | For each object type the table and `sysml` skeletons extract to identical normalized `fields`, with `fieldsForm` `table` and `fence`. | Test |
 | FR-005-AC-3 | In a bundle holding the skeletons' declarations (the test corpus) every declaration extracts with zero diagnostics and zero unresolved type tokens. | Test |
 | FR-005-AC-4 | Availability per skeleton is `fields: available`, `clauses: available`, `operations: not_applicable`, matching the locators the type declares. | Test |
 | FR-005-AC-5 | Every invalid case fails strict validation with findings carrying each line of its `expected-diagnostic.txt`, and all seven named cases exist. | Test |
 | FR-005-AC-6 | Every skeleton H2 is a heading a manifest locator names, and every required heading is present. (Amended 2026-12-20: Quire reports a missing required heading, which the invalid cases check; it does not report an unasserted one, so that half is verified by inspection.) | Inspection |
-| FR-005-AC-7 | Every skeleton is placeholder-free and its body outside frontmatter and comments exceeds 200 characters. (Amended 2026-12-20: verified by inspection; the judgement skeletons ship placeholders by design and `skeletons` checks that each fails until filled.) | Inspection |
+| FR-005-AC-7 | Every skeleton contains no angle-bracket placeholder and its body outside frontmatter and comments exceeds 200 characters. Demonstrative judgement or decision values are identified as fictional and not usable evidence. | Inspection |
 | FR-005-AC-8 | Skeleton titles are distinct `Identifier`s outside `KernelScalar`, and `object` equals `type` in every skeleton frontmatter. (Amended 2026-12-20: verified by inspection.) | Inspection |
 | FR-005-AC-9 | No `## Properties` row names a column of the `## Assessment` or `## Analysis` table of the same type. (Amended 2026-12-20: verified by inspection.) | Inspection |
 | FR-005-AC-10 | With the Quire CLI absent, the Quire tests fail naming `make modules`; none is skipped. (Amended 2026-12-20: before, the Quire wheel and `poetry install`.) | Inspection |

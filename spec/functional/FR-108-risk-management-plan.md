@@ -47,20 +47,20 @@ the module ships no plan, no default responsibility and no default method.
 - If a plan references no `acceptability_policy`, then the tooling SHALL report `plan-without-acceptability-criteria` naming the plan, as a warning.
 - The schema SHALL NOT declare a score, class, acceptability or approval property.
 - The module SHALL NOT ship a plan document, a default responsibility or a default method.
-- The skeleton SHALL carry a placeholder in every plan row.
+- The skeleton SHALL carry fictional example values in every plan row, with a comment that says the plan is not approved and that the values must be replaced.
 - The skeleton SHALL carry no other content than its plan rows, its identity row and its invariant clause.
-- The skeleton SHALL fail validation until a person fills every plan row.
+- The skeleton SHALL validate as shipped.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-108-AC-1 | The emitted manifest declares a `risk_management_plan` type whose locators require the scope, responsibilities, control verification and production and post-production tables. | Test |
-| FR-108-AC-2 | The skeleton with every placeholder filled validates, and the skeleton as shipped fails validation. | Test |
+| FR-108-AC-2 | The shipped fictional example skeleton validates, and its comment says it is not an approved risk-management plan. | Test and inspection |
 | FR-108-AC-3 | For each of the four tables, a fixture with one cell left as a placeholder fails validation naming the table and the column of that cell, for every cell of the four tables. | Test |
 | FR-108-AC-4 | A plan with one `references` edge to an `acceptability_policy` document validates without `plan-without-acceptability-criteria`; a plan with no such edge yields that warning once, naming the plan. | Test |
 | FR-108-AC-5 | A `references` edge from a plan to a `hazard` document is disallowed, naming the type. | Test |
-| FR-108-AC-6 | Neither the emitted schema, the manifest's `risk_management_plan` locators and columns, nor the skeleton's headings and table headers declare a score, class, acceptability or approval, and the package contains no document of type `risk_management_plan` other than the unfilled skeleton. | Test |
+| FR-108-AC-6 | Neither the emitted schema, the manifest's `risk_management_plan` locators and columns, nor the skeleton's headings and table headers declare a score, class, acceptability or approval, and the package contains no document of type `risk_management_plan` other than the clearly labelled fictional example skeleton. | Test |
 | FR-108-AC-7 | A fixture with a table that has no data row fails validation naming that table, for each of the four tables. | Test |
 
 ## Dependencies

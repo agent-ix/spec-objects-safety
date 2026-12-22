@@ -42,9 +42,10 @@ naming who accepted the risk and when.
   the exported object types, their allowed links, Markdown extraction, the
   advisory lint rules and the `traceability` relations.
 - `spec_objects_safety/skeletons/` holds one starter artifact per object type,
-  plus `sysml` fence alternates for hazard and failure mode. The skeletons that
-  record a judgement or a decision ship with a placeholder in every value cell
-  and fail validation until a person fills them.
+  plus `sysml` fence alternates for hazard and failure mode. Every skeleton
+  validates as shipped. Judgement and decision skeletons use clearly labelled
+  fictional values that must be replaced before use; they are not evidence of
+  an assessment, decision or approval.
 
 The npm package ships only the manifest, schemas, skeletons, README and
 LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
@@ -70,8 +71,8 @@ and expects no findings; each case in `tests/fixtures/invalid/<case>/` replaces
 or adds a few of those files and must raise every diagnostic its
 `expected-diagnostic.txt` names. `records` checks what
 `quire extract --semantic` reads from the valid corpus. `skeletons` validates
-each shipped skeleton against this module, and checks that each judgement
-skeleton fails until it is filled. `manifest` checks that Quire refuses an
+each shipped skeleton against this module, including judgement and decision
+skeletons. `manifest` checks that Quire refuses an
 unknown `semantic` key by name, that the completeness findings are warnings
 that `--severity trace:<check>=error` escalates one at a time, and that
 `quire lint` applies the lint rules. The corpus writes its invariants as

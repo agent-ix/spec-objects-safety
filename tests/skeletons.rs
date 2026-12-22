@@ -3,10 +3,10 @@
 //! - A skeleton a person writes from validates with no error: warnings that
 //!   only a corpus resolves (unchecked OCL) are allowed; the valid corpus
 //!   carries the same declarations, with `filament` clauses, under `--strict`.
-//! - A skeleton that holds a judgement or a decision ships with a placeholder
-//!   in every value cell, so it fails until a person fills it, and the failure
-//!   names each placeholder's table and column. The valid corpus holds a
-//!   filled copy of each that passes.
+//! - Every shipped skeleton validates as an executable starting document.
+//!   Judgement and decision examples are explicitly identified as fictional
+//!   and must be replaced before use; the valid corpus contains separate
+//!   scenario evidence.
 
 mod support;
 
@@ -15,78 +15,6 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use support::{module_args, quire, root};
-
-/// Skeletons that fail as shipped, with what the failure must name.
-const TEMPLATES: [(&str, &[&str]); 7] = [
-    (
-        "acceptability_policy",
-        &[
-            "'severity_levels': column 'Severity level'",
-            "'probability_levels': column 'Probability level'",
-            "'regions': column 'Region'",
-            "'regions': column 'Outside acceptable'",
-            "'cells': column 'Region'",
-        ],
-    ),
-    (
-        "risk_estimate",
-        &[
-            "'phase': value '<pre_control | post_control>'",
-            "'estimate': column 'Severity'",
-            "'estimate': column 'Probability'",
-            "'estimate': column 'Rationale'",
-            "'provenance': column 'Asserted by'",
-            "'provenance': column 'Asserted at'",
-        ],
-    ),
-    (
-        "residual_risk",
-        &[
-            "'determination': column 'Decision'",
-            "'determination': column 'Rationale'",
-            "'determination': column 'Decided by'",
-        ],
-    ),
-    (
-        "benefit_risk",
-        &[
-            "'determination': column 'Benefit'",
-            "'determination': column 'Decision'",
-            "'determination': column 'Rationale'",
-            "'determination': column 'Decided by'",
-        ],
-    ),
-    (
-        "overall_residual_risk_evaluation",
-        &[
-            "'determination': column 'Product'",
-            "'determination': column 'Decision'",
-            "'determination': column 'Rationale'",
-            "'determination': column 'Decided by'",
-        ],
-    ),
-    (
-        "risk_management_plan",
-        &[
-            "'scope': column 'Scope'",
-            "'responsibilities': column 'Responsibility'",
-            "'responsibilities': column 'Assigned to'",
-            "'control_verification': column 'Method'",
-            "'control_verification': column 'Applies to'",
-            "'production_post_production': column 'Activity'",
-            "'production_post_production': column 'Method'",
-        ],
-    ),
-    (
-        "risk_management_review",
-        &[
-            "'review': column 'Reviewer'",
-            "'review': column 'Plan executed'",
-            "'review': column 'Post-production readiness'",
-            "'review': column 'Statement'",
-        ],
-    ),
-];
 
 fn skeletons_dir() -> PathBuf {
     root().join("spec_objects_safety").join("skeletons")
@@ -152,12 +80,6 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
             .expect("name")
             .to_string_lossy()
             .into_owned();
-        if TEMPLATES
-            .iter()
-            .any(|(template, _)| name == format!("{template}.md"))
-        {
-            continue;
-        }
         let (success, errors) = validate(&skeleton);
         if !success || !errors.is_empty() {
             failures.push(format!("{name}:\n  {}", errors.join("\n  ")));
@@ -166,20 +88,23 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// Implements: FR-101-AC-6, FR-103-AC-5, FR-203-AC-7, FR-108-AC-2, FR-108-AC-3,
-/// FR-109-AC-2, FR-109-AC-3.
+/// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-5, FR-203-AC-7,
+/// FR-108-AC-2, FR-108-AC-3, FR-109-AC-2, FR-109-AC-3.
 #[test]
-fn every_judgement_skeleton_fails_until_filled_naming_each_placeholder() {
+fn every_judgement_skeleton_validates_as_shipped() {
     let mut failures = Vec::new();
-    for (name, expected) in TEMPLATES {
+    for name in [
+        "acceptability_policy",
+        "risk_estimate",
+        "residual_risk",
+        "benefit_risk",
+        "overall_residual_risk_evaluation",
+        "risk_management_plan",
+        "risk_management_review",
+    ] {
         let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
-        if success {
-            failures.push(format!("{name}: validated as shipped"));
-        }
-        for want in expected {
-            if !errors.iter().any(|line| line.contains(want)) {
-                failures.push(format!("{name}: no error names {want}"));
-            }
+        if !success || !errors.is_empty() {
+            failures.push(format!("{name}: {}", errors.join("; ")));
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
