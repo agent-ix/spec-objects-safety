@@ -7,6 +7,7 @@ mod support;
 
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 use std::process::Command;
 use support::{extract_semantic, fixtures, root};
 
@@ -254,38 +255,45 @@ fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
         "2026-12-21T01:00:00+01:00"
     );
 
-    let targets = |document: &str| {
+    let relations = |document: &str| {
         record(document)["relations"]
             .as_array()
             .expect("extracted relations")
             .iter()
-            .filter_map(|relation| relation["target"].as_str())
-            .map(str::to_owned)
+            .map(|relation| {
+                (
+                    relation["verb"].as_str().expect("relation verb").to_owned(),
+                    relation["target"]
+                        .as_str()
+                        .expect("relation target")
+                        .to_owned(),
+                )
+            })
             .collect::<Vec<_>>()
     };
-    let scenario_targets = targets("spec/USE-SCENARIO-001.md");
-    assert!(
-        scenario_targets
-            .iter()
-            .any(|target| target.ends_with("/HAZ-001"))
-    );
-    let error_targets = targets("spec/USE-ERROR-001.md");
-    for id in ["USE-SCENARIO-001", "HAZ-001", "CTRL-001"] {
-        assert!(
-            error_targets
-                .iter()
-                .any(|target| target.ends_with(&format!("/{id}"))),
-            "{error_targets:?}"
-        );
-    }
-    let evaluation_targets = targets("spec/USABILITY-EVALUATION-001.md");
-    for id in ["USE-SCENARIO-001", "USE-ERROR-001"] {
-        assert!(
-            evaluation_targets
-                .iter()
-                .any(|target| target.ends_with(&format!("/{id}"))),
-            "{evaluation_targets:?}"
-        );
+    let expected = |ids: &[&str]| {
+        ids.iter()
+            .map(|id| {
+                (
+                    "references".to_owned(),
+                    format!("ix://example-org/example-kb/{id}"),
+                )
+            })
+            .collect::<BTreeSet<_>>()
+    };
+    for (document, ids) in [
+        ("spec/USE-SCENARIO-001.md", &["HAZ-001"][..]),
+        (
+            "spec/USE-ERROR-001.md",
+            &["USE-SCENARIO-001", "HAZ-001", "CTRL-001"][..],
+        ),
+        (
+            "spec/USABILITY-EVALUATION-001.md",
+            &["USE-SCENARIO-001", "USE-ERROR-001"][..],
+        ),
+    ] {
+        let actual: BTreeSet<_> = relations(document).into_iter().collect();
+        assert_eq!(actual, expected(ids), "{document}");
     }
 }
 
