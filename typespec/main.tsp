@@ -23,12 +23,9 @@ using AgentIx.Semantic.Core;
 namespace AgentIx.SpecObjects.Safety;
 
 // Quire's located-relationship carrier adds source metadata around the pinned
-// semantic-core RelationDecl. Keep its grammar fields provider-typed and retain
-// the provider schema as an accepted alternative; the located shape is required
-// because the provider's sealed RelationDecl omits those carrier members.
-@extension("anyOf", #[#{
-  `$ref`: "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json",
-}])
+// semantic-core relation fields. The provider's sealed RelationDecl cannot be
+// extended with these members; this closed carrier uses provider types for its
+// grammar fields and preserves source multiplicity and location as authored.
 @extension("additionalProperties", false)
 /** A located relationship row with provider-typed declaration fields. */
 model LocatedRelationDecl {
@@ -38,7 +35,7 @@ model LocatedRelationDecl {
   composite: boolean;
   target: SemanticId;
   multiplicity: Multiplicity;
-  sourceMultiplicity: string;
+  sourceMultiplicity: Multiplicity;
   sourceSpan: SourceLocus;
 }
 

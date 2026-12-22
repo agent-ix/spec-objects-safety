@@ -22,7 +22,7 @@
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Multiplicity.json"
     },
     "sourceMultiplicity": {
-      "type": "string"
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/Multiplicity.json"
     },
     "sourceSpan": {
       "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SourceLocus.json"
@@ -39,10 +39,5 @@
     "sourceSpan"
   ],
   "description": "A located relationship row with provider-typed declaration fields.",
-  "additionalProperties": false,
-  "anyOf": [
-    {
-      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json"
-    }
-  ]
+  "additionalProperties": false
 }

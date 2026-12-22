@@ -6,6 +6,7 @@
 mod support;
 
 use serde_json::{Value, json};
+use std::process::Command;
 use support::{extract_semantic, fixtures, root};
 
 /// The corpus's own package: a type cell that names a declaration resolves here.
@@ -74,12 +75,38 @@ fn interaction_record_manifest_targets_are_exact() {
             .find("\n- name: ")
             .map_or(block.len(), |offset| offset + 1);
         let block = &block[..end];
-        assert!(block.contains(targets), "{name}: wrong targets\n{block}");
-        assert_eq!(block.matches("references:").count(), 1, "{name}");
-        assert!(!block.contains("arises_from:"), "{name}: new verb");
+        let allowed = block
+            .split_once("allowed_links:")
+            .expect("allowed_links")
+            .1
+            .split_once("data_schema:")
+            .expect("data_schema")
+            .0;
+        let declared: Vec<_> = allowed
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .collect();
+        assert_eq!(declared, [targets], "{name}: exact allowed targets");
     }
     assert!(manifest.contains("id: enterprise\n    version: 1.0.0"));
     assert!(manifest.contains("relationships, located-relationships]"));
+}
+
+/// Implements: FR-011-AC-6.
+#[test]
+fn generated_schemas_match_the_typespec_source() {
+    let output = Command::new("node")
+        .args(["scripts/generate-schemas.mjs", "--check"])
+        .current_dir(root())
+        .output()
+        .expect("run TypeSpec schema check");
+    assert!(
+        output.status.success(),
+        "schema generation check failed:\n{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 /// Implements: FR-011-AC-1, FR-011-AC-3.
@@ -183,8 +210,8 @@ fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
     }
     assert_eq!(located_relation["additionalProperties"], false);
     assert_eq!(
-        located_relation["anyOf"][0]["$ref"],
-        "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json"
+        located_relation["properties"]["sourceMultiplicity"]["$ref"],
+        "https://schemas.agent-ix.org/semantic-core/0.4.4/Multiplicity.json"
     );
 
     let scenario = record("spec/USE-SCENARIO-001.md");
@@ -208,11 +235,11 @@ fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
     );
 
     let targets = |document: &str| {
-        record(document)["references"]
+        record(document)["relations"]
             .as_array()
-            .expect("extracted references")
+            .expect("extracted relations")
             .iter()
-            .filter_map(Value::as_str)
+            .filter_map(|relation| relation["target"].as_str())
             .map(str::to_owned)
             .collect::<Vec<_>>()
     };
