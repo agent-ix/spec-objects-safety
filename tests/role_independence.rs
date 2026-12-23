@@ -580,10 +580,20 @@ fn a_missing_role_and_an_unknown_person_are_missing_and_never_met() {
         rule(&report.items[0], "verifier", "designer"),
         Outcome::NotMet
     );
-    // `unknown` in both is not.
+    // `unknown` in both is not, and a row for it in the People table changes nothing.
+    list_again(&mut roles, "pat", "identity", "someone@example.org");
+    set(
+        &mut roles,
+        "people",
+        "person",
+        "pat again",
+        "person",
+        "Unknown",
+    );
     set(&mut roles, "roles", "role", "verifier", "person", "unknown");
     set(&mut roles, "roles", "role", "designer", "person", "unknown");
     let report = rail(&roles);
+    assert!(codes(&report.items[0]).contains(&FindingCode::PersonUnknown));
     assert_eq!(
         rule(&report.items[0], "verifier", "designer"),
         Outcome::Missing

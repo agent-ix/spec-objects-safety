@@ -35,7 +35,9 @@ policy are met.
 - Two values SHALL be alike if they are not equal and have the same letters and digits in the
   same order, without regard to accents. `Example Rail`, `Example-Rail` and `Example Rail.` are alike.
 - An identity, an organisation or a unit SHALL be not known if it is `unknown`, `none`,
-  `n/a`, `tbd`, `tbc`, `not known` or `not applicable`, or has no letter and no digit.
+  `n/a`, `tbd`, `tbc`, `not known` or `not applicable`, in any case and punctuation, or has
+  no letter and no digit.
+- A person with the name `unknown` SHALL be nobody, even with a row in the People table.
 - Two names SHALL be the same person if the names are equal, or if both identities are
   known and equal.
 - Two different names SHALL be different people only if both identities are known and are
@@ -92,8 +94,9 @@ policy are met.
 - The latest entry SHALL be the one with the latest `claimed_at`. An entry that has the same
   time, or none, could be the latest too, so the approval SHALL stand only if each of them
   passes. An entry by somebody else does not change the approval of the holder.
-- An item SHALL be `not_met` if it has a finding of that kind, `missing` if it has only
-  findings of the other kind, and `met` if it has none. The result of the release SHALL be
+- An item SHALL be `not_met` if a rule or a finding of it is of that kind. Otherwise it SHALL
+  be `missing` if a rule or a finding is of that kind, and `met` if it has no finding and each
+  rule is met. The result of the release SHALL be
   found from its items in the same way.
 - The report SHALL carry the basis and the sources of the policy.
 - Identical inputs SHALL give identical reports.

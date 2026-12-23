@@ -3,27 +3,107 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use ix_trace_rs::implements;
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 
 use crate::error::{Error, ErrorCode};
 use crate::input::{ApprovalTrail, IndependencePolicy, Person, ReleaseRoles, RoleSeparation};
 
 const TRAIL_PROTOCOL: &str = "engineering-assurance.approval-trail-result/v1";
-/// What an author writes for a fact that is not known.
+/// What an author writes for a person who is not known.
 const UNKNOWN: &str = "unknown";
+/// What an author writes for a fact that is not known, by its letters and digits.
+const NOT_KNOWN: [&str; 7] = [
+    UNKNOWN,
+    "none",
+    "na",
+    "tbd",
+    "tbc",
+    "notknown",
+    "notapplicable",
+];
 /// What an author writes for no manager or no approval.
 const NONE: &str = "none";
 
-/// A name without its case and repeated spaces, so that spelling makes no difference.
-pub fn key(name: &str) -> String {
-    name.split_whitespace()
+/// A value without its case, repeated spaces, Unicode composition and invisible
+/// characters. Two values with one key are equal.
+pub fn key(value: &str) -> String {
+    let visible: String = value.nfkc().filter(|&it| !is_invisible(it)).collect();
+    visible
+        .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
         .to_lowercase()
+        .nfkc()
+        .collect()
 }
 
-/// The key of a value, or nothing for `unknown`.
-pub fn known(value: &str) -> Option<String> {
-    Some(key(value)).filter(|value| value != UNKNOWN && !value.is_empty())
+/// The letters and digits of a value without accents. Two values with different keys
+/// and one such text are alike: nobody can tell whether they mean the same.
+fn letters(value: &str) -> String {
+    key(value)
+        .nfkd()
+        .filter(|&it| it.is_alphanumeric() && !is_combining_mark(it))
+        .collect()
+}
+
+/// Characters that a reader cannot see and that are not spaces.
+const fn is_invisible(it: char) -> bool {
+    matches!(
+        it,
+        '\u{ad}'
+            | '\u{34f}'
+            | '\u{61c}'
+            | '\u{180b}'..='\u{180f}'
+            | '\u{200b}'..='\u{200f}'
+            | '\u{202a}'..='\u{202e}'
+            | '\u{2060}'..='\u{206f}'
+            | '\u{fe00}'..='\u{fe0f}'
+            | '\u{feff}'
+            | '\u{e0000}'..='\u{e0fff}'
+    )
+}
+
+/// How two known values compare.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Likeness {
+    /// They have one key.
+    Equal,
+    /// They differ only in punctuation, spaces or accents.
+    Alike,
+    /// They have different letters or digits.
+    Different,
+}
+
+/// A fact that the record states.
+#[derive(Clone, Debug)]
+pub struct Fact {
+    key: String,
+    letters: String,
+}
+
+impl Fact {
+    /// How this fact compares with another.
+    #[implements("FR-503-AC-15")]
+    pub fn compare(&self, other: &Self) -> Likeness {
+        if self.key == other.key {
+            Likeness::Equal
+        } else if self.letters == other.letters {
+            Likeness::Alike
+        } else {
+            Likeness::Different
+        }
+    }
+}
+
+/// The fact in a cell, or nothing if the cell says that it is not known.
+#[implements("FR-503-AC-16")]
+pub fn known(value: &str) -> Option<Fact> {
+    let letters = letters(value);
+    (!letters.is_empty() && !NOT_KNOWN.contains(&letters.as_str())).then(|| Fact {
+        key: key(value),
+        letters,
+    })
 }
 
 /// Whether a cell says that there is nothing to name.
@@ -40,6 +120,9 @@ pub fn sources(rule: &RoleSeparation) -> impl Iterator<Item = &str> {
 pub struct Tables<'a> {
     levels: BTreeMap<String, usize>,
     people: BTreeMap<String, &'a Person>,
+    contradicted: Vec<Vec<&'a str>>,
+    roles: BTreeSet<String>,
+    meanings: BTreeSet<String>,
     trails: BTreeMap<&'a str, &'a ApprovalTrail>,
 }
 
@@ -58,6 +141,12 @@ impl<'a> Tables<'a> {
         if policy.levels.is_empty() {
             return Err(Error::new(ErrorCode::Empty, "the policy lists no level"));
         }
+        if policy.approval_meanings.is_empty() {
+            return Err(Error::new(
+                ErrorCode::Empty,
+                "the policy lists no approval meaning",
+            ));
+        }
         if roles.items.is_empty() {
             return Err(Error::new(ErrorCode::Empty, "the record lists no item"));
         }
@@ -70,6 +159,13 @@ impl<'a> Tables<'a> {
                 .map(|(rank, level)| (level.level.as_str(), rank)),
         )?;
         check_rules(policy, &levels)?;
+        let meanings = unique(
+            "approval meaning",
+            policy
+                .approval_meanings
+                .iter()
+                .map(|it| (it.meaning.as_str(), ())),
+        )?;
         let items = unique("item", roles.items.iter().map(|it| (it.item.as_str(), ())))?;
         let people = unique(
             "person",
@@ -98,7 +194,10 @@ impl<'a> Tables<'a> {
         }
         Ok(Self {
             levels,
+            contradicted: contradicted(&roles.people, &people),
             people,
+            roles: named_roles(policy),
+            meanings: meanings.into_keys().collect(),
             trails: read_trails(trails)?,
         })
     }
@@ -108,15 +207,86 @@ impl<'a> Tables<'a> {
         self.levels.get(&key(level)).copied()
     }
 
-    /// The row of a person.
+    /// The row of a person. `unknown` names nobody, even in the People table.
     pub fn person(&self, name: &str) -> Option<&'a Person> {
-        self.people.get(&key(name)).copied()
+        let name = key(name);
+        self.people.get(&name).copied().filter(|_| name != UNKNOWN)
+    }
+
+    /// The names of each group of rows that have one identity and do not agree.
+    pub fn contradicted(&self) -> &[Vec<&'a str>] {
+        &self.contradicted
+    }
+
+    /// Whether the rows of a person do not agree.
+    pub fn is_contradicted(&self, name: &str) -> bool {
+        let name = key(name);
+        let mut rows = self.contradicted.iter().flatten();
+        rows.any(|row| key(row) == name)
+    }
+
+    /// Whether a row of the policy names the role, at any level.
+    pub fn names_role(&self, role: &str) -> bool {
+        self.roles.contains(&key(role))
+    }
+
+    /// Whether signed meanings state an approval and nothing else.
+    pub fn approves(&self, meanings: &[String]) -> bool {
+        !meanings.is_empty() && meanings.iter().all(|it| self.meanings.contains(&key(it)))
     }
 
     /// The trail of an approval record. Its id is compared as it is.
     pub fn trail(&self, record_id: &str) -> Option<&'a ApprovalTrail> {
         self.trails.get(record_id).copied()
     }
+}
+
+fn named_roles(policy: &IndependencePolicy) -> BTreeSet<String> {
+    let required = policy.required_roles.iter().map(|row| &row.role);
+    let separated = policy
+        .separations
+        .iter()
+        .flat_map(|rule| [&rule.role, &rule.separate_from]);
+    required.chain(separated).map(|role| key(role)).collect()
+}
+
+/// Groups the rows by identity, and keeps the groups that state different facts.
+#[implements("FR-503-AC-13")]
+fn contradicted<'a>(
+    rows: &'a [Person],
+    people: &BTreeMap<String, &'a Person>,
+) -> Vec<Vec<&'a str>> {
+    let letters_of = |value: &str| known(value).map(|fact| fact.letters);
+    // A manager under two names with one identity is one manager.
+    let manager = |row: &Person| {
+        let listed = people.get(&key(&row.reports_to));
+        listed
+            .and_then(|it| letters_of(&it.identity))
+            .unwrap_or_else(|| key(&row.reports_to))
+    };
+    let mut groups: BTreeMap<String, Vec<&Person>> = BTreeMap::new();
+    for row in rows {
+        if let Some(identity) = letters_of(&row.identity) {
+            groups.entry(identity).or_default().push(row);
+        }
+    }
+    groups
+        .into_values()
+        .filter(|group| {
+            let facts: BTreeSet<_> = group
+                .iter()
+                .map(|row| {
+                    (
+                        letters_of(&row.organisation),
+                        letters_of(&row.unit),
+                        manager(row),
+                    )
+                })
+                .collect();
+            facts.len() > 1
+        })
+        .map(|group| group.iter().map(|row| row.person.as_str()).collect())
+        .collect()
 }
 
 fn unique<'a, T>(

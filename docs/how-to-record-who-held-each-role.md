@@ -84,7 +84,14 @@ Start from `skeletons/release_roles.md`. Write one document per release:
 - `Reports to` is a person of the same table, or `none`. List the managers too.
 - `Approval` is the id of the approval record. Do not copy the approver, the
   date or the signature: the report reads them from the approval trail.
-- Write `unknown` for what you do not know.
+- Write `unknown` for what you do not know. `none` means something only in `Reports to` and
+  `Approval`. In the other columns the report reads it as not known.
+- Give a role the name that your policy uses. A role that the policy does not name is
+  reported as `role_without_rules`.
+- Spell an organisation, a unit and an identity the same way in each row. Values that differ
+  only in punctuation, spaces or accents are reported as `spelling_unclear`, never as different.
+- If one person has two rows with one identity, give both rows the same organisation, unit
+  and manager.
 
 Several people can hold one role: give each a row. An item can be one component,
 so that a developer can test what somebody else developed.
@@ -114,13 +121,15 @@ request its receipt context (`tag_receipts`). Without it Engineering Assurance c
 notice a deleted tag, such as a withdrawal, and reports the trail as not complete. The
 report then shows the approval and also `approval_trail_incomplete`.
 
-Read the meaning of each approval that the report shows. A withdrawal is a signed tag
-too, and the report does not interpret it.
+Engineering Assurance lists a withdrawal or a refusal as a signed entry too, with another
+meaning. An approval stands only if the latest entry of the holder states a meaning from the
+`Approval meanings` of your policy, and nothing else. List the words that your people sign
+there, exactly as they sign them. Otherwise the report says `approval_not_standing`.
 
 `met` is a statement about your policy and your record. It does not say that a
 person is independent or that a standard is satisfied. The report cannot see
-that two spellings of one organisation, or two identities of one person, belong
-together.
+that two names of one organisation, such as a short and a full one, or two identities
+of one person, belong together.
 
 ## Result
 
