@@ -45,7 +45,7 @@ test:
 .PHONY: lint
 lint: schemas-check
 	$(CARGO) fmt --all --check
-	$(CARGO) clippy --locked --all-targets -- -D warnings
+	$(CARGO) clippy --locked --workspace --all-targets -- -D warnings
 
 .PHONY: format
 format:

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ApprovalNeed.json",
+  "type": "string",
+  "enum": [
+    "required",
+    "not_required"
+  ],
+  "description": "Whether the holder of a role must have signed an approval."
+}

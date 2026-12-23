@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ProductRelease.json",
+  "type": "object",
+  "properties": {
+    "product": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "release": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    }
+  },
+  "required": [
+    "product",
+    "release"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The product and the release that a roles record is about.",
+  "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ReleaseItem.json",
+  "type": "object",
+  "properties": {
+    "item": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "level": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    }
+  },
+  "required": [
+    "item",
+    "level"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One item of a release with the level that the project assigned to it.",
+  "additionalProperties": false
+}

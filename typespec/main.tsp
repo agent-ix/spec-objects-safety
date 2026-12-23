@@ -989,3 +989,180 @@ model UsabilityEvaluation {
   clauses?: ClauseRef[];
   ...Record<never>;
 }
+
+// ---------------------------------------------------------------------------
+// Who held which role, and the rules that keep the roles separate
+// (FR-501, FR-502). A record states facts. Nothing here states that a person
+// is independent, and no member copies an approval: a role names its approval
+// record by id. Reader rule: `unknown` is a missing fact, never a safe one.
+// ---------------------------------------------------------------------------
+
+/** The product and the release that a roles record is about. */
+@extension("additionalProperties", false)
+model ProductRelease {
+  product: StatedText;
+  release: StatedText;
+  ...Record<never>;
+}
+
+/** One item of a release with the level that the project assigned to it. */
+@extension("additionalProperties", false)
+model ReleaseItem {
+  item: PolicyName;
+  level: PolicyName;
+  ...Record<never>;
+}
+
+/**
+ * A person of a release. `identity` is the name under which the person signs an
+ * approval. `reports_to` is a person of the same table, or `none`. Every member
+ * but the name admits `unknown`.
+ */
+@extension("additionalProperties", false)
+model ReleasePerson {
+  person: PersonName;
+  identity: StatedText;
+  organisation: StatedText;
+  unit: StatedText;
+  reports_to: StatedText;
+  ...Record<never>;
+}
+
+/**
+ * One holder of a role for an item. `approval` is the id of the Engineering
+ * Assurance approval record that the person signed for the role, or `none`.
+ */
+@extension("additionalProperties", false)
+model RoleHolder {
+  item: PolicyName;
+  role: PolicyName;
+  person: PersonName;
+  approval: StatedText;
+  ...Record<never>;
+}
+
+/** Who held which role for each item of one release. */
+@extension("additionalProperties", false)
+model ReleaseRoles {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  release: ProductRelease;
+
+  @minItems(1)
+  items: ReleaseItem[];
+
+  @minItems(1)
+  people: ReleasePerson[];
+
+  @minItems(1)
+  roles: RoleHolder[];
+
+  evidence?: EvidenceRef[];
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}
+
+/** Where the rules of a policy come from. */
+@extension("additionalProperties", false)
+model PolicyBasis {
+  statement: StatedText;
+  ...Record<never>;
+}
+
+/** One level of an independence policy. The rows run from the least demanding. */
+@extension("additionalProperties", false)
+model PolicyLevel {
+  level: PolicyName;
+  ...Record<never>;
+}
+
+/** Whether the holder of a role must have signed an approval. */
+enum ApprovalNeed {
+  required,
+  not_required,
+}
+
+/** A signed meaning that counts as an approval. Any other meaning does not. */
+@extension("additionalProperties", false)
+model ApprovalMeaning {
+  meaning: StatedText;
+  ...Record<never>;
+}
+
+/** A role that must be recorded at `from_level` and at each level after it. */
+@extension("additionalProperties", false)
+model RequiredRole {
+  from_level: PolicyName;
+  role: PolicyName;
+  approval: ApprovalNeed;
+  ...Record<never>;
+}
+
+/**
+ * How two roles must be separate. `person`: different people hold them.
+ * `reporting_line`: also, the holder of `role` does not report to the holder of
+ * `separate_from`. `organisational_unit`: also, the holders belong to different
+ * organisations or units.
+ */
+enum Separation {
+  person,
+  reporting_line,
+  organisational_unit,
+}
+
+/**
+ * Two roles that must be separate at `from_level` and at each level after it.
+ * `sources` names entries of the policy's sources, separated by commas.
+ */
+@extension("additionalProperties", false)
+model RoleSeparation {
+  from_level: PolicyName;
+  role: PolicyName;
+  separate_from: PolicyName;
+  separation: Separation;
+  sources: StatedText;
+  ...Record<never>;
+}
+
+/** Where a rule of a policy can be read, and the day on which it was read. */
+@extension("additionalProperties", false)
+model PolicySource {
+  source: PolicyName;
+  publisher: StatedText;
+  address: StatedText;
+  read_on: plainDate;
+  ...Record<never>;
+}
+
+/** The roles and the separations that a project asks for at each level. */
+@extension("additionalProperties", false)
+model IndependencePolicy {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  basis: PolicyBasis;
+
+  @minItems(1)
+  levels: PolicyLevel[];
+
+  @minItems(1)
+  required_roles: RequiredRole[];
+
+  @minItems(1)
+  approval_meanings: ApprovalMeaning[];
+
+  @minItems(1)
+  separations: RoleSeparation[];
+
+  @minItems(1)
+  sources: PolicySource[];
+
+  evidence?: EvidenceRef[];
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}

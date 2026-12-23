@@ -80,7 +80,7 @@ fn validate_replaced_cell(
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     let dir = skeletons_dir();
     let exported = exports();
-    assert_eq!(exported.len(), 18, "{exported:?}");
+    assert_eq!(exported.len(), 20, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),
@@ -114,6 +114,15 @@ fn the_three_interaction_skeletons_validate_as_shipped() {
     for name in ["use_scenario", "use_error", "usability_evaluation"] {
         let path = skeletons_dir().join(format!("{name}.md"));
         let (success, errors) = validate(&path);
+        assert!(success && errors.is_empty(), "{name}: {errors:?}");
+    }
+}
+
+#[trace("FR-501-AC-1", "FR-502-AC-1")]
+#[test]
+fn the_role_record_and_policy_skeletons_validate_as_shipped() {
+    for name in ["release_roles", "independence_policy"] {
+        let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
         assert!(success && errors.is_empty(), "{name}: {errors:?}");
     }
 }

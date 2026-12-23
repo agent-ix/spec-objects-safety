@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/RequiredRole.json",
+  "type": "object",
+  "properties": {
+    "from_level": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "role": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "approval": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ApprovalNeed.json"
+    }
+  },
+  "required": [
+    "from_level",
+    "role",
+    "approval"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A role that must be recorded at `from_level` and at each level after it.",
+  "additionalProperties": false
+}

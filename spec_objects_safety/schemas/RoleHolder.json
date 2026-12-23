@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/RoleHolder.json",
+  "type": "object",
+  "properties": {
+    "item": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "role": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "person": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PersonName.json"
+    },
+    "approval": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    }
+  },
+  "required": [
+    "item",
+    "role",
+    "person",
+    "approval"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One holder of a role for an item. `approval` is the id of the Engineering\nAssurance approval record that the person signed for the role, or `none`.",
+  "additionalProperties": false
+}

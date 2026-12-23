@@ -1,0 +1,3 @@
+normalized forward edge 'references' from 'RELEASE-ROLES-001'
+whose target type 'hazard'
+[disallowed-edge-target]

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/RoleSeparation.json",
+  "type": "object",
+  "properties": {
+    "from_level": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "role": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "separate_from": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "separation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/Separation.json"
+    },
+    "sources": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    }
+  },
+  "required": [
+    "from_level",
+    "role",
+    "separate_from",
+    "separation",
+    "sources"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Two roles that must be separate at `from_level` and at each level after it.\n`sources` names entries of the policy's sources, separated by commas.",
+  "additionalProperties": false
+}

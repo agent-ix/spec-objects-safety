@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ReleasePerson.json",
+  "type": "object",
+  "properties": {
+    "person": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PersonName.json"
+    },
+    "identity": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "organisation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "unit": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "reports_to": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    }
+  },
+  "required": [
+    "person",
+    "identity",
+    "organisation",
+    "unit",
+    "reports_to"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A person of a release. `identity` is the name under which the person signs an\napproval. `reports_to` is a person of the same table, or `none`. Every member\nbut the name admits `unknown`.",
+  "additionalProperties": false
+}
