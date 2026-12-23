@@ -37,19 +37,54 @@ pub fn key(value: &str) -> String {
         .collect()
 }
 
-/// The letters and digits of a value without accents and without the marks that writers leave
-/// out or swap. Any other vowel sign that is alphanumeric counts as a letter. Two values with
-/// different keys and one such text are alike: nobody can tell whether they mean the same.
+/// The letters and digits of a value without accents, without the marks that writers leave out or
+/// swap, and with common second spellings read as one. Any other vowel sign that is alphanumeric
+/// counts as a letter. Two values with different keys and one such text are alike: nobody can
+/// tell whether they mean the same.
+#[implements("FR-503-AC-15")]
 fn letters(value: &str) -> String {
-    key(value)
+    let mut letters = String::new();
+    let kept = key(value)
         .nfkd()
-        .filter(|&it| it.is_alphanumeric() && !is_optional_mark(it))
-        .collect()
+        .filter(|&it| it.is_alphanumeric() && !is_left_out(it))
+        .collect::<Vec<_>>();
+    for it in kept {
+        match it {
+            'ø' => push_folded(&mut letters, 'o'),
+            'ł' => push_folded(&mut letters, 'l'),
+            'đ' | 'ð' => push_folded(&mut letters, 'd'),
+            'ħ' => push_folded(&mut letters, 'h'),
+            'ŧ' => push_folded(&mut letters, 't'),
+            'ı' => push_folded(&mut letters, 'i'),
+            'ß' => "ss".chars().for_each(|to| push_folded(&mut letters, to)),
+            'æ' => "ae".chars().for_each(|to| push_folded(&mut letters, to)),
+            'œ' => "oe".chars().for_each(|to| push_folded(&mut letters, to)),
+            'þ' => "th".chars().for_each(|to| push_folded(&mut letters, to)),
+            // Arabic alef maqsura and Farsi yeh, keheh, teh marbuta and heh goal.
+            '\u{649}' | '\u{6cc}' => push_folded(&mut letters, '\u{64a}'),
+            '\u{6a9}' => push_folded(&mut letters, '\u{643}'),
+            '\u{629}' | '\u{6c1}' => push_folded(&mut letters, '\u{647}'),
+            other => push_folded(&mut letters, other),
+        }
+    }
+    letters
 }
 
-/// Marks that writers often leave out or swap: Hebrew points and accents, Arabic vowel and hamza
-/// marks, and the Devanagari nasal signs.
-const fn is_optional_mark(it: char) -> bool {
+/// Adds a letter, and reads `ae`, `oe`, `ue` and `aa` as `a`, `o`, `u` and `a`.
+fn push_folded(letters: &mut String, it: char) {
+    let written_out = matches!(
+        (letters.chars().next_back(), it),
+        (Some('a' | 'o' | 'u'), 'e') | (Some('a'), 'a')
+    );
+    if !written_out {
+        letters.push(it);
+    }
+}
+
+/// Marks and signs that writers often leave out or swap: Hebrew points and accents, Arabic vowel
+/// and hamza marks, the Devanagari nasal signs, the Arabic hamza and tatweel, and the modifier
+/// apostrophes.
+const fn is_left_out(it: char) -> bool {
     matches!(
         it,
         '\u{591}'..='\u{5c7}'
@@ -59,6 +94,9 @@ const fn is_optional_mark(it: char) -> bool {
             | '\u{6d6}'..='\u{6ed}'
             | '\u{901}'
             | '\u{902}'
+            | '\u{621}'
+            | '\u{640}'
+            | '\u{2b9}'..='\u{2c1}'
     )
 }
 
@@ -84,7 +122,7 @@ const fn is_invisible(it: char) -> bool {
 pub enum Likeness {
     /// They have one key.
     Equal,
-    /// They differ only in punctuation, spaces or accents.
+    /// They differ only in punctuation, spaces, accents or a common second spelling.
     Alike,
     /// They have different letters or digits.
     Different,

@@ -89,7 +89,8 @@ Start from `skeletons/release_roles.md`. Write one document per release:
 - Give a role the name that your policy uses. A role that the policy does not name is
   reported as `role_without_rules`.
 - Spell a person, an organisation, a unit and an identity the same way in each row. Values that differ
-  only in punctuation, spaces or accents are reported as `spelling_unclear`, never as different.
+  only in punctuation, spaces, accents or a common second spelling,
+  such as `Müller` and `Mueller`, are reported as `spelling_unclear`, never as different.
 - If one person has two rows, give both the same identity, organisation, unit and manager.
 - If two people have almost the same name, add something that tells them apart, such as the
   unit: `Jo Ann Lee (Test)`.
