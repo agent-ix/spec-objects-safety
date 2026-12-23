@@ -30,10 +30,20 @@ policy are met.
 
 ### Who is the same person
 
+- Two values SHALL be equal if they differ only in case, spaces, Unicode composition or
+  invisible characters.
+- Two values SHALL be alike if they are not equal and have the same letters and digits in the
+  same order, without regard to accents. `Example Rail`, `Example-Rail` and `Example Rail.` are alike.
+- An identity, an organisation or a unit SHALL be not known if it is `unknown`, `none`,
+  `n/a`, `tbd`, `tbc`, `not known` or `not applicable`, or has no letter and no digit.
 - Two names SHALL be the same person if the names are equal, or if both identities are
-  known and equal. Case and repeated spaces make no difference.
-- Two different names SHALL be different people only if both identities are known and differ.
-- Otherwise the report SHALL say that the identity is missing.
+  known and equal.
+- Two different names SHALL be different people only if both identities are known and are
+  neither equal nor alike.
+- Otherwise the report SHALL say that the identity is missing, or that the spelling is unclear.
+- Rows of the People table whose identities are equal or alike SHALL agree on organisation,
+  unit and manager. If they do not, every item SHALL have a finding that names the rows, and
+  a rule that needs the organisation, unit or manager of that person SHALL be `missing`.
 
 ### Rules
 
@@ -43,7 +53,9 @@ policy are met.
 - `reporting_line` SHALL follow `Reports to` from the holder of `Role` to `none`. If the
   chain meets a person who is not in the People table, `unknown`, or itself again, before
   it meets the other holder, then the fact is not known.
-- `organisational_unit` SHALL compare the units only within one organisation.
+- `organisational_unit` SHALL compare the units only within one organisation. If the
+  organisations or the units are alike, and nothing else separates the two people, then the
+  spelling is unclear and the rule SHALL NOT be `met`.
 - The report SHALL list every rule that applies to an item, with its result and its sources.
 
 ### Findings
@@ -55,21 +67,31 @@ policy are met.
 | `same_organisational_unit` | not met | Both holders belong to one unit. |
 | `level_without_rules` | missing | The policy does not list the level of the item. |
 | `role_missing` | missing | A role that the policy requires, or that a rule names, has no holder. |
+| `role_without_rules` | missing | No row of the policy, at any level, names the role of a holder. |
 | `person_unknown` | missing | The holder is `unknown` or is not in the People table. |
 | `identity_unknown` | missing | A rule or an approval needs an identity that is `unknown`. |
+| `person_contradicted` | missing | Rows of one identity give different organisations, units or managers. |
+| `spelling_unclear` | missing | A rule needs to tell apart two identities, organisations or units that are alike. |
 | `organisation_unknown` | missing | A rule needs an organisation or a unit that is `unknown`. |
 | `reporting_line_unknown` | missing | A rule needs a chain of managers that is not known to its end. |
 | `approval_missing` | missing | The policy requires an approval and the role names none. |
 | `approval_trail_missing` | missing | No trail was supplied for the approval record that a role names. |
 | `approval_trail_incomplete` | missing | Engineering Assurance reports the trail as not complete. |
 | `approval_not_verified` | missing | The trail has no entry of status `approved` by the holder. |
+| `approval_not_standing` | missing | The latest `approved` entry by the holder does not state only meanings that the policy lists. |
 
 - Each finding SHALL name the item, the role or roles, and the people it is about, and
   SHALL carry one sentence for a reader.
 - An approval that a role names SHALL be checked whether or not the policy requires one.
 - For a holder with an approval, the report SHALL give the record id, the record digest,
-  and the tag and meaning of each `approved` entry by that person. It SHALL NOT interpret a
-  meaning. An `accepted` entry is not an approval.
+  and the tag, claimed time and meaning of each `approved` entry by that person. An
+  `accepted` entry is not an approval.
+- Engineering Assurance gives a withdrawal or a refusal the status `approved` too, with
+  another meaning. An approval therefore SHALL stand only if the latest `approved` entry by
+  the holder has a meaning and each of its meanings is in the `Approval meanings` of the policy.
+- The latest entry SHALL be the one with the latest `claimed_at`. An entry that has the same
+  time, or none, could be the latest too, so the approval SHALL stand only if each of them
+  passes. An entry by somebody else does not change the approval of the holder.
 - An item SHALL be `not_met` if it has a finding of that kind, `missing` if it has only
   findings of the other kind, and `met` if it has none. The result of the release SHALL be
   found from its items in the same way.
@@ -80,7 +102,7 @@ policy are met.
 
 - The crate SHALL give an error, and no report, for: a policy or a record that lists a
   value twice; a `From level` that is not a listed level; a source that is not listed; a
-  rule between a role and itself; a policy without a level, or a record without an item; a
+  rule between a role and itself; a policy without a level or without an approval meaning, or a record without an item; a
   role of an item that is not listed; a trail of another protocol; and two trails for one
   record. The error SHALL carry a stable code and name the value.
 
@@ -96,10 +118,14 @@ policy are met.
 | FR-503-AC-6 | A role without a holder, an `unknown` person and a person who is not listed give `role_missing` or `person_unknown`, and each rule that names the role is `missing`. | Test |
 | FR-503-AC-7 | An `unknown` identity, organisation, unit or manager gives its finding and a `missing` result, and a chain of managers that ends outside the table or repeats does so too. | Test |
 | FR-503-AC-8 | A level that the policy does not list gives `level_without_rules` and a `missing` result. | Test |
-| FR-503-AC-9 | An approval by the holder in a complete trail is reported with record, digest, tag and meaning. No approval, no trail, an incomplete trail, and a trail approved only by somebody else or only `accepted` each give their finding. | Test |
+| FR-503-AC-9 | An approval by the holder in a complete trail is reported with record, digest, tag and meaning. No approval, no trail, an incomplete trail, and a trail approved only by somebody else or only `accepted` each give their finding. An approval followed by a withdrawal, a refusal, a second meaning that is not listed, and a withdrawal without an order each give `approval_not_standing`; an approval after a withdrawal stands. | Test |
 | FR-503-AC-10 | Each refusal gives its error code and names the value. | Test |
 | FR-503-AC-11 | Two runs over the same inputs give the same JSON, and the JSON has no member that states independence. | Test |
 | FR-503-AC-12 | A role with two holders is checked for each of them. | Test |
+| FR-503-AC-13 | Two rows of one identity that differ in organisation, unit or manager give `person_contradicted`, for a holder and for a manager of a holder, and the rule that needs the fact is `missing`. | Test |
+| FR-503-AC-14 | A holder of a role that no row of the policy names gives `role_without_rules`; a role that the policy names only from a higher level gives none. | Test |
+| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units or identities that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`. | Test |
+| FR-503-AC-16 | `none`, `n/a` and a dash as identity, organisation or unit give the same finding as `unknown`. | Test |
 
 ## Dependencies
 

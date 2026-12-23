@@ -47,6 +47,10 @@ read here.
 - `Approval` SHALL be the id of the approval record that the person signed for the role, or `none`.
 - An author SHALL write `unknown` in `Identity`, `Organisation`, `Unit`, `Reports to` or
   the `Person` of a role for a fact that is not known.
+- `none` has a meaning only in `Reports to` and `Approval`. In `Identity`, `Organisation`
+  and `Unit` it states no fact, and FR-503 reads it like `unknown`.
+- The rows of one identity SHOULD agree on organisation, unit and manager. FR-503 reports
+  rows that do not.
 - If a cell is empty or an unfilled placeholder, then validation SHALL fail naming the column.
 - If an item or a person is listed twice, then validation SHALL fail naming it.
 - Several people MAY hold one role for one item. Each has a row.

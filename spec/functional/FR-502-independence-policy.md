@@ -13,8 +13,8 @@ relationships:
 ## Description
 
 The module SHALL declare an `independence_policy` object type: the levels, the roles that
-must be recorded from each level, and the pairs of roles that must be separate from each
-level. The rules are data in the document. No tool holds a rule, a role name or a level
+must be recorded from each level, the signed meanings that count as an approval, and the
+pairs of roles that must be separate from each level. The rules are data in the document. No tool holds a rule, a role name or a level
 name of its own, so a customer or an assessor changes the rules by changing the document.
 
 The module ships one policy, `policies/rail-software-independence.md`. It is built only
@@ -39,15 +39,18 @@ it with the edition it follows, and changes it as agreed with its assessor.
   | Basis | `Statement` | exactly one |
   | Levels | `Level` | one per level, the least demanding first |
   | Required roles | `From level`, `Role`, `Approval` | one per role |
+  | Approval meanings | `Meaning` | one per meaning that counts as an approval |
   | Separations | `From level`, `Role`, `Separate from`, `Separation`, `Sources` | one per rule |
   | Sources | `Source`, `Publisher`, `Address`, `Read on` | one per source |
 
 - A row SHALL apply at its `From level` and at each level listed after it.
 - `Approval` SHALL be exactly `required` or `not_required`. `Separation` SHALL be exactly
   one of the three values above. Neither SHALL have a default.
+- A signed meaning that is not listed SHALL NOT count as an approval. The list holds what a
+  signer states to approve. A withdrawal or a refusal needs no row.
 - `Sources` SHALL name one or more entries of the Sources table, separated by commas.
 - If a cell is empty or an unfilled placeholder, then validation SHALL fail naming the column.
-- If a level or a source is listed twice, then validation SHALL fail naming it.
+- If a level, an approval meaning or a source is listed twice, then validation SHALL fail naming it.
 - The npm package SHALL contain the shipped policy.
 - Each separation of the shipped policy SHALL name a source that states it, and each
   source SHALL have an `https` address and the day on which it was read.
@@ -59,8 +62,8 @@ it with the edition it follows, and changes it as agreed with its assessor.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-502-AC-1 | The skeleton and the shipped policy each validate, and Quire extracts their levels in order, required roles, separations and sources. | Test |
-| FR-502-AC-2 | A separation outside the three values, an approval outside the two values, an empty source cell, and a second row for one level each fail validation naming the column or the value. | Test |
+| FR-502-AC-1 | The skeleton and the shipped policy each validate, and Quire extracts their levels in order, required roles, approval meanings, separations and sources. | Test |
+| FR-502-AC-2 | A separation outside the three values, an approval outside the two values, an empty source cell, a second row for one level and a second row for one approval meaning each fail validation naming the column or the value. | Test |
 | FR-502-AC-3 | Changing one row of the shipped document changes the report of FR-503 for the same release, with no change of code. | Test |
 | FR-502-AC-4 | The basis of the shipped policy says that the rules come from free public descriptions and that no standard was read, each separation names a listed source, and each source has an `https` address and a day. | Test |
 | FR-502-AC-5 | The npm package contains the shipped policy. | Test |
