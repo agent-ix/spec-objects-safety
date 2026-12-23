@@ -1590,3 +1590,70 @@ fn a_mark_that_writers_leave_out_or_swap_does_not_tell_two_values_apart() {
         assert_eq!(codes(&rail(&roles).items[0]), twice, "{one} {other}");
     }
 }
+
+#[trace("FR-503-AC-15")]
+#[test]
+fn a_common_second_spelling_does_not_tell_two_values_apart() {
+    let twice = [FindingCode::SpellingUnclear, FindingCode::SpellingUnclear];
+    // Every pair is checked, so that one that fails does not hide another.
+    let mut told_apart = Vec::new();
+    for (one, other) in [
+        ("Łukasz", "Lukasz"),
+        ("Søren", "Soren"),
+        ("Đặng", "Dang"),
+        ("Guðrun", "Gudrun"),
+        ("Ħamid", "Hamid"),
+        ("Ŧor", "Tor"),
+        ("Weiß", "Weiss"),
+        ("Bæk", "Baek"),
+        ("Cœur", "Coeur"),
+        ("Þor", "Thor"),
+        ("Yıldız", "Yildiz"),
+        ("Müller", "Mueller"),
+        ("Håkon", "Haakon"),
+        ("Søren", "Soeren"),
+        ("O\u{2bc}Brien", "O'Brien"),
+        ("علي", "على"),
+        ("علي", "علی"),
+        ("کریم", "كريم"),
+        ("فاطمة", "فاطمه"),
+        ("فاطمہ", "فاطمه"),
+        ("علاء", "علا"),
+        ("مح\u{645}\u{640}د", "محمد"),
+    ] {
+        // As the names of the author and the verifier, whose other facts are the same.
+        let mut roles = release("SIL 4");
+        set(&mut roles, "people", "person", "des", "person", one);
+        for role in ["designer", "implementer"] {
+            set(&mut roles, "roles", "role", role, "person", one);
+        }
+        list_again(&mut roles, one, "identity", "ver@example.org");
+        let again = format!("{one} again");
+        set(&mut roles, "people", "person", &again, "person", other);
+        set(&mut roles, "roles", "role", "verifier", "person", other);
+        roles["people"]
+            .as_array_mut()
+            .expect("people")
+            .retain(|row| row["person"] != "ver");
+        if codes(&rail(&roles).items[0]) != twice {
+            told_apart.push(format!("people {one} {other}"));
+        }
+
+        // As two units of one organisation.
+        let mut roles = release("SIL 4");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "ass",
+            "organisation",
+            "Example Rail",
+        );
+        set(&mut roles, "people", "person", "ass", "unit", one);
+        set(&mut roles, "people", "person", "des", "unit", other);
+        if codes(&rail(&roles).items[0]) != twice {
+            told_apart.push(format!("units {one} {other}"));
+        }
+    }
+    assert_eq!(told_apart, Vec::<String>::new());
+}
