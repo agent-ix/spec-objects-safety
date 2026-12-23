@@ -1412,3 +1412,123 @@ fn a_withdrawal_under_a_near_spelling_of_the_holder_is_not_ignored() {
         []
     );
 }
+
+#[trace("FR-503-AC-9")]
+#[test]
+fn a_withdrawal_by_the_identity_of_a_linked_row_is_not_ignored() {
+    let own = "ver@example.org";
+    let (first, second) = ("2026-12-01T10:00:00Z", "2026-12-02T10:00:00Z");
+    // The other row is linked by its name, or through a third row.
+    for names in [
+        &["Ver."][..],
+        &["V-er"][..],
+        &["ver again", "Ver Again."][..],
+    ] {
+        let mut roles = release("SIL 4");
+        list_again(&mut roles, "ver", "identity", "v2@rail.example");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "ver again",
+            "person",
+            names[0],
+        );
+        if let Some(third) = names.get(1) {
+            // `ver again` has the identity of the holder, and the third row has its name.
+            set(&mut roles, "people", "person", names[0], "identity", own);
+            list_again(&mut roles, "ver", "identity", "v2@rail.example");
+            set(&mut roles, "people", "person", "ver again", "person", third);
+        }
+        let with = |entries: &[(&str, &str, &str)]| {
+            let mut all = trails();
+            all[0]["entries"] = entries
+                .iter()
+                .map(|(approver, claimed_at, meaning)| {
+                    json!({"tag": "approve/x", "status": "approved", "approver": approver,
+                        "claimed_at": claimed_at, "meaning": [meaning]})
+                })
+                .collect();
+            let report = run(&RAIL, &roles, &all).expect("a report");
+            codes(&report.items[0])
+        };
+        for other in ["v2@rail.example", "v2@rail-example"] {
+            assert_eq!(
+                with(&[(own, first, "approved"), (other, second, "revoked")]),
+                [FindingCode::SpellingUnclear],
+                "{names:?} {other}"
+            );
+            // The later approval of the holder settles it.
+            assert_eq!(
+                with(&[(other, first, "revoked"), (own, second, "approved")]),
+                [],
+                "{names:?} {other}"
+            );
+            // The other identity never approves for the holder.
+            assert_eq!(
+                with(&[(other, first, "approved")]),
+                [FindingCode::ApprovalNotVerified],
+                "{names:?} {other}"
+            );
+        }
+    }
+}
+
+#[trace("FR-503-AC-15")]
+#[test]
+fn a_vowel_sign_is_a_letter_and_an_accent_is_not() {
+    // Devanagari and Thai write vowels as combining marks.
+    for (one, other) in [
+        ("\u{938}\u{940}\u{92e}\u{93e}", "\u{938}\u{94b}\u{92e}"),
+        ("\u{930}\u{93e}\u{92e}", "\u{930}\u{92e}\u{93e}"),
+        ("\u{e01}\u{e34}\u{e19}", "\u{e01}\u{e38}\u{e19}"),
+    ] {
+        let mut roles = release("SIL 4");
+        for (person, name, roles_held) in [
+            ("des", one, &["designer", "implementer"][..]),
+            ("ver", other, &["verifier"][..]),
+        ] {
+            set(&mut roles, "people", "person", person, "person", name);
+            for role in roles_held {
+                set(&mut roles, "roles", "role", role, "person", name);
+            }
+        }
+        let report = rail(&roles);
+        assert_eq!(findings(&report.items[0]), [], "{one} {other}");
+        assert_eq!(report.outcome, Outcome::Met, "{one} {other}");
+
+        // The same pair as two units of one organisation.
+        let mut roles = release("SIL 4");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "ass",
+            "organisation",
+            "Example Rail",
+        );
+        set(&mut roles, "people", "person", "ass", "unit", one);
+        set(&mut roles, "people", "person", "des", "unit", other);
+        assert_eq!(rail(&roles).outcome, Outcome::Met, "{one} {other}");
+    }
+
+    for (one, other) in [("Rene\u{301}", "Rene"), ("Zu\u{308}rich", "Zurich")] {
+        let mut roles = release("SIL 4");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "ass",
+            "organisation",
+            "Example Rail",
+        );
+        set(&mut roles, "people", "person", "ass", "unit", one);
+        set(&mut roles, "people", "person", "des", "unit", other);
+        let report = rail(&roles);
+        assert_eq!(
+            codes(&report.items[0]),
+            [FindingCode::SpellingUnclear],
+            "{one} {other}"
+        );
+    }
+}
