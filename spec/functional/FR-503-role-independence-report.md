@@ -39,6 +39,11 @@ policy are met.
   (U+0591 to U+05C7), the Arabic vowel and hamza marks (U+0610 to U+061A, U+064B to U+065F, U+0670
   and U+06D6 to U+06ED) and the Devanagari nasal signs (U+0901 and U+0902). So `أحمد` and `احمد`
   are alike.
+  A common second spelling is not a difference of letters either. The comparison SHALL read `ø` as
+  `o`, `ł` as `l`, `đ` and `ð` as `d`, `ħ` as `h`, `ŧ` as `t`, `ß` as `ss`, `æ` as `ae`, `œ` as `oe`,
+  `þ` as `th`, `ı` as `i`, `ى` and `ی` as `ي`, `ک` as `ك`, and `ة` and `ہ` as `ه`. It SHALL leave out
+  `ء`, U+0640 and U+02B9 to U+02C1, and then read `ae`, `oe`, `ue` and `aa` as `a`, `o`, `u` and `a`.
+  So `Müller` and `Mueller` are alike.
 - An identity, an organisation or a unit SHALL be not known if it is `unknown`, `none`,
   `n/a`, `tbd`, `tbc`, `not known` or `not applicable`, in any case and punctuation, or has
   no letter and no digit.
@@ -137,7 +142,7 @@ policy are met.
 | FR-503-AC-12 | A role with two holders is checked for each of them. | Test |
 | FR-503-AC-13 | Two rows of one identity, or with names that are alike, that differ in organisation, unit or manager give `person_contradicted`, for a holder and for a manager of a holder, and the rule that needs the fact is `missing`. | Test |
 | FR-503-AC-14 | A holder of a role that no row of the policy names gives `role_without_rules`; a role that the policy names only from a higher level gives none. | Test |
-| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units, identities or names of people that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`, also when a third row links the two people. Values that differ in a vowel sign that is written as a mark are not alike; values that differ only in an accent are. Values that differ only in a Hebrew point, an Arabic vowel or hamza mark, or a Devanagari nasal sign are alike. | Test |
+| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units, identities or names of people that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`, also when a third row links the two people. Values that differ in a vowel sign that is written as a mark are not alike; values that differ only in an accent are. Values that differ only in a Hebrew point, an Arabic vowel or hamza mark, or a Devanagari nasal sign are alike. Values that differ only by one of the second spellings listed above are alike. | Test |
 | FR-503-AC-16 | `none`, `n/a` and a dash as identity, organisation or unit give the same finding as `unknown`. | Test |
 
 ## Dependencies
