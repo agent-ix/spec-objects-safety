@@ -37,15 +37,29 @@ pub fn key(value: &str) -> String {
         .collect()
 }
 
-/// The letters and digits of a value without accents. A vowel sign that is a mark counts as
-/// a letter: it is alphanumeric, and an accent is not.
-/// Two values with different keys
-/// and one such text are alike: nobody can tell whether they mean the same.
+/// The letters and digits of a value without accents and without the marks that writers leave
+/// out or swap. Any other vowel sign that is alphanumeric counts as a letter. Two values with
+/// different keys and one such text are alike: nobody can tell whether they mean the same.
 fn letters(value: &str) -> String {
     key(value)
         .nfkd()
-        .filter(|it| it.is_alphanumeric())
+        .filter(|&it| it.is_alphanumeric() && !is_optional_mark(it))
         .collect()
+}
+
+/// Marks that writers often leave out or swap: Hebrew points and accents, Arabic vowel and hamza
+/// marks, and the Devanagari nasal signs.
+const fn is_optional_mark(it: char) -> bool {
+    matches!(
+        it,
+        '\u{591}'..='\u{5c7}'
+            | '\u{610}'..='\u{61a}'
+            | '\u{64b}'..='\u{65f}'
+            | '\u{670}'
+            | '\u{6d6}'..='\u{6ed}'
+            | '\u{901}'
+            | '\u{902}'
+    )
 }
 
 /// Characters that a reader cannot see and that are not spaces.
