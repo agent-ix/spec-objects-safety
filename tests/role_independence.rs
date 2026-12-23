@@ -918,6 +918,25 @@ fn each_holder_of_a_role_is_checked() {
         findings(&rail(&roles).items[0]),
         [(FindingCode::ApprovalMissing, vec!["verifier"], vec!["hana"])]
     );
+    // A second verifier who wrote the code is named although the first did not.
+    let mut roles = release("SIL 0");
+    give(&mut roles, "brake", "verifier", "des");
+    assert_eq!(
+        findings(&rail(&roles).items[0]),
+        [
+            (FindingCode::ApprovalMissing, vec!["verifier"], vec!["des"]),
+            (
+                FindingCode::SamePerson,
+                vec!["verifier", "designer"],
+                vec!["des"]
+            ),
+            (
+                FindingCode::SamePerson,
+                vec!["verifier", "implementer"],
+                vec!["des"]
+            ),
+        ]
+    );
 }
 
 /// The trail of the verifier with one entry per `(claimed time, meanings)`.
@@ -1656,4 +1675,81 @@ fn a_common_second_spelling_does_not_tell_two_values_apart() {
         }
     }
     assert_eq!(told_apart, Vec::<String>::new());
+}
+
+#[trace("FR-503-AC-6")]
+#[test]
+fn a_required_role_is_never_held_by_nobody() {
+    // At SIL 0 the policy requires a tester and no rule names one.
+    let tested_by = |name: &str| {
+        let mut roles = release("SIL 0");
+        for column in ["identity", "organisation", "unit", "reports_to"] {
+            set(&mut roles, "people", "person", "tia", column, "unknown");
+        }
+        set(&mut roles, "people", "person", "tia", "person", name);
+        set(&mut roles, "roles", "role", "tester", "person", name);
+        rail(&roles)
+    };
+    // Every name is checked, so that one that fails does not hide another.
+    let mut passed = Vec::new();
+    for (name, code) in [
+        ("unknown", FindingCode::PersonUnknown),
+        ("unknown.", FindingCode::PersonUnknown),
+        ("TBD", FindingCode::PersonUnknown),
+        ("tbc", FindingCode::PersonUnknown),
+        ("n/a", FindingCode::PersonUnknown),
+        ("none", FindingCode::PersonUnknown),
+        ("not known", FindingCode::PersonUnknown),
+        ("Not applicable", FindingCode::PersonUnknown),
+        ("-", FindingCode::PersonUnknown),
+        ("?", FindingCode::PersonUnknown),
+        // A name that states nothing else is stopped by the identity.
+        ("N.N.", FindingCode::IdentityUnknown),
+        ("to be named", FindingCode::IdentityUnknown),
+        ("tia", FindingCode::IdentityUnknown),
+    ] {
+        let report = tested_by(name);
+        let expected = [(code, vec!["tester"], vec![name])];
+        if findings(&report.items[0]) != expected || report.outcome != Outcome::Missing {
+            passed.push(name);
+        }
+    }
+    assert_eq!(passed, Vec::<&str>::new());
+}
+
+#[trace("FR-503-AC-8")]
+#[test]
+fn a_level_at_which_no_row_applies_is_never_met() {
+    // The levels written from the highest down, so that no row applies at SIL 4.
+    let mut reversed = RAIL.clone();
+    reversed["levels"].as_array_mut().expect("levels").reverse();
+    // A level before all others, without rows.
+    let mut added = RAIL.clone();
+    added["levels"]
+        .as_array_mut()
+        .expect("levels")
+        .insert(0, json!({"level": "QM"}));
+
+    for (policy, level) in [(&reversed, "SIL 4"), (&added, "QM")] {
+        let mut nobody = release(level);
+        nobody["roles"] = json!([]);
+        let mut author_verifies = release(level);
+        set(
+            &mut author_verifies,
+            "roles",
+            "role",
+            "verifier",
+            "person",
+            "des",
+        );
+        for roles in [nobody, author_verifies, release(level)] {
+            let report = run(policy, &roles, &trails()).expect("a report");
+            assert_eq!(
+                codes(&report.items[0]),
+                [FindingCode::LevelWithoutRules],
+                "{level}"
+            );
+            assert_eq!(report.outcome, Outcome::Missing, "{level}");
+        }
+    }
 }
