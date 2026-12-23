@@ -40,11 +40,12 @@ policy are met.
 - A person with the name `unknown` SHALL be nobody, even with a row in the People table.
 - Two names SHALL be the same person if the names are equal, or if both identities are
   known and equal.
-- Two different names SHALL be different people only if both identities are known and are
-  neither equal nor alike.
+- Rows of the People table SHALL be linked if their names or their identities are equal or
+  alike, or if each is linked to a third row.
+- Two different names SHALL be different people only if both identities are known and differ,
+  and their rows are not linked.
 - Otherwise the report SHALL say that the identity is missing, or that the spelling is unclear.
-- Rows of the People table whose identities are equal or alike SHALL agree on organisation,
-  unit and manager. If they do not, every item SHALL have a finding that names the rows, and
+- Linked rows SHALL agree on organisation, unit and manager. If they do not, every item SHALL have a finding that names the rows, and
   a rule that needs the organisation, unit or manager of that person SHALL be `missing`.
 
 ### Rules
@@ -72,8 +73,8 @@ policy are met.
 | `role_without_rules` | missing | No row of the policy, at any level, names the role of a holder. |
 | `person_unknown` | missing | The holder is `unknown` or is not in the People table. |
 | `identity_unknown` | missing | A rule or an approval needs an identity that is `unknown`. |
-| `person_contradicted` | missing | Rows of one identity give different organisations, units or managers. |
-| `spelling_unclear` | missing | A rule needs to tell apart two identities, organisations or units that are alike. |
+| `person_contradicted` | missing | Linked rows give different organisations, units or managers. |
+| `spelling_unclear` | missing | A rule needs to tell apart two people whose rows are linked, or two organisations or units that are alike, or an approval depends on an entry whose approver is alike to the identity of the holder. |
 | `organisation_unknown` | missing | A rule needs an organisation or a unit that is `unknown`. |
 | `reporting_line_unknown` | missing | A rule needs a chain of managers that is not known to its end. |
 | `approval_missing` | missing | The policy requires an approval and the role names none. |
@@ -94,6 +95,9 @@ policy are met.
 - The latest entry SHALL be the one with the latest `claimed_at`. An entry that has the same
   time, or none, could be the latest too, so the approval SHALL stand only if each of them
   passes. An entry by somebody else does not change the approval of the holder.
+- An entry whose approver is alike to the identity of the holder is no approval by the holder.
+  If the approval would not stand with that entry counted, then the report SHALL give
+  `spelling_unclear`.
 - An item SHALL be `not_met` if a rule or a finding of it is of that kind. Otherwise it SHALL
   be `missing` if a rule or a finding is of that kind, and `met` if it has no finding and each
   rule is met. The result of the release SHALL be
@@ -121,13 +125,13 @@ policy are met.
 | FR-503-AC-6 | A role without a holder, an `unknown` person and a person who is not listed give `role_missing` or `person_unknown`, and each rule that names the role is `missing`. | Test |
 | FR-503-AC-7 | An `unknown` identity, organisation, unit or manager gives its finding and a `missing` result, and a chain of managers that ends outside the table or repeats does so too. | Test |
 | FR-503-AC-8 | A level that the policy does not list gives `level_without_rules` and a `missing` result. | Test |
-| FR-503-AC-9 | An approval by the holder in a complete trail is reported with record, digest, tag and meaning. No approval, no trail, an incomplete trail, and a trail approved only by somebody else or only `accepted` each give their finding. An approval followed by a withdrawal, a refusal, a second meaning that is not listed, and a withdrawal without an order each give `approval_not_standing`; an approval after a withdrawal stands. | Test |
+| FR-503-AC-9 | An approval by the holder in a complete trail is reported with record, digest, tag and meaning. No approval, no trail, an incomplete trail, and a trail approved only by somebody else or only `accepted` each give their finding. An approval followed by a withdrawal, a refusal, a second meaning that is not listed, and a withdrawal without an order each give `approval_not_standing`; an approval after a withdrawal stands. A withdrawal whose approver differs from the holder only in punctuation gives `spelling_unclear`, and an approval by such an approver does not count. | Test |
 | FR-503-AC-10 | Each refusal gives its error code and names the value. | Test |
 | FR-503-AC-11 | Two runs over the same inputs give the same JSON, and the JSON has no member that states independence. | Test |
 | FR-503-AC-12 | A role with two holders is checked for each of them. | Test |
-| FR-503-AC-13 | Two rows of one identity that differ in organisation, unit or manager give `person_contradicted`, for a holder and for a manager of a holder, and the rule that needs the fact is `missing`. | Test |
+| FR-503-AC-13 | Two rows of one identity, or with names that are alike, that differ in organisation, unit or manager give `person_contradicted`, for a holder and for a manager of a holder, and the rule that needs the fact is `missing`. | Test |
 | FR-503-AC-14 | A holder of a role that no row of the policy names gives `role_without_rules`; a role that the policy names only from a higher level gives none. | Test |
-| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units or identities that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`. | Test |
+| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units, identities or names of people that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`, also when a third row links the two people. | Test |
 | FR-503-AC-16 | `none`, `n/a` and a dash as identity, organisation or unit give the same finding as `unknown`. | Test |
 
 ## Dependencies
