@@ -10,7 +10,7 @@ use crate::input::{
 use crate::report::{
     Approval, Finding, FindingCode, Holder, ItemReport, Outcome, RuleResult, SignedApproval,
 };
-use crate::table::{Likeness, Tables, is_none, key, known, sources};
+use crate::table::{Fact, Likeness, Tables, is_none, key, known, sources};
 
 /// The checks of one item and what they found so far.
 pub struct ItemCheck<'a> {
@@ -246,21 +246,31 @@ impl<'a> ItemCheck<'a> {
         if let Some(person) = person {
             if let Some(identity) = known(&person.identity) {
                 let identity = &identity;
-                let entries_by = |likeness| {
-                    let entries = trail.entries.iter().filter(move |entry| {
-                        let approver = entry.approver.as_deref().and_then(known);
-                        entry.status == "approved"
-                            && approver.is_some_and(|it| it.compare(identity) == likeness)
-                    });
-                    entries.map(|entry| SignedApproval {
-                        tag: entry.tag.clone(),
-                        claimed_at: entry.claimed_at.clone(),
-                        meaning: entry.meaning.clone(),
-                    })
+                let linked = self.tables.linked_identities(&person.person);
+                // An approver who is not the holder and cannot be told apart from them.
+                let is_near = |it: &Fact| match it.compare(identity) {
+                    Likeness::Equal => false,
+                    Likeness::Alike => true,
+                    Likeness::Different => linked
+                        .iter()
+                        .any(|other| it.compare(other) != Likeness::Different),
                 };
-                signed = entries_by(Likeness::Equal).collect();
+                let entries_by = |wanted: &dyn Fn(&Fact) -> bool| -> Vec<SignedApproval> {
+                    let entries = trail.entries.iter().filter(|entry| {
+                        let approver = entry.approver.as_deref().and_then(known);
+                        entry.status == "approved" && approver.is_some_and(|it| wanted(&it))
+                    });
+                    entries
+                        .map(|entry| SignedApproval {
+                            tag: entry.tag.clone(),
+                            claimed_at: entry.claimed_at.clone(),
+                            meaning: entry.meaning.clone(),
+                        })
+                        .collect()
+                };
+                signed = entries_by(&|it| it.compare(identity) == Likeness::Equal);
                 let mut with_near = signed.clone();
-                with_near.extend(entries_by(Likeness::Alike));
+                with_near.extend(entries_by(&is_near));
                 if signed.is_empty() {
                     let message = format!(
                         "The approval trail of {record} has no verified approval by {name}, the {role} of {}.",
@@ -275,7 +285,7 @@ impl<'a> ItemCheck<'a> {
                     self.add(FindingCode::ApprovalNotStanding, &[role], &[name], message);
                 } else if !self.stands(&with_near) {
                     let message = format!(
-                        "The approval trail of {record} has an entry that states no approval and may be the latest, by an approver spelt almost like {name}, the {role} of {}.",
+                        "The approval trail of {record} has an entry that states no approval and may be the latest, by an approver who cannot be told apart from {name}, the {role} of {}.",
                         self.item
                     );
                     self.add(FindingCode::SpellingUnclear, &[role], &[name], message);

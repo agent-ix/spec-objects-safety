@@ -1527,7 +1527,8 @@ fn a_vowel_sign_is_a_letter_and_an_accent_is_not() {
         let report = rail(&roles);
         assert_eq!(
             codes(&report.items[0]),
-            [FindingCode::SpellingUnclear],
+            // One from the designer and one from the implementer, who is the same person.
+            [FindingCode::SpellingUnclear, FindingCode::SpellingUnclear],
             "{one} {other}"
         );
     }

@@ -4,7 +4,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use ix_trace_rs::implements;
 use unicode_normalization::UnicodeNormalization;
-use unicode_normalization::char::is_combining_mark;
 
 use crate::error::{Error, ErrorCode};
 use crate::input::{ApprovalTrail, IndependencePolicy, Person, ReleaseRoles, RoleSeparation};
@@ -38,12 +37,14 @@ pub fn key(value: &str) -> String {
         .collect()
 }
 
-/// The letters and digits of a value without accents. Two values with different keys
+/// The letters and digits of a value without accents. A vowel sign that is a mark counts as
+/// a letter: it is alphanumeric, and an accent is not.
+/// Two values with different keys
 /// and one such text are alike: nobody can tell whether they mean the same.
 fn letters(value: &str) -> String {
     key(value)
         .nfkd()
-        .filter(|&it| it.is_alphanumeric() && !is_combining_mark(it))
+        .filter(|it| it.is_alphanumeric())
         .collect()
 }
 
@@ -224,6 +225,16 @@ impl<'a> Tables<'a> {
     pub fn are_linked(&self, one: &str, other: &str) -> bool {
         let group = |name| self.linked.get(&key(name));
         group(one).is_some() && group(one) == group(other)
+    }
+
+    /// The known identities of the rows linked to the row of a person, that row included.
+    #[implements("FR-503-AC-9")]
+    pub fn linked_identities(&self, name: &str) -> Vec<Fact> {
+        self.people
+            .values()
+            .filter(|other| self.are_linked(name, &other.person))
+            .filter_map(|other| known(&other.identity))
+            .collect()
     }
 
     /// The names of each group of linked rows that do not agree.
