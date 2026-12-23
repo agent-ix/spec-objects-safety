@@ -9,12 +9,13 @@
 ## 🧭 What this module ships
 
 The package root **is** the Filament module. `spec_objects_safety/manifest.yaml`
-declares eighteen object types — among them `hazard` (a system state that can
+declares twenty object types — among them `hazard` (a system state that can
 lead to harm) and `failure_mode` (the manner in which a component fails), the
 hazardous situation and harm they lead to, risk estimates, the acceptability
 policy and the decisions on residual risk, the risk management plan and review,
-authored requirement tensions, and generic use scenarios, use errors and
-usability evaluations — with their body contracts, their authoring skeletons,
+authored requirement tensions, generic use scenarios, use errors and
+usability evaluations, and the roles that people held in a release with the
+independence rules they are compared with — with their body contracts, their authoring skeletons,
 the domain lexicon, and the `traceability` model that reports, among
 other gaps, a hazard nothing mitigates.
 
@@ -47,8 +48,16 @@ naming who accepted the risk and when.
   validates as shipped. Judgement and decision skeletons use clearly labelled
   fictional values that must be replaced before use; they are not evidence of
   an assessment, decision or approval.
+- `spec_objects_safety/policies/` holds independence policies that a project copies
+  and changes. `rail-software-independence.md` is built only from the free public
+  descriptions that it lists.
+- `crates/role-independence/` is the crate `agent-ix-role-independence`. It takes the
+  `release_roles` and `independence_policy` records that `quire extract --semantic`
+  gives and the approval trails of Engineering Assurance, and reports each rule that
+  is not met and each fact that is missing. See
+  [How to record who held each role in a release](docs/how-to-record-who-held-each-role.md).
 
-The npm package ships only the manifest, schemas, skeletons, README and
+The npm package ships only the manifest, schemas, skeletons, policies, README and
 LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
 
 ## Development
@@ -64,7 +73,7 @@ make test           # cargo test: Quire over tests/fixtures and the skeletons
 make lint           # schemas-check, cargo fmt --check, clippy
 ```
 
-`cargo test` runs four suites. `corpus` validates the synthetic risk file in
+`cargo test` runs five suites. `corpus` validates the synthetic risk file in
 `tests/fixtures/valid/` (the safety declarations, with the controls,
 requirements, verifications, threat, vulnerability, SOUP record, part and ADR
 they link to from the upstream modules) with `quire validate --okf --strict`
@@ -76,10 +85,11 @@ each shipped skeleton against this module, including judgement and decision
 skeletons. `manifest` checks that Quire refuses an
 unknown `semantic` key by name, that the completeness findings are warnings
 that `--severity trace:<check>=error` escalates one at a time, and that
-`quire lint` applies the lint rules. The corpus writes its invariants as
+`quire lint` applies the lint rules. `role_independence` runs the crate over
+extracted records. The corpus writes its invariants as
 `filament` clauses, because strict validation refuses `ocl` clauses Quire
-carries unchecked. The Cargo package is test-only: it is never published and is
-not in the npm package. The Quire CLI and the upstream modules the corpus loads
+carries unchecked. The Cargo package at the root is test-only, and no
+crate here is published or in the npm package. The Quire CLI and the upstream modules the corpus loads
 are pinned in `tools/package.json`.
 
 To add a rule, add the record to `valid/` if it needs one, then one

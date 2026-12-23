@@ -323,9 +323,19 @@ fn a_changed_row_of_the_policy_changes_the_report() {
 #[trace("FR-502-AC-5")]
 #[test]
 fn the_npm_package_holds_the_shipped_policy() {
+    // Packing stages the payload at the package root, so it runs in a copy.
+    let dir = scratch("npm-pack");
+    for file in ["package.json", "README.md", "LICENSE"] {
+        fs::copy(root().join(file), dir.join(file)).expect(file);
+    }
+    copy_tree(&root().join("scripts"), &dir.join("scripts"));
+    copy_tree(
+        &root().join("spec_objects_safety"),
+        &dir.join("spec_objects_safety"),
+    );
     let output = Command::new("npm")
         .args(["pack", "--dry-run", "--json"])
-        .current_dir(root())
+        .current_dir(&dir)
         .output()
         .expect("run npm pack");
     let text = String::from_utf8_lossy(&output.stdout).into_owned()
@@ -335,6 +345,7 @@ fn the_npm_package_holds_the_shipped_policy() {
         text.contains("policies/rail-software-independence.md"),
         "{text}"
     );
+    let _ = fs::remove_dir_all(dir);
 }
 
 #[trace("FR-503-AC-1")]

@@ -118,6 +118,15 @@ fn the_three_interaction_skeletons_validate_as_shipped() {
     }
 }
 
+#[trace("FR-501-AC-1", "FR-502-AC-1")]
+#[test]
+fn the_role_record_and_policy_skeletons_validate_as_shipped() {
+    for name in ["release_roles", "independence_policy"] {
+        let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
+        assert!(success && errors.is_empty(), "{name}: {errors:?}");
+    }
+}
+
 /// Implements: FR-005-AC-1, FR-101-AC-6, FR-103-AC-3, FR-203-AC-7,
 /// FR-108-AC-2 and FR-109-AC-2.
 /// Trace: FR-110-AC-1.
