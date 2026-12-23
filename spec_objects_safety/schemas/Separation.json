@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/Separation.json",
+  "type": "string",
+  "enum": [
+    "person",
+    "reporting_line",
+    "organisational_unit"
+  ],
+  "description": "How two roles must be separate. `person`: different people hold them.\n`reporting_line`: also, the holder of `role` does not report to the holder of\n`separate_from`. `organisational_unit`: also, the holders belong to different\norganisations or units."
+}

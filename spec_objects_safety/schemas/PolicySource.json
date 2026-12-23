@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicySource.json",
+  "type": "object",
+  "properties": {
+    "source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/PolicyName.json"
+    },
+    "publisher": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "address": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/StatedText.json"
+    },
+    "read_on": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "source",
+    "publisher",
+    "address",
+    "read_on"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Where a rule of a policy can be read, and the day on which it was read.",
+  "additionalProperties": false
+}

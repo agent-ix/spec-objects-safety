@@ -29,7 +29,7 @@ const KERNEL_SCALARS: [&str; 11] = [
 ];
 
 /// Every safety declaration in the valid corpus.
-const DECLARATIONS: [&str; 20] = [
+const DECLARATIONS: [&str; 22] = [
     "spec/HAZ-001.md",
     "spec/HAZ-002.md",
     "spec/FM-001.md",
@@ -50,6 +50,8 @@ const DECLARATIONS: [&str; 20] = [
     "spec/USE-SCENARIO-001.md",
     "spec/USE-ERROR-001.md",
     "spec/USABILITY-EVALUATION-001.md",
+    "spec/INDEPENDENCE-POLICY-001.md",
+    "spec/RELEASE-ROLES-001.md",
 ];
 
 fn record(document: &str) -> Value {
