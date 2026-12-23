@@ -17,6 +17,8 @@ relationships:
     type: "depends_on"
   - target: "ix://agent-ix/spec-artifacts-iso/FR-004"
     type: "depends_on"
+  - target: "ix://agent-ix/spec-artifacts-process/FR-006"
+    type: "depends_on"
 ---
 # FR-205: A risk control links to the requirement that implements it and to separate implementation and effectiveness verifications
 
@@ -53,16 +55,16 @@ absence of a diagnostic, which cannot.
 
 ### Retained evidence
 
-A retained-evidence record of an Inspection or Analysis, owned by
-`agent-ix/engineering-assurance`, verifies a control the same way a test does:
-through a `verifies_implementation` or `verifies_effectiveness` edge it authors
-to the control, referenced by id. FR-302 owns which controls must have each
-edge. This module
-copies no evidence record.
+The retained-evidence record of an Inspection or Analysis is the `Inspections`
+document type, owned by `agent-ix/spec-artifacts-process` (FR-006). It records
+who performed the act, on which commit, and with which verdict. It verifies a
+control the same way a test does: through a `verifies_implementation` or
+`verifies_effectiveness` edge it authors to the control in its frontmatter
+`relationships`. FR-302 owns which controls must have each edge. This module
+declares no evidence type and copies no evidence record.
 
-No retained-evidence record type exists yet, so the relations are exercised with
-an `NFR` as the stand-in source. A retained-evidence record type, when one is
-declared, must allow both verbs in its `allowed_links`.
+`Inspections` declares an empty `allowed_links`. Quire resolves the two edges
+from it all the same, so this module asks for no change to that declaration.
 
 ### Effectiveness is a link, not a verdict
 
@@ -85,7 +87,7 @@ unscoped rule would report every unrelated security control.
 
 ## Inputs
 
-- `control` documents; `FR`, `NFR`, `IT` and `TC` documents declaring the edges above; caller-supplied retained evidence.
+- `control` documents; `FR`, `NFR`, `IT`, `TC` and `Inspections` documents declaring the edges above.
 
 ## Outputs
 
@@ -96,7 +98,7 @@ unscoped rule would report every unrelated security control.
 - Quire SHALL resolve a `satisfies` edge from an `FR` or `NFR` to a `control` as an incoming `satisfied_by` edge on the control.
 - Quire SHALL resolve a `verifies_implementation` edge from an `IT` or `TC` to a `control` as an incoming edge on the control.
 - Quire SHALL resolve a `verifies_effectiveness` edge from an `IT` or `TC` to a `control` as an incoming edge on the control.
-- Quire SHALL resolve an authored `verifies_implementation` or `verifies_effectiveness` edge from a retained-evidence record to a control as an incoming edge on the control, as it does for a test (FR-302).
+- Quire SHALL resolve an authored `verifies_implementation` or `verifies_effectiveness` edge from an `Inspections` document to a control as an incoming edge on the control, as it does for a test (FR-302).
 - The module SHALL define no `effective`, `verified` or `passed` key on any type it declares.
 - The module SHALL declare no completeness relation over `control` without the FR-302 `when_any` scope.
 - Quire SHALL make `quire validate --okf --strict` exit non-zero for an edge to an undeclared local id, as FR-007 specifies; a target under a foreign authority is skipped.
@@ -114,5 +116,5 @@ unscoped rule would report every unrelated security control.
 
 ## Dependencies
 
-- **Upstream**: [FR-007](./FR-007-authorable-mitigates-edge.md), [FR-204](./FR-204-post-control-risk-estimate.md); `agent-ix/spec-objects-security` FR-007; `agent-ix/engineering-assurance` (retained-evidence records); FR-302; `agent-ix/quire-rs` FR-058 (the `when_any` scope); `agent-ix/spec-artifacts-iso` FR-004 (the verification verbs)
+- **Upstream**: [FR-007](./FR-007-authorable-mitigates-edge.md), [FR-204](./FR-204-post-control-risk-estimate.md); `agent-ix/spec-objects-security` FR-007; `agent-ix/spec-artifacts-process` FR-006 (the `Inspections` record); FR-302; `agent-ix/quire-rs` FR-058 (the `when_any` scope); `agent-ix/spec-artifacts-iso` FR-004 (the verification verbs)
 - **Downstream**: PLAT-1524 FR-302 (completeness rules)

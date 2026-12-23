@@ -13,6 +13,8 @@ relationships:
     type: "depends_on"
   - target: "ix://agent-ix/quire-rs/FR-058"
     type: "depends_on"
+  - target: "ix://agent-ix/spec-artifacts-process/FR-006"
+    type: "depends_on"
 ---
 # FR-302: Every risk control is implemented by a requirement and has implementation and effectiveness verifications, declared as manifest data
 
@@ -27,7 +29,7 @@ apply to. The module declares exactly one relation per `check` token (NFR-300). 
 ### What the rule checks
 
 - **Implemented**: the control has an incoming `satisfies` edge from an `FR` or `NFR`.
-- **Implementation verified**: the control has an incoming `verifies_implementation` edge from any document: a test document, or a retained evidence record of an Inspection or Analysis owned by `agent-ix/engineering-assurance` and referenced by id. This says the control was built as specified.
+- **Implementation verified**: the control has an incoming `verifies_implementation` edge from any document: a test document, or a retained-evidence record of an Inspection or Analysis, which is an `Inspections` document (`agent-ix/spec-artifacts-process` FR-006) that authors the edge. This says the control was built as specified.
 - **Effectiveness verified**: the control has an incoming `verifies_effectiveness` edge from any document, with the same sources. This says the control was shown to do its job. The two are separate relations: one edge never satisfies the other, and the shared `verifies` verb satisfies neither.
 
 The rule tests that the edge exists. It does not test that the verification
@@ -79,7 +81,7 @@ scope. Declared unscoped they would report every unrelated security control.
 | FR-302-AC-1 | The manifest declares the three relations with the fields and scope above, declares no relation over `verifies`, and loads without a declaration error. | Test |
 | FR-302-AC-2 | A control that mitigates a hazard, is satisfied by an `FR`, and is verified for implementation by one test document and for effectiveness by another yields no finding. | Test |
 | FR-302-AC-3 | The same control without the `satisfies` edge yields exactly one `control-without-requirement` finding; without the `verifies_implementation` edge, exactly one `control-without-implementation-verification` finding and no effectiveness finding; without the `verifies_effectiveness` edge, exactly one `control-without-effectiveness-verification` finding and no implementation finding. | Test |
-| FR-302-AC-4 | A `verifies_implementation` or `verifies_effectiveness` edge from a document that is not a test document, referenced by id, satisfies the matching check. The test uses an `NFR` as the stand-in for a retained-evidence record, because no such record type exists yet. | Test |
+| FR-302-AC-4 | A `verifies_implementation` or `verifies_effectiveness` edge from a document that is not a test document, referenced by id, satisfies the matching check. The test uses an `Inspections` document of `agent-ix/spec-artifacts-process`, once for each verb, and shows that the finding returns when the edge is removed. | Test |
 | FR-302-AC-5 | A control assumed by a `post_control` estimate that mitigates no hazard is reported when it lacks any of the three links. | Test |
 | FR-302-AC-6 | A control that mitigates no hazard or failure mode and is assumed by no estimate yields no finding. | Test |
 | FR-302-AC-9 | A control whose only verification edge is the shared `verifies` verb is reported by both verification checks. | Test |
@@ -88,5 +90,5 @@ scope. Declared unscoped they would report every unrelated security control.
 
 ## Dependencies
 
-- **Upstream**: [FR-205](./FR-205-control-requirement-and-verification-links.md), [FR-204](./FR-204-post-control-risk-estimate.md), [FR-301](./FR-301-hazard-reaches-harm-through-situation.md); `agent-ix/quire-rs` FR-058 (edge-conditioned `when_any` scope)
+- **Upstream**: [FR-205](./FR-205-control-requirement-and-verification-links.md), [FR-204](./FR-204-post-control-risk-estimate.md), [FR-301](./FR-301-hazard-reaches-harm-through-situation.md); `agent-ix/quire-rs` FR-058 (edge-conditioned `when_any` scope); `agent-ix/spec-artifacts-process` FR-006 (the `Inspections` record)
 - **Downstream**: [FR-305](./FR-305-risk-summary-report.md)
