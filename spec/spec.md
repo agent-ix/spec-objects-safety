@@ -52,6 +52,9 @@ sees the contract that was authored instead of guessing at it.
   controllability, detection, lifecycle status, provenance, and the epistemic
   states (`unknown`, `not_assessed`, `not_applicable`) that keep an unexamined
   axis distinct from a safe one.
+- The roles that people held for the items of a release, the table of independence
+  rules they are compared with, and the crate that reports what is not met or not
+  known (FR-501..FR-503).
 
 ### Out of Scope
 

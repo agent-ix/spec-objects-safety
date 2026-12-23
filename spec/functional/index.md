@@ -43,3 +43,6 @@ description: "Index of artifacts in this directory."
 * [FR-403: Validation rejects a tension whose state lacks what that state requires](./FR-403-tension-state-validation.md)
 * [FR-404: Completeness rule as manifest data: no tension is open at release; accepted tensions name a person](./FR-404-tension-completeness-rule.md)
 * [FR-405: The tension record is optional input that a planning workflow can emit and a design gate can read](./FR-405-tension-intake.md)
+* [FR-501: A release roles record states who held each role for each item of a release](./FR-501-release-roles-record.md)
+* [FR-502: An independence policy is a table of rules that a project can change, and the module ships one for rail software](./FR-502-independence-policy.md)
+* [FR-503: The role independence report names each rule that is not met and each fact that is missing](./FR-503-role-independence-report.md)
