@@ -120,6 +120,7 @@ pub fn sources(rule: &RoleSeparation) -> impl Iterator<Item = &str> {
 pub struct Tables<'a> {
     levels: BTreeMap<String, usize>,
     people: BTreeMap<String, &'a Person>,
+    linked: BTreeMap<String, usize>,
     contradicted: Vec<Vec<&'a str>>,
     roles: BTreeSet<String>,
     meanings: BTreeSet<String>,
@@ -171,6 +172,7 @@ impl<'a> Tables<'a> {
             "person",
             roles.people.iter().map(|it| (it.person.as_str(), it)),
         )?;
+        let groups = linked(&roles.people);
         let mut held = BTreeSet::new();
         for row in &roles.roles {
             if !items.contains_key(&key(&row.item)) {
@@ -194,7 +196,12 @@ impl<'a> Tables<'a> {
         }
         Ok(Self {
             levels,
-            contradicted: contradicted(&roles.people, &people),
+            contradicted: contradicted(&groups, &people),
+            linked: groups
+                .iter()
+                .enumerate()
+                .flat_map(|(group, rows)| rows.iter().map(move |row| (key(&row.person), group)))
+                .collect(),
             people,
             roles: named_roles(policy),
             meanings: meanings.into_keys().collect(),
@@ -213,7 +220,13 @@ impl<'a> Tables<'a> {
         self.people.get(&name).copied().filter(|_| name != UNKNOWN)
     }
 
-    /// The names of each group of rows that have one identity and do not agree.
+    /// Whether the rows of two people are linked, so that nobody can tell them apart.
+    pub fn are_linked(&self, one: &str, other: &str) -> bool {
+        let group = |name| self.linked.get(&key(name));
+        group(one).is_some() && group(one) == group(other)
+    }
+
+    /// The names of each group of linked rows that do not agree.
     pub fn contradicted(&self) -> &[Vec<&'a str>] {
         &self.contradicted
     }
@@ -250,10 +263,58 @@ fn named_roles(policy: &IndependencePolicy) -> BTreeSet<String> {
     required.chain(separated).map(|role| key(role)).collect()
 }
 
-/// Groups the rows by identity, and keeps the groups that state different facts.
+/// Rows that are linked, and the names and identities that link a further row to them.
+#[derive(Default)]
+struct Group {
+    names: BTreeSet<String>,
+    identities: BTreeSet<String>,
+    rows: Vec<usize>,
+}
+
+/// Groups the rows whose names or identities are equal or alike, directly or through
+/// other rows. The groups and their rows keep the order of the table.
+#[implements("FR-503-AC-13", "FR-503-AC-15")]
+fn linked(people: &[Person]) -> Vec<Vec<&Person>> {
+    let mut groups: Vec<Group> = Vec::new();
+    for (index, row) in people.iter().enumerate() {
+        // `unknown` names nobody, so two such rows are not one person.
+        let name = Some(letters(&row.person)).filter(|it| !it.is_empty() && it != UNKNOWN);
+        let identity = known(&row.identity).map(|fact| fact.letters);
+        let (near, mut others): (Vec<_>, Vec<_>) = groups.into_iter().partition(|group| {
+            name.as_ref().is_some_and(|it| group.names.contains(it))
+                || identity
+                    .as_ref()
+                    .is_some_and(|it| group.identities.contains(it))
+        });
+        let mut group = Group::default();
+        for it in near {
+            group.names.extend(it.names);
+            group.identities.extend(it.identities);
+            group.rows.extend(it.rows);
+        }
+        group.names.extend(name);
+        group.identities.extend(identity);
+        group.rows.push(index);
+        others.push(group);
+        groups = others;
+    }
+    let mut rows: Vec<Vec<usize>> = groups.into_iter().map(|group| group.rows).collect();
+    rows.iter_mut().for_each(|group| group.sort_unstable());
+    rows.sort_unstable();
+    rows.iter()
+        .map(|group| {
+            group
+                .iter()
+                .filter_map(|&index| people.get(index))
+                .collect()
+        })
+        .collect()
+}
+
+/// Keeps the groups whose rows state different facts.
 #[implements("FR-503-AC-13")]
 fn contradicted<'a>(
-    rows: &'a [Person],
+    groups: &[Vec<&'a Person>],
     people: &BTreeMap<String, &'a Person>,
 ) -> Vec<Vec<&'a str>> {
     let letters_of = |value: &str| known(value).map(|fact| fact.letters);
@@ -264,14 +325,8 @@ fn contradicted<'a>(
             .and_then(|it| letters_of(&it.identity))
             .unwrap_or_else(|| key(&row.reports_to))
     };
-    let mut groups: BTreeMap<String, Vec<&Person>> = BTreeMap::new();
-    for row in rows {
-        if let Some(identity) = letters_of(&row.identity) {
-            groups.entry(identity).or_default().push(row);
-        }
-    }
     groups
-        .into_values()
+        .iter()
         .filter(|group| {
             let facts: BTreeSet<_> = group
                 .iter()

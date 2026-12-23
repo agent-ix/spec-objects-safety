@@ -136,7 +136,7 @@ impl<'a> ItemCheck<'a> {
                 }
             }
             let message = format!(
-                "{} have one identity, or identities that are spelt alike, and different organisations, units or managers, so the rules for {} cannot rely on them.",
+                "{} have names or identities that are equal or spelt alike, and different organisations, units or managers, so the rules for {} cannot rely on them.",
                 people.join(" and "),
                 self.item
             );
@@ -245,20 +245,22 @@ impl<'a> ItemCheck<'a> {
         let mut signed = Vec::new();
         if let Some(person) = person {
             if let Some(identity) = known(&person.identity) {
-                signed = trail
-                    .entries
-                    .iter()
-                    .filter(|entry| {
+                let identity = &identity;
+                let entries_by = |likeness| {
+                    let entries = trail.entries.iter().filter(move |entry| {
                         let approver = entry.approver.as_deref().and_then(known);
                         entry.status == "approved"
-                            && approver.is_some_and(|it| it.compare(&identity) == Likeness::Equal)
-                    })
-                    .map(|entry| SignedApproval {
+                            && approver.is_some_and(|it| it.compare(identity) == likeness)
+                    });
+                    entries.map(|entry| SignedApproval {
                         tag: entry.tag.clone(),
                         claimed_at: entry.claimed_at.clone(),
                         meaning: entry.meaning.clone(),
                     })
-                    .collect();
+                };
+                signed = entries_by(Likeness::Equal).collect();
+                let mut with_near = signed.clone();
+                with_near.extend(entries_by(Likeness::Alike));
                 if signed.is_empty() {
                     let message = format!(
                         "The approval trail of {record} has no verified approval by {name}, the {role} of {}.",
@@ -271,6 +273,12 @@ impl<'a> ItemCheck<'a> {
                         self.item
                     );
                     self.add(FindingCode::ApprovalNotStanding, &[role], &[name], message);
+                } else if !self.stands(&with_near) {
+                    let message = format!(
+                        "The approval trail of {record} has an entry that states no approval and may be the latest, by an approver spelt almost like {name}, the {role} of {}.",
+                        self.item
+                    );
+                    self.add(FindingCode::SpellingUnclear, &[role], &[name], message);
                 }
             } else {
                 self.unclear(FindingCode::IdentityUnknown, role, &person.person);
@@ -351,7 +359,7 @@ impl<'a> ItemCheck<'a> {
                         self.unclear(code, if of_other { from } else { role }, person);
                     } else {
                         let message = format!(
-                            "{} cannot be told apart, because a value of theirs differs only in spelling, so the rule for the {role} and the {from} of {} cannot be checked.",
+                            "{} cannot be told apart, because names, identities, organisations or units in their rows differ only in spelling, so the rule for the {role} and the {from} of {} cannot be checked.",
                             people.join(" and "),
                             self.item
                         );
@@ -376,7 +384,7 @@ impl<'a> ItemCheck<'a> {
         }
     }
 
-    #[implements("FR-503-AC-3", "FR-503-AC-7")]
+    #[implements("FR-503-AC-3", "FR-503-AC-7", "FR-503-AC-15")]
     fn same(&self, one: &'a str, other: &'a str) -> Same<'a> {
         // `unknown` in two roles is not one person.
         let is_stated = |name| known(name).is_some() || self.tables.person(name).is_some();
@@ -391,14 +399,14 @@ impl<'a> ItemCheck<'a> {
             return Same::Unclear(Vec::new());
         };
         match (known(&one.identity), known(&other.identity)) {
-            (Some(first), Some(second)) => match first.compare(&second) {
-                Likeness::Equal => Same::Yes,
-                Likeness::Alike => Same::Unclear(vec![(
+            (Some(first), Some(second)) if first.compare(&second) == Likeness::Equal => Same::Yes,
+            (Some(_), Some(_)) if self.tables.are_linked(&one.person, &other.person) => {
+                Same::Unclear(vec![(
                     FindingCode::SpellingUnclear,
                     vec![one.person.as_str(), other.person.as_str()],
-                )]),
-                Likeness::Different => Same::No,
-            },
+                )])
+            }
+            (Some(_), Some(_)) => Same::No,
             _ => Same::Unclear(
                 [one, other]
                     .into_iter()
