@@ -30,6 +30,13 @@
       },
       "minItems": 1
     },
+    "approval_meanings": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ApprovalMeaning.json"
+      },
+      "minItems": 1
+    },
     "separations": {
       "type": "array",
       "items": {
@@ -68,6 +75,7 @@
     "basis",
     "levels",
     "required_roles",
+    "approval_meanings",
     "separations",
     "sources"
   ],

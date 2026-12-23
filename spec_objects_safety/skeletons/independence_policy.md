@@ -11,6 +11,8 @@ object: independence_policy
      - "## Levels": one row per level, the least demanding first.
      - "## Required roles": the roles that must be recorded. `Approval` is
        `required` or `not_required`.
+     - "## Approval meanings": what a signer states to approve. Any other signed
+       meaning, such as a withdrawal, does not count.
      - "## Separations": `Separation` is `person`, `reporting_line` (the holder
        of `Role` does not report to the holder of `Separate from`) or
        `organisational_unit`. `Sources` lists names from "## Sources".
@@ -37,6 +39,12 @@ object: independence_policy
 | --- | --- | --- |
 | example-basic | designer | not_required |
 | example-basic | verifier | required |
+
+## Approval meanings
+
+| Meaning |
+| --- |
+| approved |
 
 ## Separations
 

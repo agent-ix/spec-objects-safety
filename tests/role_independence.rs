@@ -86,7 +86,7 @@ fn trail(record: &str, status: &str, approver: Option<&str>, complete: bool) -> 
     });
     if let Some(approver) = approver {
         entry["approver"] = json!(approver);
-        entry["meaning"] = json!(["reviewed", "approved for release"]);
+        entry["meaning"] = json!(["approved"]);
         entry["signature"] = json!({"status": "signed_valid"});
     }
     json!({
@@ -411,7 +411,7 @@ fn an_author_who_verified_the_same_item_is_named_and_another_item_is_not() {
     assert_eq!(report.outcome, Outcome::NotMet);
 }
 
-#[trace("FR-503-AC-3")]
+#[trace("FR-503-AC-3", "FR-503-AC-13")]
 #[test]
 fn one_identity_under_two_names_is_one_person() {
     let mut roles = release("SIL 0");
@@ -436,6 +436,11 @@ fn one_identity_under_two_names_is_one_person() {
     assert_eq!(
         findings(&report.items[0]),
         [
+            (
+                FindingCode::PersonContradicted,
+                vec!["designer", "implementer", "verifier"],
+                vec!["des", "ver"]
+            ),
             (
                 FindingCode::SamePerson,
                 vec!["verifier", "designer"],
@@ -675,7 +680,7 @@ fn an_approval_counts_only_when_the_holder_signed_it() {
             "role": "verifier", "person": "ver", "organisation": "Example Rail", "unit": "Safety",
             "approval": {
                 "record_id": "CAR-VER", "record_digest": "sha256:CAR-VER",
-                "signed": [{"tag": "approve/CAR-VER", "meaning": ["reviewed", "approved for release"]}],
+                "signed": [{"tag": "approve/CAR-VER", "claimed_at": "2026-12-01T10:00:00Z", "meaning": ["approved"]}],
             },
         })
     );
@@ -789,7 +794,7 @@ fn contradicting_inputs_give_an_error_that_names_the_value() {
         let rows = record[table].as_array_mut().expect("table");
         rows.push(rows[0].clone());
     }
-    let cases: [(ErrorCode, &str, Change); 14] = [
+    let cases: [(ErrorCode, &str, Change); 16] = [
         (ErrorCode::ListedTwice, "SIL 0", |policy, _, _| {
             again(policy, "levels");
         }),
@@ -822,6 +827,12 @@ fn contradicting_inputs_give_an_error_that_names_the_value() {
         (ErrorCode::SameRole, "designer", |policy, _, _| {
             policy["separations"][0]["role"] = json!("designer");
             policy["separations"][0]["separate_from"] = json!("designer");
+        }),
+        (ErrorCode::ListedTwice, "approved", |policy, _, _| {
+            again(policy, "approval_meanings");
+        }),
+        (ErrorCode::Empty, "approval meaning", |policy, _, _| {
+            policy["approval_meanings"] = json!([]);
         }),
         (ErrorCode::Empty, "level", |policy, _, _| {
             policy["levels"] = json!([]);
@@ -897,4 +908,303 @@ fn each_holder_of_a_role_is_checked() {
         findings(&rail(&roles).items[0]),
         [(FindingCode::ApprovalMissing, vec!["verifier"], vec!["hana"])]
     );
+}
+
+/// The trail of the verifier with one entry per `(claimed time, meanings)`.
+fn signed_by_verifier(entries: &[(Option<&str>, &[&str])]) -> Vec<Value> {
+    let mut all = trails();
+    all[0]["entries"] = entries
+        .iter()
+        .enumerate()
+        .map(|(index, (claimed_at, meaning))| {
+            json!({"tag": format!("approve/{index}"), "status": "approved",
+                "approver": "ver@example.org", "claimed_at": claimed_at, "meaning": meaning})
+        })
+        .collect();
+    all
+}
+
+#[trace("FR-503-AC-9")]
+#[test]
+fn an_approval_stands_only_while_the_latest_entry_states_one() {
+    let (first, second) = (Some("2026-12-01T10:00:00Z"), Some("2026-12-02T10:00:00Z"));
+    let roles = release("SIL 4");
+    let checked = |entries: &[(Option<&str>, &[&str])]| {
+        let report = run(&RAIL, &roles, &signed_by_verifier(entries)).expect("a report");
+        let brake = &report.items[0];
+        let verifier = brake.holders.iter().find(|it| it.role == "verifier");
+        let approval = verifier.and_then(|it| it.approval.as_ref());
+        assert_eq!(approval.expect("approval").signed.len(), entries.len());
+        assert_eq!(report.outcome == Outcome::Met, brake.findings.is_empty());
+        findings(brake)
+            .into_iter()
+            .map(|(code, roles, people)| {
+                assert_eq!((roles, people), (vec!["verifier"], vec!["ver"]));
+                code
+            })
+            .collect::<Vec<_>>()
+    };
+    let not_standing = [FindingCode::ApprovalNotStanding];
+    let approved: &[&str] = &["approved"];
+    let revoked: &[&str] = &["revoked"];
+    for refused in [
+        // Withdrawn, in either order of the document.
+        &[(first, approved), (second, revoked)][..],
+        &[(second, revoked), (first, approved)],
+        // Refused, half stated and not stated.
+        &[(first, &["rejected: tests fail"])],
+        &[(first, &["approved", "revoked"])],
+        &[(first, &[])],
+        // Nobody can tell which came last.
+        &[(first, approved), (first, revoked)],
+        &[(first, approved), (None, revoked)],
+        &[(first, revoked), (None, approved)],
+    ] {
+        assert_eq!(checked(refused), not_standing, "{refused:?}");
+    }
+    for standing in [
+        &[(first, approved)][..],
+        &[(None, approved)],
+        &[(first, &["  Approved "])],
+        &[(first, revoked), (second, approved)],
+    ] {
+        assert_eq!(checked(standing), [], "{standing:?}");
+    }
+
+    // The meanings are data of the policy.
+    let mut policy = RAIL.clone();
+    policy["approval_meanings"] = json!([{"meaning": "verification is complete"}]);
+    let trails = signed_by_verifier(&[(first, &["Verification is complete"])]);
+    let report = run(&policy, &roles, &trails).expect("a report");
+    let not_standing: Vec<_> = findings(&report.items[0])
+        .into_iter()
+        .map(|(code, roles, _)| (code, roles))
+        .collect();
+    assert_eq!(
+        not_standing,
+        [
+            (FindingCode::ApprovalNotStanding, vec!["validator"]),
+            (FindingCode::ApprovalNotStanding, vec!["assessor"]),
+        ]
+    );
+}
+
+/// A second row for the identity of `person`, with one changed column.
+fn list_again(record: &mut Value, person: &str, column: &str, value: &str) {
+    let people = record["people"].as_array_mut().expect("people");
+    let mut row = people
+        .iter()
+        .find(|row| row["person"] == person)
+        .expect(person)
+        .clone();
+    row["person"] = json!(format!("{person} again"));
+    row[column] = json!(value);
+    people.push(row);
+}
+
+#[trace("FR-503-AC-13")]
+#[test]
+fn rows_of_one_identity_that_differ_are_never_judged_by_one_of_them() {
+    for (person, column, value, role, other) in [
+        (
+            "ass",
+            "organisation",
+            "Example Rail",
+            "assessor",
+            "designer",
+        ),
+        ("ass", "unit", "Software", "assessor", "designer"),
+        ("ass", "organisation", "unknown", "assessor", "designer"),
+        ("val", "reports_to", "pat", "validator", "project_manager"),
+        (
+            "val",
+            "reports_to",
+            "unknown",
+            "validator",
+            "project_manager",
+        ),
+        // The manager of the validator holds no role.
+        ("hana", "reports_to", "pat", "validator", "project_manager"),
+    ] {
+        let mut roles = release("SIL 4");
+        list_again(&mut roles, person, column, value);
+        let report = rail(&roles);
+        let brake = &report.items[0];
+        let again = format!("{person} again");
+        let of_roles: Vec<&str> = if person == "hana" { vec![] } else { vec![role] };
+        assert_eq!(
+            findings(brake),
+            [(
+                FindingCode::PersonContradicted,
+                of_roles,
+                vec![person, &again]
+            )],
+            "{person} {column} {value}"
+        );
+        assert_eq!(
+            rule(brake, role, other),
+            Outcome::Missing,
+            "{person} {column}"
+        );
+        assert_eq!(report.outcome, Outcome::Missing);
+    }
+    // An identity that differs only in spelling is no way around it.
+    let mut roles = release("SIL 4");
+    list_again(&mut roles, "val", "reports_to", "pat");
+    set(
+        &mut roles,
+        "people",
+        "person",
+        "val again",
+        "identity",
+        "val@example.org.",
+    );
+    assert_eq!(
+        codes(&rail(&roles).items[0]),
+        [FindingCode::PersonContradicted]
+    );
+    // Rows that agree are one person under two names.
+    let mut roles = release("SIL 4");
+    list_again(&mut roles, "val", "unit", "safety");
+    list_again(&mut roles, "hana", "unit", "Safety");
+    set(
+        &mut roles,
+        "people",
+        "person",
+        "val again",
+        "reports_to",
+        "hana again",
+    );
+    assert_eq!(rail(&roles).outcome, Outcome::Met);
+}
+
+#[trace("FR-503-AC-14")]
+#[test]
+fn a_role_that_the_policy_does_not_name_is_not_passed_over() {
+    for name in ["implementor", "Project-Manager"] {
+        let mut roles = release("SIL 4");
+        give(&mut roles, "brake", name, "ver");
+        let report = rail(&roles);
+        assert_eq!(
+            findings(&report.items[0]),
+            [(FindingCode::RoleWithoutRules, vec![name], vec!["ver"])]
+        );
+        assert_eq!(report.outcome, Outcome::Missing);
+    }
+    // The table names the assessor and the project manager only from SIL 1.
+    assert_eq!(rail(&release("SIL 0")).outcome, Outcome::Met);
+}
+
+#[trace("FR-503-AC-15")]
+#[test]
+fn a_difference_in_spelling_never_separates_two_people() {
+    let assessed_by = |own: &str, organisation: &str, unit: &str| {
+        let mut roles = release("SIL 4");
+        for person in ["pat", "rea", "des", "tia", "ver", "val", "hana"] {
+            set(&mut roles, "people", "person", person, "organisation", own);
+        }
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "ass",
+            "organisation",
+            organisation,
+        );
+        set(&mut roles, "people", "person", "ass", "unit", unit);
+        rail(&roles)
+    };
+    for (own, organisation) in [
+        ("Bahn Zu\u{308}rich", "Bahn Z\u{fc}rich"),
+        ("Example Rail", "Example\u{200b} Rail"),
+        ("Example Rail", "Example\u{a0}Rail"),
+        ("Example Rail", "\u{feff}EXAMPLE RAIL\u{2060}"),
+    ] {
+        let report = assessed_by(own, organisation, "Software");
+        assert_eq!(
+            rule(&report.items[0], "assessor", "designer"),
+            Outcome::NotMet,
+            "{organisation:?}"
+        );
+    }
+    for (own, organisation, unit) in [
+        ("Example Rail", "Example-Rail", "Software"),
+        ("Example Rail", "Example Rail.", "Software"),
+        ("Example Rail", "ExampleRail", "Software"),
+        ("Example Rail", "Example\u{200b}Rail", "Software"),
+        ("Bahn Z\u{fc}rich", "Bahn Zurich", "Software"),
+        ("Example Rail", "Example Rail", "Soft-ware"),
+        ("Example Rail", "Example-Rail", "Soft-ware"),
+    ] {
+        let report = assessed_by(own, organisation, unit);
+        let brake = &report.items[0];
+        assert_eq!(rule(brake, "assessor", "designer"), Outcome::Missing);
+        assert_eq!(
+            report.outcome,
+            Outcome::Missing,
+            "{organisation:?} {unit:?}"
+        );
+        assert!(
+            findings(brake).contains(&(
+                FindingCode::SpellingUnclear,
+                vec!["assessor", "designer"],
+                vec!["ass", "des"]
+            )),
+            "{brake:?}"
+        );
+    }
+    // Another unit separates them whatever the organisation is called.
+    assert_eq!(
+        assessed_by("Example Rail", "Example-Rail", "Assessment").outcome,
+        Outcome::Met
+    );
+
+    let mut roles = release("SIL 0");
+    set(
+        &mut roles,
+        "people",
+        "person",
+        "ver",
+        "identity",
+        "des@example-org.",
+    );
+    let report = rail(&roles);
+    let brake = &report.items[0];
+    assert_eq!(rule(brake, "verifier", "designer"), Outcome::Missing);
+    assert!(
+        codes(brake).contains(&FindingCode::SpellingUnclear),
+        "{brake:?}"
+    );
+}
+
+#[trace("FR-503-AC-16")]
+#[test]
+fn a_cell_that_states_no_fact_is_not_known() {
+    for value in ["none", "None", "n/a", "-", "?", "TBD", "not known"] {
+        for (person, column, code) in [
+            ("tia", "identity", FindingCode::IdentityUnknown),
+            ("ass", "organisation", FindingCode::OrganisationUnknown),
+        ] {
+            let mut roles = release("SIL 4");
+            set(&mut roles, "people", "person", person, column, value);
+            let report = rail(&roles);
+            assert_eq!(codes(&report.items[0]), [code], "{column} {value}");
+            assert_eq!(report.outcome, Outcome::Missing);
+        }
+        let mut roles = release("SIL 4");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "ass",
+            "organisation",
+            "Example Rail",
+        );
+        set(&mut roles, "people", "person", "ass", "unit", value);
+        assert_eq!(
+            codes(&rail(&roles).items[0]),
+            [FindingCode::OrganisationUnknown],
+            "unit {value}"
+        );
+    }
 }

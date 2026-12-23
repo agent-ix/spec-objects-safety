@@ -81,7 +81,9 @@ pub struct Approval {
 pub struct SignedApproval {
     /// The signed tag.
     pub tag: Option<String>,
-    /// What the person stated. The report does not interpret it.
+    /// When the person claims to have signed.
+    pub claimed_at: Option<String>,
+    /// What the person stated.
     pub meaning: Vec<String>,
 }
 
@@ -130,10 +132,16 @@ pub enum FindingCode {
     LevelWithoutRules,
     /// A role has no holder.
     RoleMissing,
+    /// No row of the policy names the role of a holder.
+    RoleWithoutRules,
     /// The holder is unknown or is not listed.
     PersonUnknown,
     /// The identity of a person is not known.
     IdentityUnknown,
+    /// Rows of one identity give different organisations, units or managers.
+    PersonContradicted,
+    /// Two identities, organisations or units differ only in spelling.
+    SpellingUnclear,
     /// The organisation or the unit of a person is not known.
     OrganisationUnknown,
     /// The managers of a person are not known up to the last.
@@ -146,6 +154,8 @@ pub enum FindingCode {
     ApprovalTrailIncomplete,
     /// The trail has no verified approval by the holder.
     ApprovalNotVerified,
+    /// The latest verified entry of the holder does not state an approval.
+    ApprovalNotStanding,
 }
 
 impl FindingCode {
@@ -158,14 +168,18 @@ impl FindingCode {
             }
             Self::LevelWithoutRules
             | Self::RoleMissing
+            | Self::RoleWithoutRules
             | Self::PersonUnknown
+            | Self::PersonContradicted
+            | Self::SpellingUnclear
             | Self::IdentityUnknown
             | Self::OrganisationUnknown
             | Self::ReportingLineUnknown
             | Self::ApprovalMissing
             | Self::ApprovalTrailMissing
             | Self::ApprovalTrailIncomplete
-            | Self::ApprovalNotVerified => Outcome::Missing,
+            | Self::ApprovalNotVerified
+            | Self::ApprovalNotStanding => Outcome::Missing,
         }
     }
 }

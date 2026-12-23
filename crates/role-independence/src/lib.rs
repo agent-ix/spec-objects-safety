@@ -19,9 +19,9 @@ use ix_trace_rs::implements;
 
 pub use error::{Error, ErrorCode};
 pub use input::{
-    ApprovalNeed, ApprovalTrail, Basis, IndependencePolicy, Person, PolicyLevel, PolicySource,
-    ProductRelease, ReleaseItem, ReleaseRoles, RequiredRole, RoleHolder, RoleSeparation,
-    Separation, TrailEntry,
+    ApprovalMeaning, ApprovalNeed, ApprovalTrail, Basis, IndependencePolicy, Person, PolicyLevel,
+    PolicySource, ProductRelease, ReleaseItem, ReleaseRoles, RequiredRole, RoleHolder,
+    RoleSeparation, Separation, TrailEntry,
 };
 pub use report::{
     Approval, Finding, FindingCode, Holder, ItemReport, Outcome, Report, RuleResult, SignedApproval,

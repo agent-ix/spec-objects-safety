@@ -29,6 +29,13 @@ object: independence_policy
 | high | validator | required |
 | high | assessor | required |
 
+## Approval meanings
+
+| Meaning |
+| --- |
+| approved |
+| verification is complete |
+
 ## Separations
 
 | From level | Role | Separate from | Separation | Sources |

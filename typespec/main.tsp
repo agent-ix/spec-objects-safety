@@ -1085,6 +1085,13 @@ enum ApprovalNeed {
   not_required,
 }
 
+/** A signed meaning that counts as an approval. Any other meaning does not. */
+@extension("additionalProperties", false)
+model ApprovalMeaning {
+  meaning: StatedText;
+  ...Record<never>;
+}
+
 /** A role that must be recorded at `from_level` and at each level after it. */
 @extension("additionalProperties", false)
 model RequiredRole {
@@ -1144,6 +1151,9 @@ model IndependencePolicy {
 
   @minItems(1)
   required_roles: RequiredRole[];
+
+  @minItems(1)
+  approval_meanings: ApprovalMeaning[];
 
   @minItems(1)
   separations: RoleSeparation[];

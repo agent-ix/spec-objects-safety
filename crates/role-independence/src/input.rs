@@ -14,6 +14,8 @@ pub struct IndependencePolicy {
     pub levels: Vec<PolicyLevel>,
     /// The roles that must be recorded.
     pub required_roles: Vec<RequiredRole>,
+    /// The signed meanings that count as an approval.
+    pub approval_meanings: Vec<ApprovalMeaning>,
     /// The pairs of roles that must be separate.
     pub separations: Vec<RoleSeparation>,
     /// Where each rule can be read.
@@ -42,6 +44,14 @@ pub struct Basis {
 pub struct PolicyLevel {
     /// The name of the level.
     pub level: String,
+}
+
+/// A signed meaning that counts as an approval.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ApprovalMeaning {
+    /// What the signer states.
+    pub meaning: String,
 }
 
 /// A role that must be recorded for each item from a level on.
@@ -207,6 +217,10 @@ pub struct TrailEntry {
     /// Who signed. Only an `approved` entry has it.
     #[serde(default)]
     pub approver: Option<String>,
+    /// When the signer claims to have signed, in UTC. The width is fixed, so the order of
+    /// the text is the order of time.
+    #[serde(default)]
+    pub claimed_at: Option<String>,
     /// What the signer stated.
     #[serde(default)]
     pub meaning: Vec<String>,

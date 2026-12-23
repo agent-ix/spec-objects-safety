@@ -41,6 +41,15 @@ SIL 0 is also called basic integrity.
 | SIL 1 | project_manager | not_required |
 | SIL 1 | assessor | required |
 
+## Approval meanings
+
+An approval counts only if the latest signed entry of the person states one of these
+meanings. Add the ones that your people sign. A withdrawal or a refusal needs no row.
+
+| Meaning |
+| --- |
+| approved |
+
 ## Separations
 
 A row applies at its level and at each higher level.
@@ -89,6 +98,7 @@ These exceptions and differences are in the public descriptions and not in the t
 No source states these values. They are choices of this table:
 
 - the `Approval` column: a signed approval is asked from the verifier, the validator and the assessor;
+- the list of approval meanings;
 - a rule that says "the project team" is written as one row per role;
 - the project manager is recorded from SIL 1, because the rule on the assessor needs it.
 

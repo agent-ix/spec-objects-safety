@@ -227,6 +227,7 @@ impl<'a> ItemCheck<'a> {
                     })
                     .map(|entry| SignedApproval {
                         tag: entry.tag.clone(),
+                        claimed_at: entry.claimed_at.clone(),
                         meaning: entry.meaning.clone(),
                     })
                     .collect();
