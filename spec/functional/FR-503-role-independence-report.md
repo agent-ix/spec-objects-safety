@@ -47,7 +47,9 @@ policy are met.
 - An identity, an organisation or a unit SHALL be not known if it is `unknown`, `none`,
   `n/a`, `tbd`, `tbc`, `not known` or `not applicable`, in any case and punctuation, or has
   no letter and no digit.
-- A person with the name `unknown` SHALL be nobody, even with a row in the People table.
+- A person whose name is `unknown`, `none`, `n/a`, `tbd`, `tbc`, `not known` or `not applicable`,
+  in any case and punctuation, or has no letter and no digit, SHALL be nobody, even with a row in
+  the People table.
 - Two names SHALL be the same person if the names are equal, or if both identities are
   known and equal.
 - Rows of the People table SHALL be linked if their names or their identities are equal or
@@ -60,6 +62,10 @@ policy are met.
 
 ### Rules
 
+- A holder of a role that the policy requires at the level of the item SHALL have a known
+  identity, whether or not a rule names the role. If not, then the report SHALL give
+  `identity_unknown`.
+- An item at a level at which no required role and no rule applies SHALL NOT be `met`.
 - A rule SHALL be checked between each holder of one role and each holder of the other for the item.
 - A rule SHALL be `not_met` if one pair of holders breaks it, `missing` if no pair breaks
   it and a fact that it needs is not known, and `met` otherwise.
@@ -78,11 +84,11 @@ policy are met.
 | `same_person` | not met | One person holds both roles. |
 | `reports_to_other_role` | not met | The holder of the first role reports to the holder of the second. |
 | `same_organisational_unit` | not met | Both holders belong to one unit. |
-| `level_without_rules` | missing | The policy does not list the level of the item. |
+| `level_without_rules` | missing | The policy does not list the level of the item, or none of its rows applies at that level. |
 | `role_missing` | missing | A role that the policy requires, or that a rule names, has no holder. |
 | `role_without_rules` | missing | No row of the policy, at any level, names the role of a holder. |
 | `person_unknown` | missing | The holder is `unknown` or is not in the People table. |
-| `identity_unknown` | missing | A rule or an approval needs an identity that is `unknown`. |
+| `identity_unknown` | missing | A rule, an approval or a required role needs an identity that is `unknown`. |
 | `person_contradicted` | missing | Linked rows give different organisations, units or managers. |
 | `spelling_unclear` | missing | A rule needs to tell apart two people whose rows are linked, or two organisations or units that are alike, or an approval depends on an entry whose approver cannot be told apart from the holder. |
 | `organisation_unknown` | missing | A rule needs an organisation or a unit that is `unknown`. |
@@ -133,9 +139,9 @@ policy are met.
 | FR-503-AC-3 | One person listed under two names with one identity gives `same_person`. | Test |
 | FR-503-AC-4 | A validator who reports to the project manager through another person gives `reports_to_other_role` from the level where the policy asks for it, and not below. | Test |
 | FR-503-AC-5 | An assessor in the unit of the implementer gives `same_organisational_unit`; one in another unit or organisation does not. | Test |
-| FR-503-AC-6 | A role without a holder, an `unknown` person and a person who is not listed give `role_missing` or `person_unknown`, and each rule that names the role is `missing`. | Test |
+| FR-503-AC-6 | A role without a holder, an `unknown` person and a person who is not listed give `role_missing` or `person_unknown`, and each rule that names the role is `missing`. A holder whose name is one of the words for not known is nobody, and a holder of a required role without a known identity gives `identity_unknown` also where no rule names the role. | Test |
 | FR-503-AC-7 | An `unknown` identity, organisation, unit or manager gives its finding and a `missing` result, and a chain of managers that ends outside the table or repeats does so too. | Test |
-| FR-503-AC-8 | A level that the policy does not list gives `level_without_rules` and a `missing` result. | Test |
+| FR-503-AC-8 | A level that the policy does not list gives `level_without_rules` and a `missing` result. So does a listed level at which no row applies, whatever roles are recorded. | Test |
 | FR-503-AC-9 | An approval by the holder in a complete trail is reported with record, digest, tag and meaning. No approval, no trail, an incomplete trail, and a trail approved only by somebody else or only `accepted` each give their finding. An approval followed by a withdrawal, a refusal, a second meaning that is not listed, and a withdrawal without an order each give `approval_not_standing`; an approval after a withdrawal stands. A withdrawal whose approver differs from the holder only in punctuation gives `spelling_unclear`, and an approval by such an approver does not count. The same holds for an approver with an identity of a row linked to the row of the holder. | Test |
 | FR-503-AC-10 | Each refusal gives its error code and names the value. | Test |
 | FR-503-AC-11 | Two runs over the same inputs give the same JSON, and the JSON has no member that states independence. | Test |
