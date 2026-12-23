@@ -35,6 +35,10 @@ policy are met.
 - Two values SHALL be alike if they are not equal and have the same letters and digits in the
   same order, without regard to accents. `Example Rail`, `Example-Rail` and `Example Rail.` are alike.
   A vowel sign that is written as a mark is a letter and not an accent, so `सीमा` and `सोम` differ.
+  A mark that writers often leave out or swap is not a letter: the Hebrew points and accents
+  (U+0591 to U+05C7), the Arabic vowel and hamza marks (U+0610 to U+061A, U+064B to U+065F, U+0670
+  and U+06D6 to U+06ED) and the Devanagari nasal signs (U+0901 and U+0902). So `أحمد` and `احمد`
+  are alike.
 - An identity, an organisation or a unit SHALL be not known if it is `unknown`, `none`,
   `n/a`, `tbd`, `tbc`, `not known` or `not applicable`, in any case and punctuation, or has
   no letter and no digit.
@@ -133,7 +137,7 @@ policy are met.
 | FR-503-AC-12 | A role with two holders is checked for each of them. | Test |
 | FR-503-AC-13 | Two rows of one identity, or with names that are alike, that differ in organisation, unit or manager give `person_contradicted`, for a holder and for a manager of a holder, and the rule that needs the fact is `missing`. | Test |
 | FR-503-AC-14 | A holder of a role that no row of the policy names gives `role_without_rules`; a role that the policy names only from a higher level gives none. | Test |
-| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units, identities or names of people that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`, also when a third row links the two people. Values that differ in a vowel sign that is written as a mark are not alike; values that differ only in an accent are. | Test |
+| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units, identities or names of people that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`, also when a third row links the two people. Values that differ in a vowel sign that is written as a mark are not alike; values that differ only in an accent are. Values that differ only in a Hebrew point, an Arabic vowel or hamza mark, or a Devanagari nasal sign are alike. | Test |
 | FR-503-AC-16 | `none`, `n/a` and a dash as identity, organisation or unit give the same finding as `unknown`. | Test |
 
 ## Dependencies
