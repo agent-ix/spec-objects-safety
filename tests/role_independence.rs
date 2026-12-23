@@ -1533,3 +1533,60 @@ fn a_vowel_sign_is_a_letter_and_an_accent_is_not() {
         );
     }
 }
+
+#[trace("FR-503-AC-15")]
+#[test]
+fn a_mark_that_writers_leave_out_or_swap_does_not_tell_two_values_apart() {
+    let twice = [FindingCode::SpellingUnclear, FindingCode::SpellingUnclear];
+    for (one, other) in [
+        // Arabic with and without the hamza, and with and without the shadda.
+        (
+            "\u{623}\u{62d}\u{645}\u{62f}",
+            "\u{627}\u{62d}\u{645}\u{62f}",
+        ),
+        (
+            "\u{645}\u{62d}\u{645}\u{651}\u{62f}",
+            "\u{645}\u{62d}\u{645}\u{62f}",
+        ),
+        // Hebrew with and without points.
+        (
+            "\u{5d3}\u{5b8}\u{5bc}\u{5d5}\u{5b4}\u{5d3}",
+            "\u{5d3}\u{5d5}\u{5d3}",
+        ),
+        // Devanagari with either nasal sign.
+        (
+            "\u{91a}\u{93e}\u{901}\u{926}",
+            "\u{91a}\u{93e}\u{902}\u{926}",
+        ),
+    ] {
+        // As the names of the author and the verifier, whose other facts are the same.
+        let mut roles = release("SIL 4");
+        set(&mut roles, "people", "person", "des", "person", one);
+        for role in ["designer", "implementer"] {
+            set(&mut roles, "roles", "role", role, "person", one);
+        }
+        list_again(&mut roles, one, "identity", "ver@example.org");
+        let again = format!("{one} again");
+        set(&mut roles, "people", "person", &again, "person", other);
+        set(&mut roles, "roles", "role", "verifier", "person", other);
+        roles["people"]
+            .as_array_mut()
+            .expect("people")
+            .retain(|row| row["person"] != "ver");
+        assert_eq!(codes(&rail(&roles).items[0]), twice, "{one} {other}");
+
+        // As two units of one organisation.
+        let mut roles = release("SIL 4");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "ass",
+            "organisation",
+            "Example Rail",
+        );
+        set(&mut roles, "people", "person", "ass", "unit", one);
+        set(&mut roles, "people", "person", "des", "unit", other);
+        assert_eq!(codes(&rail(&roles).items[0]), twice, "{one} {other}");
+    }
+}
