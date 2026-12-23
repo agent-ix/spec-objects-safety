@@ -46,7 +46,27 @@ Replace the example content and every `<...>` placeholder with your product's co
 
 Also set `phase: post_control` in the frontmatter of `EST-001.md`. An NFR can take the place of the FR, with the same `satisfies` link.
 
-In FR, NFR, and TC documents, write the target as an `ix://` address: `ix://example/my-product/CTRL-001`. Replace `example/my-product` with your repository name, here and in step 6. The FR and TC skeletons already have a `relationships` list: replace its example entry.
+A verification done by inspection or analysis has no test. Record it in an `Inspections` document from `spec-artifacts-process`, which can author either verification link, or both, in place of a TC. Name in `Obligation` the acceptance criterion the act checked. For example, `spec/evidence/inspections.md`:
+
+```markdown
+---
+id: INS-001
+title: "Control inspection record"
+type: Inspections
+relationships:
+  - target: ix://example/my-product/CTRL-001
+    type: verifies_implementation
+---
+## Inspections
+
+| ID | Obligation | Who | Commit | Verdict | Note |
+|----|------------|-----|--------|---------|------|
+| INSP-001 | FR-001-AC-1 | <name> | <commit> | Pass | <what was read> |
+```
+
+To validate it, set `PROCESS_MODULE` to the installed `spec-artifacts-process` directory, then add `--module "$PROCESS_MODULE"` to the commands in steps 5 and 6 and `'spec/evidence/*.md'` to the files in step 5.
+
+In FR, NFR, TC, and Inspections documents, write the target as an `ix://` address: `ix://example/my-product/CTRL-001`. Replace `example/my-product` with your repository name, here and in step 6. The FR and TC skeletons already have a `relationships` list: replace its example entry.
 
 For example, add this to the frontmatter of the hazardous-situation document:
 
