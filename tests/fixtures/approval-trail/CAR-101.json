@@ -1,0 +1,92 @@
+{
+  "protocol": "engineering-assurance.approval-trail-result/v1",
+  "ea_version": "0.20.0",
+  "ea_source_revision": null,
+  "generated_at": "2026-12-23T06:46:49Z",
+  "generated_at_source": "host_clock",
+  "record_id": "CAR-101",
+  "record_digest": "sha256:0123456789abcdef",
+  "trust": {
+    "allowed_signers": "allowed_signers",
+    "allowed_signers_sha256": "sha256:d5a63d51b10ceed40f2950d12234b6ef92555cd0ac5199904dc7533ca068bfec",
+    "ea_version": "0.20.0",
+    "git_version": "git version 2.50.1 (Apple Git-155)"
+  },
+  "ordering": "claimed_at_ascending",
+  "entries": [
+    {
+      "tag": "approve/CAR-101",
+      "object": "bea3c76faac3e4ba7c880599c5c74e57a64d5ab4",
+      "ea_version": "0.20.0",
+      "ea_source_revision": null,
+      "generated_at": "2026-12-23T06:46:49Z",
+      "generated_at_source": "host_clock",
+      "claimed_at": "2026-12-01T10:00:00Z",
+      "status": "approved",
+      "signature": {
+        "status": "signed_valid",
+        "kind": "tag",
+        "verified_commit_id": null,
+        "signature_kind": "ssh",
+        "signer": {
+          "source": "allowed_signers",
+          "mapping": "mapped",
+          "principal": "cem@example.org"
+        },
+        "signed_off_meaning": {
+          "presence": "present",
+          "values": [
+            "verification is complete"
+          ]
+        },
+        "gesture": {
+          "evidenced": "none"
+        },
+        "grading": {
+          "kind": "change_approval",
+          "rule": "built_in_default",
+          "policy_source": "built_in",
+          "evaluated_at": "2026-12-23T06:46:49Z",
+          "evaluated_at_source": "host_clock",
+          "post_quantum_deferred": false,
+          "tier": "classical_256",
+          "second_signature": "absent",
+          "signatures": [
+            {
+              "role": "primary",
+              "signature_kind": "ssh",
+              "valid": true,
+              "key_type": "ed25519",
+              "key_fingerprint": "SHA256:FbM0fI/ojZeeei5o9XP7ZVoFbSfzJ7TQXItJq601ohM",
+              "tier": "classical_256",
+              "type_accepted": true
+            }
+          ]
+        }
+      },
+      "approver": "cem@example.org",
+      "meaning": [
+        "verification is complete"
+      ],
+      "signature_kind": "ssh",
+      "signed_at": "2026-12-01T10:00:00Z",
+      "signed_at_source": "tagger_date",
+      "trusted_at_missing": "ssh_signature",
+      "binding": {
+        "record_id": "match",
+        "record_digest": "match"
+      },
+      "gesture": {
+        "declared": "none"
+      }
+    }
+  ],
+  "tag_receipts": {
+    "checked": false,
+    "considered": 0
+  },
+  "unreadable": [],
+  "considered": 1,
+  "truncated": false,
+  "complete": false
+}

@@ -744,6 +744,43 @@ fn an_approval_counts_only_when_the_holder_signed_it() {
     assert_eq!(codes(&report.items[0]), [FindingCode::IdentityUnknown]);
 }
 
+#[trace("FR-503-AC-9")]
+#[test]
+fn a_trail_that_engineering_assurance_wrote_is_read_as_it_is() {
+    // Written by `engineering-assurance approval-trail` 0.20.0 for a tag signed with a
+    // throwaway key. The request had no receipt context, so the trail is not complete.
+    let path = fixtures().join("approval-trail/CAR-101.json");
+    let mut trail: Value =
+        serde_json::from_slice(&fs::read(path).expect("trail")).expect("trail JSON");
+    let valid = fixtures().join("valid");
+    let policy = record(&valid, "spec/INDEPENDENCE-POLICY-001.md");
+    let roles = record(&valid, "spec/RELEASE-ROLES-001.md");
+    let about_verifier = |trail: &Value| {
+        let report = run(&policy, &roles, std::slice::from_ref(trail)).expect("a report");
+        let brake = item(&report, "brake-logic");
+        let holder = brake
+            .holders
+            .iter()
+            .find(|holder| holder.role == "verifier")
+            .expect("verifier");
+        let approval = holder.approval.as_ref().expect("approval");
+        assert_eq!(approval.signed.len(), 1);
+        assert_eq!(approval.signed[0].meaning, ["verification is complete"]);
+        brake
+            .findings
+            .iter()
+            .filter(|finding| finding.roles == ["verifier"])
+            .map(|finding| finding.code)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        about_verifier(&trail),
+        [FindingCode::ApprovalTrailIncomplete]
+    );
+    trail["complete"] = json!(true);
+    assert_eq!(about_verifier(&trail), []);
+}
+
 #[trace("FR-503-AC-10")]
 #[test]
 fn contradicting_inputs_give_an_error_that_names_the_value() {

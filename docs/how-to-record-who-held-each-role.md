@@ -109,6 +109,14 @@ trails. Each item has one of three results:
 | `not_met` | A rule is broken, for example by an author who verified their own work. |
 | `missing` | No rule is known to be broken, and a role, a person or a fact is not known. |
 
+Make each approval trail with `engineering-assurance approval-trail`, and give the
+request its receipt context (`tag_receipts`). Without it Engineering Assurance cannot
+notice a deleted tag, such as a withdrawal, and reports the trail as not complete. The
+report then shows the approval and also `approval_trail_incomplete`.
+
+Read the meaning of each approval that the report shows. A withdrawal is a signed tag
+too, and the report does not interpret it.
+
 `met` is a statement about your policy and your record. It does not say that a
 person is independent or that a standard is satisfied. The report cannot see
 that two spellings of one organisation, or two identities of one person, belong
