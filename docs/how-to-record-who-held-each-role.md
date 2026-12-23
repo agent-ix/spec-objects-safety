@@ -41,7 +41,10 @@ To add a rule, add a row to `Separations`:
 | SIL 2 | verifier | validator | person | assessor-agreement |
 ```
 
-A row applies at its level and at each level listed after it. `Separation` is
+A row applies at its level and at each level listed after it. So list `Levels` from the lowest to the
+highest. In another order a level loses rows and can be `met` with fewer rules than you meant:
+check that each item of the report lists at least the rules of the levels below its own. A level
+at which no row applies is reported as `level_without_rules`. `Separation` is
 one of:
 
 | Value | The two roles |
@@ -84,7 +87,8 @@ Start from `skeletons/release_roles.md`. Write one document per release:
 - `Reports to` is a person of the same table, or `none`. List the managers too.
 - `Approval` is the id of the approval record. Do not copy the approver, the
   date or the signature: the report reads them from the approval trail.
-- Write `unknown` for what you do not know. `none` means something only in `Reports to` and
+- Write `unknown` for what you do not know. A holder called `unknown`, `TBD`, `n/a` or `-` is nobody.
+  A holder of a required role needs a known identity, also where no rule names the role. `none` means something only in `Reports to` and
   `Approval`. In the other columns the report reads it as not known.
 - Give a role the name that your policy uses. A role that the policy does not name is
   reported as `role_without_rules`.
@@ -108,6 +112,9 @@ Quire refuses an empty cell, an item or person listed twice, and an unknown
 `Separation` or `Approval` value.
 
 ## Read the report
+
+No command produces the report. Until a command produces the report, you need a program to
+produce it.
 
 The crate `agent-ix-role-independence` compares the two records and the approval
 trails. Each item has one of three results:

@@ -270,7 +270,10 @@ impl<'a> Tables<'a> {
     /// The row of a person. `unknown` names nobody, even in the People table.
     pub fn person(&self, name: &str) -> Option<&'a Person> {
         let name = key(name);
-        self.people.get(&name).copied().filter(|_| name != UNKNOWN)
+        self.people
+            .get(&name)
+            .copied()
+            .filter(|_| known(&name).is_some())
     }
 
     /// Whether the rows of two people are linked, so that nobody can tell them apart.
@@ -340,8 +343,8 @@ struct Group {
 fn linked(people: &[Person]) -> Vec<Vec<&Person>> {
     let mut groups: Vec<Group> = Vec::new();
     for (index, row) in people.iter().enumerate() {
-        // `unknown` names nobody, so two such rows are not one person.
-        let name = Some(letters(&row.person)).filter(|it| !it.is_empty() && it != UNKNOWN);
+        // `unknown` and the like name nobody, so two such rows are not one person.
+        let name = known(&row.person).map(|fact| fact.letters);
         let identity = known(&row.identity).map(|fact| fact.letters);
         let (near, mut others): (Vec<_>, Vec<_>) = groups.into_iter().partition(|group| {
             name.as_ref().is_some_and(|it| group.names.contains(it))

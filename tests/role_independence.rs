@@ -1742,6 +1742,15 @@ fn a_level_at_which_no_row_applies_is_never_met() {
             "person",
             "des",
         );
+        // Without the approval, which another person signed.
+        set(
+            &mut author_verifies,
+            "roles",
+            "role",
+            "verifier",
+            "approval",
+            "none",
+        );
         for roles in [nobody, author_verifies, release(level)] {
             let report = run(policy, &roles, &trails()).expect("a report");
             assert_eq!(

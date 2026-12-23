@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use ix_trace_rs::implements;
 
 use crate::input::{
-    ApprovalNeed, IndependencePolicy, Person, RoleHolder, RoleSeparation, Separation,
+    ApprovalNeed, IndependencePolicy, Person, RequiredRole, RoleHolder, RoleSeparation, Separation,
 };
 use crate::report::{
     Approval, Finding, FindingCode, Holder, ItemReport, Outcome, RuleResult, SignedApproval,
@@ -76,6 +76,14 @@ impl<'a> ItemCheck<'a> {
                 .iter()
                 .flat_map(|rule| [rule.role.as_str(), rule.separate_from.as_str()]),
         );
+        if rank.is_some() && rules.is_empty() && required.is_empty() {
+            check.add(
+                FindingCode::LevelWithoutRules,
+                &[],
+                &[],
+                format!("No row of the policy applies at the level {level} of {item}."),
+            );
+        }
         check.contradicted_people(held);
         check.missing_roles(named, held);
         let holders = held
@@ -88,6 +96,7 @@ impl<'a> ItemCheck<'a> {
             })
             .collect();
         let rules: Vec<_> = rules.iter().map(|rule| check.rule(rule, held)).collect();
+        check.required_identities(&required, held);
         // A rule that is not met keeps the item from it, whatever the findings say.
         let of_rules = rules.iter().map(|rule| rule.outcome);
         let of_findings = check.findings.iter().map(|finding| finding.code.outcome());
@@ -120,6 +129,24 @@ impl<'a> ItemCheck<'a> {
             if seen.insert(key(role)) {
                 let message = format!("Nobody is recorded as {role} of {}.", self.item);
                 self.add(FindingCode::RoleMissing, &[role], &[], message);
+            }
+        }
+    }
+
+    /// The policy requires the role, so somebody who can be told from others must hold it,
+    /// also where no rule names it.
+    #[implements("FR-503-AC-6")]
+    fn required_identities(&mut self, required: &[&RequiredRole], held: &[&RoleHolder]) {
+        let tables = self.tables;
+        for holder in held {
+            let role = key(&holder.role);
+            if !required.iter().any(|row| key(&row.role) == role) {
+                continue;
+            }
+            if let Some(person) = tables.person(&holder.person)
+                && known(&person.identity).is_none()
+            {
+                self.unclear(FindingCode::IdentityUnknown, &holder.role, &person.person);
             }
         }
     }
