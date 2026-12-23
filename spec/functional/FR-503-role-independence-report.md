@@ -34,6 +34,7 @@ policy are met.
   invisible characters.
 - Two values SHALL be alike if they are not equal and have the same letters and digits in the
   same order, without regard to accents. `Example Rail`, `Example-Rail` and `Example Rail.` are alike.
+  A vowel sign that is written as a mark is a letter and not an accent, so `सीमा` and `सोम` differ.
 - An identity, an organisation or a unit SHALL be not known if it is `unknown`, `none`,
   `n/a`, `tbd`, `tbc`, `not known` or `not applicable`, in any case and punctuation, or has
   no letter and no digit.
@@ -74,7 +75,7 @@ policy are met.
 | `person_unknown` | missing | The holder is `unknown` or is not in the People table. |
 | `identity_unknown` | missing | A rule or an approval needs an identity that is `unknown`. |
 | `person_contradicted` | missing | Linked rows give different organisations, units or managers. |
-| `spelling_unclear` | missing | A rule needs to tell apart two people whose rows are linked, or two organisations or units that are alike, or an approval depends on an entry whose approver is alike to the identity of the holder. |
+| `spelling_unclear` | missing | A rule needs to tell apart two people whose rows are linked, or two organisations or units that are alike, or an approval depends on an entry whose approver cannot be told apart from the holder. |
 | `organisation_unknown` | missing | A rule needs an organisation or a unit that is `unknown`. |
 | `reporting_line_unknown` | missing | A rule needs a chain of managers that is not known to its end. |
 | `approval_missing` | missing | The policy requires an approval and the role names none. |
@@ -95,9 +96,10 @@ policy are met.
 - The latest entry SHALL be the one with the latest `claimed_at`. An entry that has the same
   time, or none, could be the latest too, so the approval SHALL stand only if each of them
   passes. An entry by somebody else does not change the approval of the holder.
-- An entry whose approver is alike to the identity of the holder is no approval by the holder.
-  If the approval would not stand with that entry counted, then the report SHALL give
-  `spelling_unclear`.
+- An entry whose approver is alike to the identity of the holder, or is equal or alike to the
+  identity of a row linked to the row of the holder, is no approval by the holder unless it is
+  equal to the identity of the holder. If the approval would not stand with such entries counted,
+  then the report SHALL give `spelling_unclear`.
 - An item SHALL be `not_met` if a rule or a finding of it is of that kind. Otherwise it SHALL
   be `missing` if a rule or a finding is of that kind, and `met` if it has no finding and each
   rule is met. The result of the release SHALL be
@@ -125,13 +127,13 @@ policy are met.
 | FR-503-AC-6 | A role without a holder, an `unknown` person and a person who is not listed give `role_missing` or `person_unknown`, and each rule that names the role is `missing`. | Test |
 | FR-503-AC-7 | An `unknown` identity, organisation, unit or manager gives its finding and a `missing` result, and a chain of managers that ends outside the table or repeats does so too. | Test |
 | FR-503-AC-8 | A level that the policy does not list gives `level_without_rules` and a `missing` result. | Test |
-| FR-503-AC-9 | An approval by the holder in a complete trail is reported with record, digest, tag and meaning. No approval, no trail, an incomplete trail, and a trail approved only by somebody else or only `accepted` each give their finding. An approval followed by a withdrawal, a refusal, a second meaning that is not listed, and a withdrawal without an order each give `approval_not_standing`; an approval after a withdrawal stands. A withdrawal whose approver differs from the holder only in punctuation gives `spelling_unclear`, and an approval by such an approver does not count. | Test |
+| FR-503-AC-9 | An approval by the holder in a complete trail is reported with record, digest, tag and meaning. No approval, no trail, an incomplete trail, and a trail approved only by somebody else or only `accepted` each give their finding. An approval followed by a withdrawal, a refusal, a second meaning that is not listed, and a withdrawal without an order each give `approval_not_standing`; an approval after a withdrawal stands. A withdrawal whose approver differs from the holder only in punctuation gives `spelling_unclear`, and an approval by such an approver does not count. The same holds for an approver with an identity of a row linked to the row of the holder. | Test |
 | FR-503-AC-10 | Each refusal gives its error code and names the value. | Test |
 | FR-503-AC-11 | Two runs over the same inputs give the same JSON, and the JSON has no member that states independence. | Test |
 | FR-503-AC-12 | A role with two holders is checked for each of them. | Test |
 | FR-503-AC-13 | Two rows of one identity, or with names that are alike, that differ in organisation, unit or manager give `person_contradicted`, for a holder and for a manager of a holder, and the rule that needs the fact is `missing`. | Test |
 | FR-503-AC-14 | A holder of a role that no row of the policy names gives `role_without_rules`; a role that the policy names only from a higher level gives none. | Test |
-| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units, identities or names of people that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`, also when a third row links the two people. | Test |
+| FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units, identities or names of people that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`, also when a third row links the two people. Values that differ in a vowel sign that is written as a mark are not alike; values that differ only in an accent are. | Test |
 | FR-503-AC-16 | `none`, `n/a` and a dash as identity, organisation or unit give the same finding as `unknown`. | Test |
 
 ## Dependencies
