@@ -1218,3 +1218,197 @@ fn a_cell_that_states_no_fact_is_not_known() {
         );
     }
 }
+
+#[trace("FR-503-AC-13", "FR-503-AC-15")]
+#[test]
+fn people_whose_names_are_alike_are_not_told_apart() {
+    for name in [
+        "Ada-Example",
+        "Ada Example.",
+        "AdaExample",
+        "Ad\u{e1} Example",
+    ] {
+        let mut roles = release("SIL 4");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "des",
+            "person",
+            "Ada Example",
+        );
+        for role in ["designer", "implementer"] {
+            set(&mut roles, "roles", "role", role, "person", "Ada Example");
+        }
+        // The same facts under another identity, so that only the names are in question.
+        list_again(&mut roles, "Ada Example", "identity", "ver@example.org");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            "Ada Example again",
+            "person",
+            name,
+        );
+        set(&mut roles, "roles", "role", "verifier", "person", name);
+        roles["people"]
+            .as_array_mut()
+            .expect("people")
+            .retain(|row| row["person"] != "ver");
+        let report = rail(&roles);
+        let brake = &report.items[0];
+        assert_eq!(
+            findings(brake),
+            [
+                (
+                    FindingCode::SpellingUnclear,
+                    vec!["verifier", "designer"],
+                    vec![name, "Ada Example"]
+                ),
+                (
+                    FindingCode::SpellingUnclear,
+                    vec!["verifier", "implementer"],
+                    vec![name, "Ada Example"]
+                ),
+            ],
+            "{name}"
+        );
+        assert_eq!(rule(brake, "verifier", "designer"), Outcome::Missing);
+        assert_eq!(report.outcome, Outcome::Missing);
+    }
+
+    // Rows with names that are alike must agree, for a holder and for a manager.
+    for (person, name, column, value, role, other) in [
+        (
+            "hana",
+            "Hana.",
+            "reports_to",
+            "pat",
+            "validator",
+            "project_manager",
+        ),
+        (
+            "val",
+            "V-al",
+            "reports_to",
+            "pat",
+            "validator",
+            "project_manager",
+        ),
+        (
+            "ass",
+            "\"Ass\"",
+            "organisation",
+            "Example Rail",
+            "assessor",
+            "designer",
+        ),
+    ] {
+        let mut roles = release("SIL 4");
+        list_again(&mut roles, person, column, value);
+        let again = format!("{person} again");
+        set(
+            &mut roles,
+            "people",
+            "person",
+            &again,
+            "identity",
+            "x1@example.org",
+        );
+        set(&mut roles, "people", "person", &again, "person", name);
+        let report = rail(&roles);
+        let brake = &report.items[0];
+        assert_eq!(codes(brake), [FindingCode::PersonContradicted], "{name}");
+        assert_eq!(brake.findings[0].people, [person, name]);
+        assert_eq!(rule(brake, role, other), Outcome::Missing, "{name}");
+    }
+
+    // `ver` is alike to a row that has the identity of the designer.
+    let mut roles = release("SIL 0");
+    list_again(&mut roles, "des", "unit", "Software");
+    set(
+        &mut roles,
+        "people",
+        "person",
+        "des again",
+        "person",
+        "Ver.",
+    );
+    set(&mut roles, "people", "person", "ver", "unit", "Software");
+    set(&mut roles, "people", "person", "ver", "reports_to", "pat");
+    let report = rail(&roles);
+    assert_eq!(
+        codes(&report.items[0]),
+        [FindingCode::SpellingUnclear, FindingCode::SpellingUnclear]
+    );
+    assert_eq!(
+        rule(&report.items[0], "verifier", "designer"),
+        Outcome::Missing
+    );
+
+    // Letters tell two people apart.
+    let mut roles = release("SIL 4");
+    list_again(&mut roles, "ver", "identity", "x1@example.org");
+    set(
+        &mut roles,
+        "people",
+        "person",
+        "ver again",
+        "person",
+        "Ver (Test)",
+    );
+    set(&mut roles, "people", "person", "Ver (Test)", "unit", "Test");
+    assert_eq!(rail(&roles).outcome, Outcome::Met);
+}
+
+#[trace("FR-503-AC-9")]
+#[test]
+fn a_withdrawal_under_a_near_spelling_of_the_holder_is_not_ignored() {
+    let with = |entries: &[(&str, &str, &str)]| {
+        let mut all = trails();
+        all[0]["entries"] = entries
+            .iter()
+            .map(|(approver, claimed_at, meaning)| {
+                json!({"tag": "approve/x", "status": "approved", "approver": approver,
+                    "claimed_at": claimed_at, "meaning": [meaning]})
+            })
+            .collect();
+        let report = run(&RAIL, &release("SIL 4"), &all).expect("a report");
+        assert_eq!(
+            report.outcome == Outcome::Met,
+            codes(&report.items[0]).is_empty()
+        );
+        codes(&report.items[0])
+    };
+    let (first, second) = ("2026-12-01T10:00:00Z", "2026-12-02T10:00:00Z");
+    let (own, near) = ("ver@example.org", "ver@example-org");
+    let spelling = [FindingCode::SpellingUnclear];
+    assert_eq!(
+        with(&[(own, first, "approved"), (near, second, "revoked")]),
+        spelling
+    );
+    assert_eq!(
+        with(&[(own, first, "approved"), (near, first, "revoked")]),
+        spelling
+    );
+    // The later approval of the holder settles it.
+    assert_eq!(
+        with(&[(near, first, "revoked"), (own, second, "approved")]),
+        []
+    );
+    // The near spelling never approves for the holder.
+    assert_eq!(
+        with(&[(near, first, "approved")]),
+        [FindingCode::ApprovalNotVerified]
+    );
+    assert_eq!(
+        with(&[(own, first, "revoked"), (near, second, "approved")]),
+        [FindingCode::ApprovalNotStanding]
+    );
+    // Somebody else is somebody else.
+    let other = "tia@example.org";
+    assert_eq!(
+        with(&[(own, first, "approved"), (other, second, "revoked")]),
+        []
+    );
+}
