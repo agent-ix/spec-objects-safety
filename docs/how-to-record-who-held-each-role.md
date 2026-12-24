@@ -69,8 +69,8 @@ relationships:
     type: references
 ```
 
-Keep the `## Release` table of the skeleton, with its one row for the product and the release.
-The other tables look like this:
+Keep the `## Release` table of the skeleton, with its one row for the product and the release,
+and keep its `## Properties` table: a record without it is refused. The other tables look like this:
 
 ```markdown
 ## Items
