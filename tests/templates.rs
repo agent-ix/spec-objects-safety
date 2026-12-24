@@ -1,9 +1,9 @@
-//! The shipped skeletons against this module, each checked alone.
+//! The shipped templates against this module, each checked alone.
 //!
-//! - A skeleton a person writes from validates with no error: warnings that
+//! - A template a person writes from validates with no error: warnings that
 //!   only a corpus resolves (unchecked OCL) are allowed; the valid corpus
 //!   carries the same declarations, with `filament` clauses, under `--strict`.
-//! - Every shipped skeleton validates as an executable starting document.
+//! - Every shipped template validates as an executable starting document.
 //!   Judgement and decision examples are explicitly identified as fictional
 //!   and must be replaced before use; the valid corpus contains separate
 //!   scenario evidence.
@@ -17,8 +17,8 @@ use std::process::Command;
 use ix_trace_rs::trace;
 use support::{module_args, quire, root, scratch};
 
-fn skeletons_dir() -> PathBuf {
-    root().join("spec_objects_safety").join("skeletons")
+fn templates_dir() -> PathBuf {
+    root().join("spec_objects_safety").join("templates")
 }
 
 /// The `semantic.exports` list of the manifest.
@@ -34,15 +34,15 @@ fn exports() -> Vec<String> {
         .collect()
 }
 
-/// `(exit ok, error lines about the skeleton)` from `quire validate`.
-fn validate(skeleton: &Path) -> (bool, Vec<String>) {
+/// `(exit ok, error lines about the template)` from `quire validate`.
+fn validate(template: &Path) -> (bool, Vec<String>) {
     let output = Command::new(quire())
         .arg("validate")
         .args(module_args())
-        .arg(skeleton)
+        .arg(template)
         .output()
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
-    let path = skeleton.display().to_string();
+    let path = template.display().to_string();
     let text = format!(
         "{}\n{}",
         String::from_utf8_lossy(&output.stdout),
@@ -58,17 +58,17 @@ fn validate(skeleton: &Path) -> (bool, Vec<String>) {
 
 fn validate_replaced_cell(
     label: &str,
-    skeleton_name: &str,
+    template_name: &str,
     example: &str,
     placeholder: &str,
 ) -> (bool, Vec<String>) {
     let dir = scratch(label);
-    let source = skeletons_dir().join(format!("{skeleton_name}.md"));
-    let text = fs::read_to_string(source).expect("skeleton");
+    let source = templates_dir().join(format!("{template_name}.md"));
+    let text = fs::read_to_string(source).expect("template");
     let changed = text.replacen(example, placeholder, 1);
-    assert_ne!(changed, text, "{skeleton_name}: example cell was not found");
-    let copy = dir.join(format!("{skeleton_name}.md"));
-    fs::write(&copy, changed).expect("write scratch skeleton");
+    assert_ne!(changed, text, "{template_name}: example cell was not found");
+    let copy = dir.join(format!("{template_name}.md"));
+    fs::write(&copy, changed).expect("write scratch template");
     let outcome = validate(&copy);
     let _ = fs::remove_dir_all(dir);
     outcome
@@ -77,30 +77,30 @@ fn validate_replaced_cell(
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
 /// Trace: FR-110-AC-1.
 #[test]
-fn every_skeleton_a_person_writes_from_validates_with_no_error() {
-    let dir = skeletons_dir();
+fn every_template_a_person_writes_from_validates_with_no_error() {
+    let dir = templates_dir();
     let exported = exports();
     assert_eq!(exported.len(), 20, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),
-            "no skeleton for {name}"
+            "no template for {name}"
         );
     }
-    let mut skeletons: Vec<_> = fs::read_dir(&dir)
-        .expect("skeletons dir")
-        .map(|entry| entry.expect("skeleton").path())
+    let mut templates: Vec<_> = fs::read_dir(&dir)
+        .expect("templates dir")
+        .map(|entry| entry.expect("template").path())
         .filter(|path| path.extension().is_some_and(|ext| ext == "md"))
         .collect();
-    skeletons.sort();
+    templates.sort();
     let mut failures = Vec::new();
-    for skeleton in skeletons {
-        let name = skeleton
+    for template in templates {
+        let name = template
             .file_name()
             .expect("name")
             .to_string_lossy()
             .into_owned();
-        let (success, errors) = validate(&skeleton);
+        let (success, errors) = validate(&template);
         if !success || !errors.is_empty() {
             failures.push(format!("{name}:\n  {}", errors.join("\n  ")));
         }
@@ -110,9 +110,9 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
 
 #[trace("TC-120", "FR-011-AC-5")]
 #[test]
-fn the_three_interaction_skeletons_validate_as_shipped() {
+fn the_three_interaction_templates_validate_as_shipped() {
     for name in ["use_scenario", "use_error", "usability_evaluation"] {
-        let path = skeletons_dir().join(format!("{name}.md"));
+        let path = templates_dir().join(format!("{name}.md"));
         let (success, errors) = validate(&path);
         assert!(success && errors.is_empty(), "{name}: {errors:?}");
     }
@@ -120,9 +120,9 @@ fn the_three_interaction_skeletons_validate_as_shipped() {
 
 #[trace("FR-501-AC-1", "FR-502-AC-1")]
 #[test]
-fn the_role_record_and_policy_skeletons_validate_as_shipped() {
+fn the_role_record_and_policy_templates_validate_as_shipped() {
     for name in ["release_roles", "independence_policy"] {
-        let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
+        let (success, errors) = validate(&templates_dir().join(format!("{name}.md")));
         assert!(success && errors.is_empty(), "{name}: {errors:?}");
     }
 }
@@ -131,7 +131,7 @@ fn the_role_record_and_policy_skeletons_validate_as_shipped() {
 /// FR-108-AC-2 and FR-109-AC-2.
 /// Trace: FR-110-AC-1.
 #[test]
-fn every_judgement_skeleton_validates_as_shipped() {
+fn every_judgement_template_validates_as_shipped() {
     let mut failures = Vec::new();
     for name in [
         "acceptability_policy",
@@ -145,7 +145,7 @@ fn every_judgement_skeleton_validates_as_shipped() {
         "configuration_management_plan",
         "design_review",
     ] {
-        let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
+        let (success, errors) = validate(&templates_dir().join(format!("{name}.md")));
         if !success || !errors.is_empty() {
             failures.push(format!("{name}: {}", errors.join("; ")));
         }
@@ -313,8 +313,8 @@ fn lifecycle_source_id_rejects_blank_and_placeholder_values() {
 #[test]
 fn design_review_keeps_different_participant_decisions() {
     let dir = scratch("design-review-participant-decisions");
-    let source = skeletons_dir().join("design_review.md");
-    let text = fs::read_to_string(source).expect("skeleton");
+    let source = templates_dir().join("design_review.md");
+    let text = fs::read_to_string(source).expect("template");
     let changed = text
         .replacen(
             "| Example participant; replace | Example role; replace | yes | accepted_with_actions | yes |",
@@ -327,7 +327,7 @@ fn design_review_keeps_different_participant_decisions() {
         );
     assert_ne!(changed, text, "design review participant row was not found");
     let copy = dir.join("design_review.md");
-    fs::write(&copy, changed).expect("write scratch skeleton");
+    fs::write(&copy, changed).expect("write scratch template");
     let outcome = validate(&copy);
     let _ = fs::remove_dir_all(dir);
     assert!(

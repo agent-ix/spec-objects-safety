@@ -11,20 +11,20 @@ Use the safety module to connect a hazard to a hazardous situation, harms, contr
 
 1. Run `quoin module ensure-defaults`. Set `ISO_MODULE`, `SAFETY_MODULE`, and `SECURITY_MODULE` to the installed directories (`targetPath` in `quoin module list`) of `spec-artifacts-iso`, `spec-objects-safety`, and `spec-objects-security`. The security module defines the `control` type.
 
-2. Start from the module skeletons and create one record for each concept:
+2. Start from the module templates and create one record for each concept:
 
 ```bash
 mkdir -p spec/safety
-cp "$SAFETY_MODULE/skeletons/hazard.md" spec/safety/HAZ-001.md
-cp "$SAFETY_MODULE/skeletons/hazardous_situation.md" spec/safety/SIT-001.md
-cp "$SAFETY_MODULE/skeletons/harm.md" spec/safety/HARM-001.md
-cp "$SECURITY_MODULE/skeletons/control.md" spec/safety/CTRL-001.md
-cp "$SAFETY_MODULE/skeletons/risk_estimate.md" spec/safety/EST-001.md
-cp "$SAFETY_MODULE/skeletons/acceptability_policy.md" spec/safety/POL-001.md
-cp "$SAFETY_MODULE/skeletons/residual_risk.md" spec/safety/RR-001.md
-cp "$ISO_MODULE/skeletons/fr.md" spec/safety/FR-001.md
-cp "$ISO_MODULE/skeletons/tc.md" spec/safety/TC-001.md
-cp "$ISO_MODULE/skeletons/tc.md" spec/safety/TC-002.md
+cp "$SAFETY_MODULE/templates/hazard.md" spec/safety/HAZ-001.md
+cp "$SAFETY_MODULE/templates/hazardous_situation.md" spec/safety/SIT-001.md
+cp "$SAFETY_MODULE/templates/harm.md" spec/safety/HARM-001.md
+cp "$SECURITY_MODULE/templates/control.md" spec/safety/CTRL-001.md
+cp "$SAFETY_MODULE/templates/risk_estimate.md" spec/safety/EST-001.md
+cp "$SAFETY_MODULE/templates/acceptability_policy.md" spec/safety/POL-001.md
+cp "$SAFETY_MODULE/templates/residual_risk.md" spec/safety/RR-001.md
+cp "$ISO_MODULE/templates/fr.md" spec/safety/FR-001.md
+cp "$ISO_MODULE/templates/tc.md" spec/safety/TC-001.md
+cp "$ISO_MODULE/templates/tc.md" spec/safety/TC-002.md
 ```
 
 Replace the example content and every `<...>` placeholder with your product's content. Change the `id` in `TC-002.md` to `TC-002`. Write a hazard as a system state. Write a hazardous situation as the case where that state coincides with something that can be harmed. Put the severity and probability judgment on the estimate, with its author and date.
@@ -46,7 +46,7 @@ Replace the example content and every `<...>` placeholder with your product's co
 
 Also set `phase: post_control` in the frontmatter of `EST-001.md`. An NFR can take the place of the FR, with the same `satisfies` link.
 
-In FR, NFR, and TC documents, write the target as an `ix://` address: `ix://example/my-product/CTRL-001`. Replace `example/my-product` with your repository name, here and in step 6. The FR and TC skeletons already have a `relationships` list: replace its example entry.
+In FR, NFR, and TC documents, write the target as an `ix://` address: `ix://example/my-product/CTRL-001`. Replace `example/my-product` with your repository name, here and in step 6. The FR and TC templates already have a `relationships` list: replace its example entry.
 
 For example, add this to the frontmatter of the hazardous-situation document:
 

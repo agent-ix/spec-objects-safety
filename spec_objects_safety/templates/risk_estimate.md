@@ -5,7 +5,7 @@ type: risk_estimate
 object: risk_estimate
 phase: pre_control
 ---
-<!-- risk_estimate authoring skeleton (spec-objects-safety). FICTIONAL EXAMPLE
+<!-- risk_estimate authoring template (spec-objects-safety). FICTIONAL EXAMPLE
      ONLY: the phase, severity, probability, rationale and provenance are
      demonstrative and MUST be replaced before use. No tool
      fills them, defaults them or derives them. Contract (manifest

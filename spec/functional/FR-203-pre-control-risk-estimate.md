@@ -60,7 +60,7 @@ absent.
 
 ## Outputs
 
-- A `risk_estimate` object type, schema and skeleton; a resolved `estimates` edge to a situation.
+- A `risk_estimate` object type, schema and template; a resolved `estimates` edge to a situation.
 
 ## Behavior
 
@@ -75,7 +75,7 @@ absent.
 - The module SHALL NOT enforce an absence of `assumes` edges on a `pre_control` estimate: edges are frontmatter relationships that the record schema does not see, and no engine mechanism rejects an edge by the source's field value.
 - The manifest SHALL declare `estimates` as a verb from `risk_estimate` to `hazardous_situation`, a new entry with an inverse in `spec-artifacts-iso`.
 - The manifest SHALL declare a required relation `estimate-has-situation` (`from: risk_estimate`, `edges: [estimates]`, `to: [hazardous_situation]`, `direction: outgoing`, `check: estimate-without-situation`), advisory and tunable on its own key. The engine tests presence, not count, so an upper bound of one is not enforced.
-- The module SHALL ship a fictional example skeleton with valid severity, probability and phase values that passes validation. Its comment SHALL state that the example is not an assessment or a person's assertion and must be replaced before use.
+- The module SHALL ship a fictional example template with valid severity, probability and phase values that passes validation. Its comment SHALL state that the example is not an assessment or a person's assertion and must be replaced before use.
 - The module SHALL leave the choice among several estimates of one situation to the people who authored them.
 
 ## Acceptance Criteria
@@ -87,8 +87,8 @@ absent.
 | FR-203-AC-3 | `severity: unknown`, `not_assessed` and `not_applicable` are each accepted and stay distinct from every level string in the extracted data. | Test |
 | FR-203-AC-4 | A fixture whose severity is a level string that appears in no FR-004 list validates; an empty string fails. | Test |
 | FR-203-AC-5 | A fixture with `score`, `region`, `level`, `acceptable` or `acceptance` fails validation. | Test |
-| FR-203-AC-6 | `phase` is a top-level frontmatter key in the shipped skeleton and in every fixture, and not a body-extracted field. | Inspection |
-| FR-203-AC-7 | The shipped fictional `risk_estimate` example skeleton validates, and its comment states that it is not an assessment or a person's assertion. | Test and inspection |
+| FR-203-AC-6 | `phase` is a top-level frontmatter key in the shipped template and in every fixture, and not a body-extracted field. | Inspection |
+| FR-203-AC-7 | The shipped fictional `risk_estimate` example template validates, and its comment states that it is not an assessment or a person's assertion. | Test and inspection |
 | FR-203-AC-8 | An `estimates` edge to anything but a `hazardous_situation` is reported `disallowed-edge-target` naming the type. | Test |
 | FR-203-AC-9 | An estimate with no `estimates` edge yields exactly one `estimate-without-situation` warning and exit 0; adding the edge removes it. | Test |
 | FR-203-AC-10 | An estimate with two `estimates` edges to two situations validates with no diagnostic, and the module reports no upper-bound finding. | Test |

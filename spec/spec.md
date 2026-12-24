@@ -41,12 +41,12 @@ sees the contract that was authored instead of guessing at it.
 ### In Scope
 
 - The Module manifest (`spec_objects_safety/manifest.yaml`), the two safety
-  object types it contributes, their body contracts, their authoring skeletons,
+  object types it contributes, their body contracts, their authoring templates,
   and the domain lexicon.
 - The semantic-module contract (issue #2): a TypeSpec source importing
   `@agent-ix/semantic-core`, the emitted JSON Schema per declared model
   shipped under `spec_objects_safety/schemas/`, the manifest `semantic` block
-  with reference-form `data_schema`, and the skeletons rewritten as executable
+  with reference-form `data_schema`, and the templates rewritten as executable
   typed fixtures with negative counterparts.
 - The safety vocabulary the schemas fix: severity, likelihood, exposure,
   controllability, detection, lifecycle status, provenance, and the epistemic
@@ -148,7 +148,7 @@ sees the contract that was authored instead of guessing at it.
 ### System Description
 
 A Filament Module, activated by `filament-core-service` and reached through
-`cloudmanager-local-sync`. It ships `manifest.yaml`, one authoring skeleton per
+`cloudmanager-local-sync`. It ships `manifest.yaml`, one authoring template per
 object type with a `sysml` alternate, and the JSON Schemas emitted from
 `typespec/main.tsp`, and contributes its object types, `allowed_links`,
 `traceability` model and lexicon to the merged registry that `quire validate`
@@ -174,7 +174,7 @@ declaring those types against semantic-core (`usecase/`) to the functional
 requirements (`functional/`): FR-001 declares the two object types and why they
 are two; FR-002 emits the schemas; FR-003 declares the semantic contract in the
 manifest; FR-004 fixes each type's schema and the epistemic distinctions the
-safety domain needs; FR-005 makes the skeletons executable fixtures; FR-006
+safety domain needs; FR-005 makes the templates executable fixtures; FR-006
 keeps the cross-module types referenced rather than copied. `integration/` carries the Quoin install
 boundary; the Quire engine boundary has no IT artifact of its own — the FR-003
 and FR-005 test harness is this module's Quire contract test, and the Quire

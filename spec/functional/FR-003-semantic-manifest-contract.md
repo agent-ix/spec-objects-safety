@@ -58,10 +58,10 @@ declaration record against them, while every existing extraction locator keeps i
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-003-AC-1 | The loaded `semantic` block equals the eight admitted keys with the values above, and `exports` equals the manifest's declared object-type names. | Test |
-| FR-003-AC-4 | The Quire CLI loads every declared archetype from the module directory: each type validates and extracts in the strict test corpus, and `quire validate` on each skeleton reports no `semantic.*` load failure. | Test |
+| FR-003-AC-4 | The Quire CLI loads every declared archetype from the module directory: each type validates and extracts in the strict test corpus, and `quire validate` on each template reports no `semantic.*` load failure. | Test |
 | FR-003-AC-6 | A manifest copy whose `semantic` block gains a key `foo`, carries a `package` that is not `<org>/<repo>`, or carries an unregistered `targets` value is refused by Quire's loader; an unmutated control loads in each case. (Amended 2026-12-20: the Quire CLI names the fault in each refusal — `semantic.unknown-key`, `semantic.invalid-package`, `semantic.unknown-target` — and the test asserts it.) | Test |
 
 ## Dependencies
 
 - **Upstream**: [FR-001](./FR-001-safety-object-types.md), [FR-002](./FR-002-emitted-json-schemas.md); quoin FR-070/FR-073; quire-rs FR-069
-- **Downstream**: [FR-005](./FR-005-executable-skeletons.md), [IT-001](../integration/IT-001-quoin-module-install.md)
+- **Downstream**: [FR-005](./FR-005-executable-templates.md), [IT-001](../integration/IT-001-quoin-module-install.md)

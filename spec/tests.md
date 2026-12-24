@@ -93,7 +93,7 @@ tag).
 | TC-002 | The manifest declares exactly `hazard` and `failure_mode`, each with a `data_schema` and `allowed_links` | Unit | P0 | FR-001-AC-1 | ✅ |
 | TC-003 | `hazard` requires Condition plus an Assessment table; `failure_mode` requires Description plus an Analysis table, and the two shapes differ | Unit | P0 | FR-001-AC-2, FR-001-AC-3 | ✅ |
 | TC-004 | Every lexicon entry is exactly `{definition: <text>}`, asserted structurally | Unit | P0 | FR-001-AC-6 | ✅ |
-| TC-005 | Each object type ships a skeleton supplying every heading its contract requires | Unit | P0 | FR-001-AC-4 | ✅ |
+| TC-005 | Each object type ships a template supplying every heading its contract requires | Unit | P0 | FR-001-AC-4 | ✅ |
 | TC-006 | Retired (2026-12-20) with the Python package: the npm package root is the module, and no importable resource data ships | Inspection | P1 | FR-001-AC-4 | ✅ retired |
 | TC-007 | Every `allowed_links` verb exists in the iso edge vocabulary as a forward key or a declared inverse label | Unit | P0 | FR-001-AC-7, FR-001-CON-2 | ✅ |
 | TC-010 | Bidirectional hazard coverage is manifest data: three independently tunable relations (the hazard and failure-mode relations `incoming`, the NFR relation `outgoing`), `arises_from` acyclic | Unit | P0 | FR-003-AC-5 | ✅ |
@@ -109,7 +109,7 @@ tag).
 | TC-023 | No `.npmrc`, no `file:`/`link:` dependency in `package.json` | Unit | P2 | FR-002-CON-2 | ✅ |
 | TC-024 | `package-lock.json` resolves every package from `registry.npmjs.org` and none from `npm.ix` | Unit | P2 | FR-002-CON-4 | ✅ |
 | TC-026 | The `semantic` block equals the eight admitted keys and `exports` equals the two types | Unit | P0 | FR-003-AC-1, FR-003-CON-1 | ✅ |
-| TC-030 | Every type validates and extracts in the strict test corpus, and `quire validate` reports no `semantic.*` load failure on any skeleton | Integration | P0 | FR-003-AC-4 | ✅ |
+| TC-030 | Every type validates and extracts in the strict test corpus, and `quire validate` reports no `semantic.*` load failure on any template | Integration | P0 | FR-003-AC-4 | ✅ |
 | TC-032 | An unknown `semantic` key, a non-`<org>/<repo>` `package`, an unregistered `targets` value are each refused by the loader against a loading control | Unit | P0 | FR-003-AC-6 | ✅ |
 | TC-035 | `Hazard.json` and `FailureMode.json` differ in a required key, a forbidden key or an item rule; neither is `type: object` only | Unit | P0 | FR-004-AC-1 | ✅ |
 | TC-036 | Hazard: an identity record validates; the identity flag removed fails; no `fields` fails | Integration | P0 | FR-004-AC-2 | ✅ |
@@ -123,16 +123,16 @@ tag).
 | TC-044 | No module schema redeclares a semantic-core model; every grammar item is a `$ref` to semantic-core | Unit | P1 | FR-004-AC-10, FR-004-CON-1 | ✅ |
 | TC-045 | `detection: none` and `detection: not_assessed` are both accepted and are distinct values | Integration | P0 | FR-004-AC-11 | ✅ |
 | TC-046 | A record that validates carries no status, no score and no acceptance the document did not state | Integration | P0 | FR-004-CON-2, FR-001-CON-1 | ✅ |
-| TC-047 | No schema constraint was relaxed to make a fixture or skeleton pass, and every record and value schema is sealed by both `unevaluatedProperties` and `additionalProperties` | Unit | P1 | FR-004-CON-3, FR-004-AC-13 | ✅ |
+| TC-047 | No schema constraint was relaxed to make a fixture or template pass, and every record and value schema is sealed by both `unevaluatedProperties` and `additionalProperties` | Unit | P1 | FR-004-CON-3, FR-004-AC-13 | ✅ |
 | TC-072 | No shipped schema names an ASIL, a SIL or any other integrity level, and `Severity` is the four-band harm scale | Unit | P0 | FR-004-AC-14 | ✅ |
-| TC-048 | All four skeletons validate with no error | Integration | P0 | FR-005-AC-1 | ✅ |
-| TC-049 | Table and `sysml` skeletons extract to identical normalized fields with the recorded forms | Integration | P0 | FR-005-AC-2, FR-005-CON-2 | ✅ |
+| TC-048 | All four templates validate with no error | Integration | P0 | FR-005-AC-1 | ✅ |
+| TC-049 | Table and `sysml` templates extract to identical normalized fields with the recorded forms | Integration | P0 | FR-005-AC-2, FR-005-CON-2 | ✅ |
 | TC-050 | In the test corpus every declaration extracts with zero diagnostics and zero unresolved tokens | Integration | P0 | FR-005-AC-3 | ✅ |
-| TC-051 | Availability per skeleton is `fields: available`, `clauses: available`, `operations: not_applicable` | Integration | P1 | FR-005-AC-4 | ✅ |
+| TC-051 | Availability per template is `fields: available`, `clauses: available`, `operations: not_applicable` | Integration | P1 | FR-005-AC-4 | ✅ |
 | TC-052 | Every invalid case fails strict validation with each diagnostic its `expected-diagnostic.txt` names; all seven named cases exist | Integration | P0 | FR-005-AC-5 | ✅ |
-| TC-053 | Every skeleton H2 is a heading a locator names, and every required heading is present | Unit | P1 | FR-005-AC-6 | ✅ |
-| TC-054 | Every skeleton is placeholder-free with non-empty asserted sections | Unit | P2 | FR-005-AC-7 | ✅ |
-| TC-055 | Skeleton titles are distinct `Identifier`s outside `KernelScalar`, and `object` equals `type` | Unit | P1 | FR-005-AC-8 | ✅ |
+| TC-053 | Every template H2 is a heading a locator names, and every required heading is present | Unit | P1 | FR-005-AC-6 | ✅ |
+| TC-054 | Every template is placeholder-free with non-empty asserted sections | Unit | P2 | FR-005-AC-7 | ✅ |
+| TC-055 | Template titles are distinct `Identifier`s outside `KernelScalar`, and `object` equals `type` | Unit | P1 | FR-005-AC-8 | ✅ |
 | TC-056 | No `## Properties` row names a column of the same type's `Assessment` or `Analysis` table | Unit | P1 | FR-005-AC-9 | ✅ |
 | TC-057 | With the Quire CLI absent every Quire test fails naming `make modules`, and no test skips | Inspection | P0 | FR-005-AC-10, FR-005-CON-3 | ✅ |
 | TC-058 | A Properties section holding both forms is refused at the second form | Integration | P1 | FR-005-CON-2 | ✅ |
@@ -167,10 +167,10 @@ tag).
 | TC-117 | The three generic interaction types are exported with distinct schemas and exact manifest target sets | Unit | P0 | FR-011-AC-1, FR-011-AC-2 | 🚧 |
 | TC-118 | Extracted relations include the scenario hazard, use-error scenario hazard control, and evaluation scenario and error | Integration | P0 | FR-011-AC-3 | 🚧 |
 | TC-119 | Missing and unsupported use-error references report the diagnostic code and their distinct target IDs | Integration | P0 | FR-011-AC-4 | 🚧 |
-| TC-120 | The three new skeletons validate as shipped | Integration | P0 | FR-011-AC-5 | 🚧 |
+| TC-120 | The three new templates validate as shipped | Integration | P0 | FR-011-AC-5 | 🚧 |
 | TC-121 | The three schemas match TypeSpec output | Static | P0 | FR-011-AC-1, FR-011-AC-6 | 🚧 |
 | TC-108 | The composed `RiskEstimate` data schema accepts its top-level frontmatter `phase` and rejects unsupported or missing values | Unit | P1 | FR-203-AC-15 | ✅ |
-| TC-070 | Quoin install roundtrip: install, list, load through Quire, validate a skeleton, restore the catalog | Manual | P1 | IT-001-SC-01, IT-001-SC-02, IT-001-SC-03, IT-001-SC-04, IT-001-SC-05, IT-001-SC-06 | 🚧 run by hand; its pytest harness left with the Python tooling (2026-12-20) |
+| TC-070 | Quoin install roundtrip: install, list, load through Quire, validate a template, restore the catalog | Manual | P1 | IT-001-SC-01, IT-001-SC-02, IT-001-SC-03, IT-001-SC-04, IT-001-SC-05, IT-001-SC-06 | 🚧 run by hand; its pytest harness left with the Python tooling (2026-12-20) |
 | TC-071 | Each ordinal scale's emitted enum equals the stated member list, and each advisory lint allow-list is its scale plus the three epistemic states | Unit | P0 | FR-004-AC-12 | ✅ |
 
 ## Test Environment
@@ -185,7 +185,7 @@ under test.
 (Amended 2026-12-20.) The pytest suites, `tests/` and `tests_integration/`,
 were removed with the Python tooling. Every row whose check Quire can observe
 runs as a case in `tests/fixtures/invalid/` over the strict corpus
-`tests/fixtures/valid/` or as a Rust test (`records`, `skeletons`,
+`tests/fixtures/valid/` or as a Rust test (`records`, `templates`,
 `manifest`); the former `tests_integration/` rows (TC-093..TC-106, TC-113,
 TC-114 and the FR-1xx..FR-4xx bundle rows) are cases now, and their tunability
 rows are one `manifest` test. Checks over the manifest text, the emitted schema

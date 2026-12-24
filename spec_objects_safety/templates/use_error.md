@@ -4,7 +4,7 @@ title: "ActionOmitted"
 type: use_error
 object: use_error
 ---
-<!-- use_error authoring skeleton. State an erroneous action or omission and
+<!-- use_error authoring template. State an erroneous action or omission and
      its consequence. Reference the use_scenario, hazard and control that the
      authored record connects. -->
 # [USE-ERROR-001] ActionOmitted

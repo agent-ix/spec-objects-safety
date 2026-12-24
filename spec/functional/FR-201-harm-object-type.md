@@ -16,7 +16,7 @@ relationships:
 
 PLAT-1409. `harm` is today only a lexicon term. The module declares it as a
 third object type, with a body contract, an emitted schema and an authoring
-skeleton, so that a harm is named once and referenced by every hazardous
+template, so that a harm is named once and referenced by every hazardous
 situation that can lead to it.
 
 A `harm` is the thing that happens to a person, property or the environment.
@@ -33,7 +33,7 @@ recorded only on the residual-risk decision (PLAT-1523, FR-103).
 
 ## Outputs
 
-- A `harm` object type in `manifest.yaml`, `Harm.json`, and a `harm` skeleton.
+- A `harm` object type in `manifest.yaml`, `Harm.json`, and a `harm` template.
 
 ## Behavior
 
@@ -50,7 +50,7 @@ recorded only on the residual-risk decision (PLAT-1523, FR-103).
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-201-AC-1 | The manifest lists `harm` under `object_types` and `semantic.exports`, and the TypeSpec build emits `Harm.json`. | Test |
-| FR-201-AC-2 | The shipped `harm` skeleton validates; the same skeleton with the description removed fails validation. | Test |
+| FR-201-AC-2 | The shipped `harm` template validates; the same template with the description removed fails validation. | Test |
 | FR-201-AC-3 | A `harm` fixture carrying any of `severity`, `probability`, `score`, `status` or `acceptance` fails validation, one fixture per key, including `status: accepted`. | Test |
 | FR-201-AC-4 | A `harm` fixture with a `provenance` naming a person validates. | Test |
 | FR-201-AC-5 | Every pre-existing `hazard` and `failure_mode` fixture validates unchanged against the new schemas. | Test |

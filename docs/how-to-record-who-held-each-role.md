@@ -59,7 +59,7 @@ read. A policy for another industry has the same form with other levels and role
 
 ## Write the roles record
 
-Start from `skeletons/release_roles.md`. Write one document per release and keep it below `spec/`,
+Start from `templates/release_roles.md`. Write one document per release and keep it below `spec/`,
 for example as `spec/safety/RELEASE-ROLES-001.md`. Name your policy in its frontmatter with exactly
 one `references` relationship to the policy's `id`:
 
@@ -69,7 +69,7 @@ relationships:
     type: references
 ```
 
-Keep the `## Release` table of the skeleton, with its one row for the product and the release,
+Keep the `## Release` table of the template, with its one row for the product and the release,
 and keep its `## Properties` table: a record without it is refused. The other tables look like this:
 
 ```markdown
