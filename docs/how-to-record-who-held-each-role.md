@@ -11,9 +11,10 @@ report then names each rule that is not met and each fact that is missing.
 ## Prerequisites
 
 - Quire, and this module with the modules it depends on.
+- Quoin, with the `quoin role-independence` command.
 - The integrity level that your project assigned to each item.
-- The ids of the approval records that your people signed with Engineering
-  Assurance, if they signed any.
+- Engineering Assurance, and the ids of the approval records that your people
+  signed with it, if they signed any.
 
 Follow these steps:
 
@@ -58,7 +59,18 @@ read. A policy for another industry has the same form with other levels and role
 
 ## Write the roles record
 
-Start from `skeletons/release_roles.md`. Write one document per release:
+Start from `skeletons/release_roles.md`. Write one document per release and keep it below `spec/`,
+for example as `spec/safety/RELEASE-ROLES-001.md`. Name your policy in its frontmatter with exactly
+one `references` relationship to the policy's `id`:
+
+```yaml
+relationships:
+  - target: INDEPENDENCE-POLICY-001
+    type: references
+```
+
+Keep the `## Release` table of the skeleton, with its one row for the product and the release,
+and keep its `## Properties` table: a record without it is refused. The other tables look like this:
 
 ```markdown
 ## Items
@@ -113,22 +125,59 @@ Quire refuses an empty cell, an item or person listed twice, and an unknown
 
 ## Read the report
 
-No command produces the report. Until a command produces the report, you need a program to
-produce it.
+From the root of your repository:
 
-The crate `agent-ix-role-independence` compares the two records and the approval
-trails. Each item has one of three results:
+```sh
+quoin role-independence spec/safety/RELEASE-ROLES-001.md
+```
+
+If no role names an approval, this is the whole command. Otherwise give it what
+Engineering Assurance says about the approvals:
+
+```sh
+quoin role-independence spec/safety/RELEASE-ROLES-001.md \
+  --trail build/CAR-101.json \
+  --release-history build/release-history.json \
+  --strict
+```
+
+| Option | Use |
+| --- | --- |
+| `--trail FILE` | The approval trail of one record, as JSON. Repeat it for each record. |
+| `--release-history FILE` | The change records merged since the previous release. |
+| `--scope DIR` | The repository that holds the records, if it is not the current directory. |
+| `--json` | Print the report as JSON. |
+| `--strict` | Exit 1 unless the outcome is `met`. |
+
+To prepare the inputs:
+
+1. Store each approval's change record below `spec/evidence/change-assurance/records/`, as
+   [Write a change record for approval](https://github.com/agent-ix/quoin/blob/main/docs/how-to-write-a-change-record.md)
+   describes.
+2. Make each approval trail with `engineering-assurance approval-trail`, as
+   [Sign a change approval](https://github.com/agent-ix/engineering-assurance/blob/main/docs/how-to-sign-a-change-approval.md)
+   describes. Give the request its receipt context (`tag_receipts`). Without it
+   Engineering Assurance cannot notice a deleted tag, such as a withdrawal, and reports the trail
+   as not complete. The report then shows the approval and also `approval_trail_incomplete`.
+3. Make the release history with `engineering-assurance release-history`, as
+   [Capture release evidence](https://github.com/agent-ix/quoin/blob/main/docs/how-to-capture-release-evidence.md#prepare-release-history-for-a-snapshot)
+   describes.
+
+An approval counts only for the newest stored revision of its change record, and only when the
+release history lists that revision and no higher one. Otherwise there is no report.
+
+There is also no report, and the exit status is 2, when a document or a trail is refused. A
+document is refused when it holds record data that would not be read, such as a row after a blank
+line or a table with the columns of `## Roles` elsewhere; the message names the line. Write a pipe
+in a sentence as code.
+
+Each item has one of three results:
 
 | Result | Meaning |
 | --- | --- |
 | `met` | The recorded facts meet each rule of your policy. |
 | `not_met` | A rule is broken, for example by an author who verified their own work. |
 | `missing` | No rule is known to be broken, and a role, a person or a fact is not known. |
-
-Make each approval trail with `engineering-assurance approval-trail`, and give the
-request its receipt context (`tag_receipts`). Without it Engineering Assurance cannot
-notice a deleted tag, such as a withdrawal, and reports the trail as not complete. The
-report then shows the approval and also `approval_trail_incomplete`.
 
 Engineering Assurance lists a withdrawal or a refusal as a signed entry too, with another
 meaning. An approval stands only if the latest entry of the holder states a meaning from the
