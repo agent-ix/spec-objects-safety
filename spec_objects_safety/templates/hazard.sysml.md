@@ -4,7 +4,7 @@ title: "VehicleCannotDecelerate"
 type: hazard
 object: hazard
 ---
-<!-- hazard authoring skeleton, alternate Properties form. Declares exactly the
+<!-- hazard authoring template, alternate Properties form. Declares exactly the
      same fields as hazard.md, authored as one ```sysml``` fence instead of the
      typed table. One artifact carries one form; the alternate is a separate
      file, never a second block in the same artifact. -->

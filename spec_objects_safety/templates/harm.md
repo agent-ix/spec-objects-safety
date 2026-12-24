@@ -4,7 +4,7 @@ title: "OccupantInjuredInCollision"
 type: harm
 object: harm
 ---
-<!-- harm authoring skeleton (spec-objects-safety). Fill every section with
+<!-- harm authoring template (spec-objects-safety). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - Frontmatter MUST carry id, title, type: harm, object: harm.
      - "## Description" (H2) is REQUIRED: what is harmed, and how.

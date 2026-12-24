@@ -4,7 +4,7 @@ title: "BenefitWeighedAgainstDecelerationRisk"
 type: benefit_risk
 object: benefit_risk
 ---
-<!-- benefit_risk authoring skeleton (spec-objects-safety). FICTIONAL EXAMPLE
+<!-- benefit_risk authoring template (spec-objects-safety). FICTIONAL EXAMPLE
      ONLY: the benefit and rationale are demonstrative and MUST be replaced
      before use. This example records no decision or approval. Contract (manifest body_extraction
      asserts):

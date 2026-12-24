@@ -4,7 +4,7 @@ title: "RoutineTask"
 type: use_scenario
 object: use_scenario
 ---
-<!-- use_scenario authoring skeleton. State the interaction goal, actions and
+<!-- use_scenario authoring template. State the interaction goal, actions and
      conditions as authored by the people who know the use context. Add a
      references relationship to each hazard this scenario concerns. -->
 # [USE-SCENARIO-001] RoutineTask

@@ -28,12 +28,12 @@ Risk Model requirements, and FR-001, FR-003 and FR-006 are amended to say so.
 ## Outputs
 
 - A `tension` entry in `object_types` and in `semantic.exports`, an emitted `Tension.json`
-  schema, and an executable skeleton, under FR-002 and FR-005.
+  schema, and an executable template, under FR-002 and FR-005.
 
 ## Behavior
 
 - The module SHALL declare `tension` as an object type and export it.
-- The `tension` schema, skeleton and vocabulary SHALL use no term taken from a particular
+- The `tension` schema, template and vocabulary SHALL use no term taken from a particular
   standard, regulator or product line.
 - A `tension` record SHALL carry a required `status` frontmatter field whose members are exactly
   `open`, `resolved-by-design` and `accepted-by-person`.
@@ -62,7 +62,7 @@ Risk Model requirements, and FR-001, FR-003 and FR-006 are amended to say so.
 | FR-401-AC-2 | A `tension` record validates with `status` set to each of `open`, `resolved-by-design` and `accepted-by-person` (given each state's other required fields), and fails with any other `status` value. | Test |
 | FR-401-AC-3 | A `tension` record with no `status` fails validation. | Test |
 | FR-401-AC-4 | The emitted `Tension.json` has no property for severity, likelihood, a date or a history list. | Inspection |
-| FR-401-AC-5 | The `tension` skeleton validates, and an edited copy with its `Conflict` section removed fails. | Test |
+| FR-401-AC-5 | The `tension` template validates, and an edited copy with its `Conflict` section removed fails. | Test |
 
 ## Dependencies
 

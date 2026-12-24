@@ -4,7 +4,7 @@ title: "InteractionEvaluation"
 type: usability_evaluation
 object: usability_evaluation
 ---
-<!-- usability_evaluation authoring skeleton. Record the method, date, scope
+<!-- usability_evaluation authoring template. Record the method, date, scope
      and result as observed. Link the scenarios examined and any use errors,
      hazards or controls that the evaluation considered. -->
 # [USABILITY-EVALUATION-001] InteractionEvaluation

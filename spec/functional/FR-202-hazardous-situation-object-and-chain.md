@@ -64,7 +64,7 @@ This requirement defines the types and the edges only.
 
 ## Outputs
 
-- A `hazardous_situation` object type, schema and skeleton; resolved forward and inverse chain edges.
+- A `hazardous_situation` object type, schema and template; resolved forward and inverse chain edges.
 
 ## Behavior
 
