@@ -78,7 +78,7 @@ one.
 |----|------------|------|------------|
 | FR-004-CON-1 | Every grammar item SHALL be a `$ref` to semantic-core; no module schema redeclares `FieldDecl`, `TypeRef`, `ConstraintDecl`, `RelationDecl` or `ClauseRef`. | Architecture | Test |
 | FR-004-CON-2 | Schema validity SHALL NOT constitute a safety claim. No status, no risk acceptance and no score is reached by a document merely validating. | Safety | Test |
-| FR-004-CON-3 | No author SHALL relax a constraint in these schemas to make a fixture, a skeleton or a corpus document pass. | Safety | Test |
+| FR-004-CON-3 | No author SHALL relax a constraint in these schemas to make a fixture, a template or a corpus document pass. | Safety | Test |
 
 ## Acceptance Criteria
 
@@ -102,4 +102,4 @@ one.
 ## Dependencies
 
 - **Upstream**: [US-001](../usecase/US-001-declare-safety-objects-against-semantic-core.md); semantic-core FR-031
-- **Downstream**: [FR-002](./FR-002-emitted-json-schemas.md) emits these models; [FR-005](./FR-005-executable-skeletons.md) exercises them
+- **Downstream**: [FR-002](./FR-002-emitted-json-schemas.md) emits these models; [FR-005](./FR-005-executable-templates.md) exercises them

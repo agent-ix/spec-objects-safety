@@ -15,7 +15,7 @@ hazardous situation and harm they lead to, risk estimates, the acceptability
 policy and the decisions on residual risk, the risk management plan and review,
 authored requirement tensions, generic use scenarios, use errors and
 usability evaluations, and the roles that people held in a release with the
-independence rules they are compared with — with their body contracts, their authoring skeletons,
+independence rules they are compared with — with their body contracts, their authoring templates,
 the domain lexicon, and the `traceability` model that reports, among
 other gaps, a hazard nothing mitigates.
 
@@ -43,9 +43,9 @@ naming who accepted the risk and when.
 - `spec_objects_safety/manifest.yaml` is written by hand: the semantic block,
   the exported object types, their allowed links, Markdown extraction, the
   advisory lint rules and the `traceability` relations.
-- `spec_objects_safety/skeletons/` holds one starter artifact per object type,
-  plus `sysml` fence alternates for hazard and failure mode. Every skeleton
-  validates as shipped. Judgement and decision skeletons use clearly labelled
+- `spec_objects_safety/templates/` holds one starter artifact per object type,
+  plus `sysml` fence alternates for hazard and failure mode. Every template
+  validates as shipped. Judgement and decision templates use clearly labelled
   fictional values that must be replaced before use; they are not evidence of
   an assessment, decision or approval.
 - `spec_objects_safety/policies/` holds independence policies that a project copies
@@ -57,7 +57,7 @@ naming who accepted the risk and when.
   is not met and each fact that is missing. See
   [How to record who held each role in a release](docs/how-to-record-who-held-each-role.md).
 
-The npm package ships only the manifest, schemas, skeletons, policies, README and
+The npm package ships only the manifest, schemas, templates, policies, README and
 LICENSE; `scripts/stage-npm.mjs` stages them at pack time.
 
 ## Development
@@ -69,7 +69,7 @@ tests. There is no Python.
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_safety/schemas/ from typespec/main.tsp
 make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
-make test           # cargo test: Quire over tests/fixtures and the skeletons
+make test           # cargo test: Quire over tests/fixtures and the templates
 make lint           # schemas-check, cargo fmt --check, clippy
 ```
 
@@ -80,9 +80,9 @@ they link to from the upstream modules) with `quire validate --okf --strict`
 and expects no findings; each case in `tests/fixtures/invalid/<case>/` replaces
 or adds a few of those files and must raise every diagnostic its
 `expected-diagnostic.txt` names. `records` checks what
-`quire extract --semantic` reads from the valid corpus. `skeletons` validates
-each shipped skeleton against this module, including judgement and decision
-skeletons. `manifest` checks that Quire refuses an
+`quire extract --semantic` reads from the valid corpus. `templates` validates
+each shipped template against this module, including judgement and decision
+templates. `manifest` checks that Quire refuses an
 unknown `semantic` key by name, that the completeness findings are warnings
 that `--severity trace:<check>=error` escalates one at a time, and that
 `quire lint` applies the lint rules. `role_independence` runs the crate over

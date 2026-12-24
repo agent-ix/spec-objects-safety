@@ -53,7 +53,7 @@ and any drift between source and shipped bytes fails the build.
 - If any emitted file differs from the committed output, or a committed file under `spec_objects_safety/schemas/` is stale, then the check SHALL exit non-zero naming each such file.
 - If nothing differs, then the check SHALL exit zero.
 - The generator SHALL write files under `spec_objects_safety/schemas/` only.
-- The npm package SHALL ship only `manifest.yaml`, `schemas/`, `skeletons/`, `README.md` and `LICENSE` (its `files` list). The Python wheel and sdist were retired on 2026-12-20 with the module's Python tooling; the npm package is the only distribution.
+- The npm package SHALL ship only `manifest.yaml`, `schemas/`, `templates/`, `README.md` and `LICENSE` (its `files` list). The Python wheel and sdist were retired on 2026-12-20 with the module's Python tooling; the npm package is the only distribution.
 - The repository SHALL mark `*.json`, `*.tsp`, `*.yaml` and `*.md` as `eol=lf` in `.gitattributes`.
 - `scripts/stage-npm.mjs` SHALL copy `schemas/` beside `manifest.yaml` at pack time, so the npm tarball ships the schemas the manifest references.
 - When `scripts/stage-npm.mjs` runs with `--clean`, it SHALL remove the staged copies, so no `manifest.yaml` is left at the repository root for Filament tooling to discover as a second module.

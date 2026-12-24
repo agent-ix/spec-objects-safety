@@ -4,7 +4,7 @@ title: "ProjectRiskManagementReview"
 type: risk_management_review
 object: risk_management_review
 ---
-<!-- risk_management_review authoring skeleton (spec-objects-safety).
+<!-- risk_management_review authoring template (spec-objects-safety).
      FICTIONAL EXAMPLE ONLY: every cell is demonstrative and MUST be replaced
      before use. This module ships no completed review, and no tool
      fills one in or derives one from the records it references.

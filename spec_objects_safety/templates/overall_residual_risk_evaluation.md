@@ -4,7 +4,7 @@ title: "OverallResidualRiskOfProduct"
 type: overall_residual_risk_evaluation
 object: overall_residual_risk_evaluation
 ---
-<!-- overall_residual_risk_evaluation authoring skeleton (spec-objects-safety).
+<!-- overall_residual_risk_evaluation authoring template (spec-objects-safety).
      FICTIONAL EXAMPLE ONLY: the product and rationale are demonstrative and
      MUST be replaced before use. This example records no decision or approval. Contract
      (manifest body_extraction asserts):

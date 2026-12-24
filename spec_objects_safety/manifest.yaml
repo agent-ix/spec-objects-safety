@@ -398,7 +398,7 @@ object_types:
 # The project's own table of severity levels, probability levels and regions,
 # and the region each pairing belongs to. It is data a person writes: this
 # module ships no policy, no default level, no default region and no default
-# `outside_acceptable` flag, and the skeleton fails validation until a person
+# `outside_acceptable` flag, and the template fails validation until a person
 # fills every cell and every flag. "The acceptable region" is exactly the
 # regions flagged `false`; any number of regions may be flagged `true`.
 #
@@ -641,7 +641,7 @@ object_types:
 # `acceptability_policy` the people wrote, and never the criteria themselves, a
 # score, a class or an acceptance. Every row is entered by a person; the module
 # ships no plan, no default method and no default responsibility, and the
-# skeleton fails validation until a person fills every row.
+# template fails validation until a person fills every row.
 - name: risk_management_plan
   allowed_links:
     references: [acceptability_policy]

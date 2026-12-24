@@ -3,7 +3,7 @@ id: SR-002
 title: "Integrity review of the issue #2 semantic-module-contract specification"
 type: SpecReview
 analysis: integrity
-scope: "spec/spec.md, spec/tests.md, spec/log.md, spec/stakeholder/StR-001-safety-object-types.md, spec/usecase/US-001-declare-safety-objects-against-semantic-core.md, spec/functional/FR-001-safety-object-types.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-type-distinct-safety-schemas.md, spec/functional/FR-005-executable-skeletons.md, spec/functional/FR-006-cross-module-references.md, spec/non-functional/NFR-001-additive-compatibility.md, spec/integration/IT-001-quoin-module-install.md"
+scope: "spec/spec.md, spec/tests.md, spec/log.md, spec/stakeholder/StR-001-safety-object-types.md, spec/usecase/US-001-declare-safety-objects-against-semantic-core.md, spec/functional/FR-001-safety-object-types.md, spec/functional/FR-002-emitted-json-schemas.md, spec/functional/FR-003-semantic-manifest-contract.md, spec/functional/FR-004-type-distinct-safety-schemas.md, spec/functional/FR-005-executable-templates.md, spec/functional/FR-006-cross-module-references.md, spec/non-functional/NFR-001-additive-compatibility.md, spec/integration/IT-001-quoin-module-install.md"
 review_set: all
 ---
 # SR-002: Integrity review of the issue #2 semantic-module-contract specification

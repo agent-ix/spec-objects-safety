@@ -76,7 +76,7 @@ requirement states the dependency so that the two PRs agree.
 | FR-303-AC-2 | A `post_control` estimate with no residual-risk record yields exactly one `post-control-estimate-without-decision` finding naming the estimate. | Test |
 | FR-303-AC-3 | A `pre_control` estimate with no residual-risk record yields no finding. | Test |
 | FR-303-AC-4 | A residual-risk record referencing the estimate removes the finding whatever its `decision`, including `undecided`. | Test |
-| FR-303-AC-5 | The emitted `risk_estimate` schema and skeleton carry `phase` as a top-level frontmatter key, and a fixture with `phase` in the body only is reported by the relation as an unselected estimate (no finding) and by validation as invalid. | Test |
+| FR-303-AC-5 | The emitted `risk_estimate` schema and template carry `phase` as a top-level frontmatter key, and a fixture with `phase` in the body only is reported by the relation as an unselected estimate (no finding) and by validation as invalid. | Test |
 | FR-303-AC-6 | The manifest holds no policy region, level, score or default decision. | Inspection |
 
 ## Dependencies

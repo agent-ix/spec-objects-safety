@@ -79,7 +79,7 @@ rework of the design.
 | FND-008 | low      | The CI job runs bare `poetry run pytest` with no `make dev-quire` and no `npm ci`, so a manual dispatch cannot pass the new suite | .github/workflows/ci.yml:22, pyproject.toml:80                                       | correct-requirement-no-evidence     |
 | FND-009 | low      | TC-057's skip-token scan and TC-025's version-literal scan walk `tests/` only, leaving `tests_integration/` unpoliced | tests/test_skeletons_semantic.py:283, tests/test_schema_emission.py:355              | correct-requirement-no-evidence     |
 | FND-010 | low      | Six of the eight untracked spec review artifacts share `id: SR-002`, and `quire validate` does not catch it | spec/reviews/2-semantic-module-contract/dependency.md:3                              | correct-requirement-no-evidence     |
-| FND-011 | low      | 25 EARS grammar warnings on the new FR/NFR bodies (non-singular `shall`, agentless passive)         | spec/functional/FR-005-executable-skeletons.md:48                                    | wrong-requirement                   |
+| FND-011 | low      | 25 EARS grammar warnings on the new FR/NFR bodies (non-singular `shall`, agentless passive)         | spec/functional/FR-005-executable-templates.md:48                                    | wrong-requirement                   |
 | FND-012 | low      | `# pragma: no cover` marks the two missing-engine branches, which TC-057 does exercise; the merged business model carries none | tests/conftest.py:196, tests/conftest.py:199                                          | correct-requirement-no-evidence     |
 
 ## Finding detail

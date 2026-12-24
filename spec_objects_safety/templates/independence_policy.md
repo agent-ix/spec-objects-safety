@@ -4,7 +4,7 @@ title: "ProjectIndependencePolicy"
 type: independence_policy
 object: independence_policy
 ---
-<!-- independence_policy authoring skeleton (spec-objects-safety). FICTIONAL
+<!-- independence_policy authoring template (spec-objects-safety). FICTIONAL
      EXAMPLE ONLY: replace every row. For rail software start from
      `policies/rail-software-independence.md` in this package. Contract:
      - "## Basis": one row that says where the rules come from.

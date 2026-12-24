@@ -62,7 +62,7 @@ it with the edition it follows, and changes it as agreed with its assessor.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-502-AC-1 | The skeleton and the shipped policy each validate, and Quire extracts their levels in order, required roles, approval meanings, separations and sources. | Test |
+| FR-502-AC-1 | The template and the shipped policy each validate, and Quire extracts their levels in order, required roles, approval meanings, separations and sources. | Test |
 | FR-502-AC-2 | A separation outside the three values, an approval outside the two values, an empty source cell, a second row for one level and a second row for one approval meaning each fail validation naming the column or the value. | Test |
 | FR-502-AC-3 | Changing one row of the shipped document changes the report of FR-503 for the same release, with no change of code. | Test |
 | FR-502-AC-4 | The basis of the shipped policy says that the rules come from free public descriptions and that no standard was read, each separation names a listed source, and each source has an `https` address and a day. | Test |

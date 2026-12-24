@@ -4,7 +4,7 @@ title: "ProjectAcceptabilityPolicy"
 type: acceptability_policy
 object: acceptability_policy
 ---
-<!-- acceptability_policy authoring skeleton (spec-objects-safety). FICTIONAL
+<!-- acceptability_policy authoring template (spec-objects-safety). FICTIONAL
      EXAMPLE ONLY: every level, region, flag and cell is demonstrative and
      MUST be replaced with the project's approved policy before use. This
      module ships no policy, no default levels, no default regions and no
