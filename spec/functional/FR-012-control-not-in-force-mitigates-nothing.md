@@ -46,14 +46,16 @@ with the `to_require` endpoint tests of quire-rs FR-105.
 - The manifest SHALL require the Security module in `depends_on`, as `spec-objects-security` at `^0.3.0`, the lowest
   version range whose `control` can declare `status` and `validity_interval`. The range is matched against the manifest
   `version` field. A module version does not identify the two
-  fields: some 0.3.0 builds declare no `validity_interval`. Quire and Quoin do not read `depends_on`.
+  fields: some 0.3.0 builds declare no `validity_interval`. `quire validate` does not read `depends_on`;
+  `quire relations --module` refuses when no Security module matches it.
 - With no Security module, or with release 0.20.0 or earlier, validation SHALL fail: Quire drops
   `hazard-has-mitigation` and `failure-mode-has-mitigation` and reports `declared-model-dropped` as an error for each.
   Quire drops them because the only `status` with an `enum` is then that of a `tension`, which lacks `rejected`. The
   `tension` states stay the three of [FR-401](./FR-401-tension-object-type.md): a conflict is never `rejected`, and a
   fourth state would pass both tension completeness rules.
-- Release 0.30.0 declares neither field on a `control` and still loads both checks, which read the frontmatter of the
-  control document: a `class_reclassification` there has a `status` with `rejected` in its `enum`.
+- Under `quire validate`, release 0.30.0, which declares neither field on a `control`, still loads both checks. They
+  read the frontmatter of the control document: a `class_reclassification` there has a `status` with `rejected` in its
+  `enum`.
 
 ## Acceptance Criteria
 
