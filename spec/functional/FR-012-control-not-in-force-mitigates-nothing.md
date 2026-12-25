@@ -16,8 +16,8 @@ relationships:
 
 ## Description
 
-A `mitigates` or `assumes` edge alone does not show that a control is there: the control may have been rejected, may
-have ended or may not have started. The module SHALL count a control only while it is in force. The module states this
+A `mitigates` or `assumes` edge alone does not show that a control is there, because the edge stays when the control is
+rejected, has ended or has not started. The module SHALL count a control only while it is in force. The module states this
 with the `to_require` endpoint tests of quire-rs FR-105.
 
 ## Inputs

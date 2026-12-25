@@ -8,12 +8,11 @@ use std::path::Path;
 use ix_trace_rs::trace;
 use support::{copy_tree, fixtures, scratch, validate};
 
-/// Each finding of FR-012 the valid corpus can draw when its one control
-/// stops counting, by check and document.
-const DEPENDENTS: [(&str, &str); 5] = [
-    ("unmitigated-hazard", "HAZ-001.md"),
+/// Each finding of FR-012 the valid corpus draws when its one control stops
+/// counting, by check and document. HAZ-001 and FM-001 are not here: the
+/// corpus mitigates them with NFRs as well.
+const DEPENDENTS: [(&str, &str); 3] = [
     ("unmitigated-hazard", "HAZ-002.md"),
-    ("unmitigated-failure-mode", "FM-001.md"),
     ("unmitigated-failure-mode", "FM-002.md"),
     ("post-control-without-control", "EST-002.md"),
 ];
@@ -24,7 +23,7 @@ const CURRENT: &str = "validity_interval: {start: \"2000-01-01T00:00:00Z\"}\n";
 fn state(control: &Path, keys: &str) {
     let text = fs::read_to_string(control).expect("control");
     let changed = text.replacen("object: control\n", &format!("object: control\n{keys}"), 1);
-    assert_ne!(changed, text);
+    assert!(text.contains("object: control\n"));
     fs::write(control, changed).expect("write control");
 }
 
