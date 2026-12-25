@@ -16,7 +16,7 @@ QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
 
 # The Security module at a commit: no release declares a control's `status` or
 # `validity_interval` (FR-012).
-SECURITY_MODULE_REV := 7e819e014752967864e06612bbcf9d5671d43be5
+SECURITY_MODULE_REV := 47e777f4e6f19c1a0dd9fead0f0ad84c5ca5db83
 
 .PHONY: help
 help:
