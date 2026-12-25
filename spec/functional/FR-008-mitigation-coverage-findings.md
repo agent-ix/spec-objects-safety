@@ -33,7 +33,7 @@ The findings are produced by `quire validate --okf` over the fixture bundle with
 - The `unmitigated-hazard` check SHALL report nothing for a `hazard` that has an incoming `mitigates` edge.
 - The `unmitigated-failure-mode` check SHALL report each `failure_mode` that has no incoming `mitigates` edge, naming the failure mode.
 - The `unmitigated-failure-mode` check SHALL report nothing for a `failure_mode` that has an incoming `mitigates` edge.
-- With `to: []`, the checks SHALL accept an incoming `mitigates` edge from a document of any type.
+- With `to: []`, the checks SHALL accept an incoming `mitigates` edge from a document of any type that is in force ([FR-012](./FR-012-control-not-in-force-mitigates-nothing.md)).
 
 ## Acceptance Criteria
 

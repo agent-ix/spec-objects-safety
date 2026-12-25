@@ -46,6 +46,7 @@ pre-control value, and it declares no check that a pre-control estimate exists.
 
 - The manifest SHALL declare `assumes` as a verb from `risk_estimate` to `control`.
 - The manifest SHALL declare a required relation `post-control-assumes-control` (`from: risk_estimate`, `where: {field: phase, values: [post_control]}`, `edges: [assumes]`, `to: [control]`, `direction: outgoing`, `check: post-control-without-control`), advisory and tunable on its own `trace:<check>` key.
+- The relation SHALL count only a control in force, as [FR-012](./FR-012-control-not-in-force-mitigates-nothing.md) states.
 - The relation SHALL NOT report a `pre_control` estimate.
 - The relation SHALL be this requirement's own: the completeness relations of PLAT-1524 (FR-301, FR-303) do not cover `assumes`, and this requirement duplicates none of them.
 - Quire SHALL report `disallowed-edge-target` naming the target type for an `assumes` edge to any document type other than `control`.
