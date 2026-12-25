@@ -25,8 +25,8 @@ shipped teaching example and the shipped contract cannot disagree.
 ## Inputs
 
 - The Quire CLI (`quire validate`, `quire extract --semantic`, `quire lint`),
-  pinned with the upstream modules the test corpus loads in
-  `tools/package.json`.
+  pinned in the `Makefile`; the upstream modules the test corpus loads are pinned in
+  `tools/package.json`, and the Security module in the `Makefile`.
 - The emitted schemas of [FR-002](./FR-002-emitted-json-schemas.md) and the
   manifest of [FR-003](./FR-003-semantic-manifest-contract.md).
 - The typed-table and `sysml` cell grammars of quoin FR-071 and the clause

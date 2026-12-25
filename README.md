@@ -68,12 +68,12 @@ tests. There is no Python.
 ```bash
 make install        # npm ci: TypeSpec compiler, JSON Schema emitter, semantic-core
 make schemas        # emit spec_objects_safety/schemas/ from typespec/main.tsp
-make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make modules        # build the pinned Quire CLI and install upstream modules into tools/
 make test           # cargo test: Quire over tests/fixtures and the skeletons
 make lint           # schemas-check, cargo fmt --check, clippy
 ```
 
-`cargo test` runs five suites. `corpus` validates the synthetic risk file in
+`cargo test` runs six suites. `corpus` validates the synthetic risk file in
 `tests/fixtures/valid/` (the safety declarations, with the controls,
 requirements, verifications, threat, vulnerability, SOUP record, part and ADR
 they link to from the upstream modules) with `quire validate --okf --strict`
@@ -86,11 +86,12 @@ skeletons. `manifest` checks that Quire refuses an
 unknown `semantic` key by name, that the completeness findings are warnings
 that `--severity trace:<check>=error` escalates one at a time, and that
 `quire lint` applies the lint rules. `role_independence` runs the crate over
-extracted records. The corpus writes its invariants as
+extracted records. `control_in_force` checks that only a control in force
+mitigates or is assumed. The corpus writes its invariants as
 `filament` clauses, because strict validation refuses `ocl` clauses Quire
 carries unchecked. The Cargo package at the root is test-only, and no
 crate here is published or in the npm package. The Quire CLI and the upstream modules the corpus loads
-are pinned in `tools/package.json`.
+are pinned in the `Makefile` and `tools/package.json`.
 
 To add a rule, add the record to `valid/` if it needs one, then one
 `invalid/<case>/` holding only the changed or added files and the diagnostic it

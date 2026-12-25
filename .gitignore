@@ -1,4 +1,7 @@
 node_modules
+tools/quire-cli/
+tools/quire-rs/
+tools/spec-objects-security/
 target/
 *.log
 *.tgz

@@ -60,7 +60,7 @@ fn record(document: &str) -> Value {
     semantic
 }
 
-#[trace("TC-117", "FR-011-AC-1", "FR-011-AC-2")]
+#[trace("FR-011-AC-1", "FR-011-AC-2")]
 #[test]
 fn interaction_record_manifest_targets_are_exact() {
     let manifest = std::fs::read_to_string(root().join("spec_objects_safety/manifest.yaml"))
@@ -116,7 +116,7 @@ fn interaction_record_manifest_targets_are_exact() {
     assert!(manifest.contains("relationships, located-relationships]"));
 }
 
-#[trace("TC-121", "FR-011-AC-6")]
+#[trace("FR-011-AC-6")]
 #[test]
 fn generated_schemas_match_the_typespec_source() {
     let output = Command::new("node")
@@ -132,7 +132,7 @@ fn generated_schemas_match_the_typespec_source() {
     );
 }
 
-#[trace("TC-118", "FR-011-AC-1", "FR-011-AC-3")]
+#[trace("FR-011-AC-1", "FR-011-AC-3")]
 #[test]
 fn interaction_record_schemas_require_their_authored_values_and_are_closed() {
     for (name, required, details_name, values) in [

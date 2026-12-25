@@ -96,7 +96,7 @@ absent.
 | FR-203-AC-12 | A `hazard` fixture with `assessment` and a `risk_estimate` of its situation validate together, and no output derives one from the other. | Test |
 | FR-203-AC-13 | The manifest `lexicon` has an entry `probability`, and the module declares no type named `risk`. | Inspection |
 | FR-203-AC-14 | The emitted schema's level branch excludes `unknown`, `not_assessed` and `not_applicable`, and a fixture with `severity: not_assessed` validates only through the marker branch, which extraction reports as an `EpistemicState`, never as a level. | Test |
-| FR-203-AC-15 | The composed `RiskEstimate` data schema accepts the top-level `phase` copied from frontmatter alongside the body-extracted estimate, and rejects a phase outside `pre_control` and `post_control`. | Test (TC-108) |
+| FR-203-AC-15 | The composed `RiskEstimate` data schema accepts the top-level `phase` copied from frontmatter alongside the body-extracted estimate, and rejects a phase outside `pre_control` and `post_control`. | Test |
 
 ## Dependencies
 
