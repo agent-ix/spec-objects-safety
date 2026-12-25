@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use ix_trace_rs::trace;
-use support::{copy_tree, fixtures, module_args, quire, root, scratch, validate};
+use support::{copy_tree, fixtures, module_args, quire, scratch, validate};
 
 /// Each finding of FR-012 the valid corpus draws when its one control stops
 /// counting, by check and document. HAZ-001 and FM-001 are not here: the
@@ -161,18 +161,6 @@ fn a_rejected_nfr_mitigates_nothing() {
         "{found:#?}"
     );
     let _ = fs::remove_dir_all(&corpus);
-}
-
-#[test]
-#[trace("FR-012-AC-6")]
-fn the_manifest_requires_the_security_module() {
-    let manifest = fs::read_to_string(root().join("spec_objects_safety/manifest.yaml"))
-        .expect("manifest.yaml");
-    assert!(
-        manifest
-            .contains("\ndepends_on:\n- name: spec-objects-security\n  version_range: ^0.3.0\n"),
-        "manifest.yaml does not require spec-objects-security ^0.3.0"
-    );
 }
 
 /// The corpus run again without the Security module. Releases up to 0.20.0

@@ -20,7 +20,8 @@ the domain lexicon, and the `traceability` model that reports, among
 other gaps, a hazard nothing mitigates.
 
 A rejected, expired or not-yet-valid control mitigates nothing. The manifest
-therefore requires `spec-objects-security` `^0.3.0` in `depends_on`. Quire does
+therefore requires `spec-objects-security` `^0.3.0` in `depends_on`, a range
+matched against the manifest `version` field. Quire does
 not read that entry. With no Security module, or with release 0.20.0 or earlier,
 validation fails with `declared-model-dropped`.
 

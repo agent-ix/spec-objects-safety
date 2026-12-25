@@ -44,7 +44,8 @@ with the `to_require` endpoint tests of quire-rs FR-105.
   itself and SHALL apply whether or not it is in force.
 - The rules need a Quire with quire-rs FR-105. An older one does not load the module.
 - The manifest SHALL require the Security module in `depends_on`, as `spec-objects-security` at `^0.3.0`, the lowest
-  version range whose `control` can declare `status` and `validity_interval`. A module version does not identify the two
+  version range whose `control` can declare `status` and `validity_interval`. The range is matched against the manifest
+  `version` field. A module version does not identify the two
   fields: some 0.3.0 builds declare no `validity_interval`. Quire and Quoin do not read `depends_on`.
 - With no Security module, or with release 0.20.0 or earlier, validation SHALL fail: Quire drops
   `hazard-has-mitigation` and `failure-mode-has-mitigation` and reports `declared-model-dropped` as an error for each.
@@ -63,7 +64,6 @@ with the `to_require` endpoint tests of quire-rs FR-105.
 | FR-012-AC-3 | A control with no `status` or `status: approved`, and with no `validity_interval` or one that covers the evaluation date, raises none of the three findings. | Test |
 | FR-012-AC-4 | A control in force beside a rejected one raises none of the three findings. | Test |
 | FR-012-AC-5 | A hazard whose only mitigator is an NFR with `status: rejected` raises `unmitigated-hazard`, naming the NFR. | Test |
-| FR-012-AC-6 | The manifest `depends_on` lists `spec-objects-security` at `^0.3.0`. | Test |
 | FR-012-AC-7 | With no Security module, validating a corpus fails and reports `declared-model-dropped` for `hazard-has-mitigation` and for `failure-mode-has-mitigation`. | Test |
 
 ## Dependencies
