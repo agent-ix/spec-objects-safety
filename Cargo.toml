@@ -39,3 +39,7 @@ path = "tests/manifest.rs"
 [[test]]
 name = "role_independence"
 path = "tests/role_independence.rs"
+
+[[test]]
+name = "control_in_force"
+path = "tests/control_in_force.rs"

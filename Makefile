@@ -9,6 +9,15 @@
 
 CARGO ?= cargo
 
+# The Quire CLI the tests run, built with a quire-rs ahead of the one it names:
+# the endpoint tests of FR-012 need quire-rs FR-105.
+QUIRE_CLI_REV := c831e652ec21cf0d15dcfb9856b80dcec3897984
+QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
+
+# The Security module at a commit: no release declares a control's `status` or
+# `validity_interval` (FR-012).
+SECURITY_MODULE_REV := 0ad06c60b8fda18e238f0b495a3ff264956b7212
+
 .PHONY: help
 help:
 	@echo "make install        - npm ci: the pinned TypeSpec compiler, emitter and semantic-core"
@@ -37,6 +46,17 @@ schemas-check:
 .PHONY: modules
 modules:
 	npm ci --prefix tools --no-audit --no-fund
+	rm -rf tools/spec-objects-security
+	git init -q tools/spec-objects-security
+	git -C tools/spec-objects-security fetch -q --depth 1 https://github.com/agent-ix/spec-objects-security $(SECURITY_MODULE_REV)
+	git -C tools/spec-objects-security checkout -q FETCH_HEAD
+	cp -R tools/spec-objects-security/spec_objects_security tools/node_modules/@agent-ix/spec-objects-security
+	rm -rf tools/quire-rs
+	git init -q tools/quire-rs
+	git -C tools/quire-rs fetch -q --depth 1 https://github.com/agent-ix/quire-rs $(QUIRE_RS_REV)
+	git -C tools/quire-rs checkout -q FETCH_HEAD
+	$(CARGO) install --force --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli \
+		--config "patch.'https://github.com/agent-ix/quire-rs'.quire-rs.path='$(CURDIR)/tools/quire-rs'" quire-cli
 
 .PHONY: test
 test:
@@ -60,4 +80,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules target
+	rm -rf node_modules tools/node_modules tools/quire-cli tools/quire-rs tools/spec-objects-security target

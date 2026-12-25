@@ -1281,6 +1281,10 @@ traceability:
     from: hazard
     edges: [mitigates]
     to: []
+    # FR-012: only a control in force counts.
+    to_require:
+    - {field: status, none_of: [rejected]}
+    - {field: validity_interval, in_effect: true}
     direction: incoming
     check: unmitigated-hazard
   # A failure mode nothing mitigates is the same statement one level down.
@@ -1291,6 +1295,10 @@ traceability:
     from: failure_mode
     edges: [mitigates]
     to: []
+    # FR-012: only a control in force counts.
+    to_require:
+    - {field: status, none_of: [rejected]}
+    - {field: validity_interval, in_effect: true}
     direction: incoming
     check: unmitigated-failure-mode
   # The reverse reading (PLAT-1477): a safety-classified requirement answers a
@@ -1383,6 +1391,10 @@ traceability:
     where: {field: phase, values: [post_control]}
     edges: [assumes]
     to: [control]
+    # FR-012: only a control in force counts.
+    to_require:
+    - {field: status, none_of: [rejected]}
+    - {field: validity_interval, in_effect: true}
     direction: outgoing
     check: post-control-without-control
   # A post-control estimate has a residual-risk record. Presence is tested, so
