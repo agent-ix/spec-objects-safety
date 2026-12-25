@@ -132,3 +132,32 @@ fn a_control_in_force_beside_a_rejected_one_is_enough() {
     assert!(found.is_empty(), "{found:#?}");
     let _ = fs::remove_dir_all(&corpus);
 }
+
+/// HAZ-001 is left with NFR-101 as its only mitigator.
+#[test]
+#[trace("FR-012-AC-5")]
+fn a_rejected_nfr_mitigates_nothing() {
+    let corpus = corpus_with("rejected-nfr", CURRENT);
+    let control = corpus.join("spec/CTRL-001.md");
+    let text = fs::read_to_string(&control).expect("CTRL-001");
+    let changed = text.replacen("  - target: HAZ-001\n    type: mitigates\n", "", 1);
+    assert_ne!(changed, text);
+    fs::write(&control, changed).expect("write CTRL-001");
+    let found = findings(&corpus);
+    assert!(found.is_empty(), "{found:#?}");
+    let nfr = corpus.join("spec/NFR-101.md");
+    let text = fs::read_to_string(&nfr).expect("NFR-101");
+    let changed = text.replacen("type: NFR\n", "type: NFR\nstatus: rejected\n", 1);
+    assert_ne!(changed, text);
+    fs::write(&nfr, changed).expect("write NFR-101");
+    let found = findings(&corpus);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        found[0].contains("HAZ-001.md")
+            && found[0].ends_with("[unmitigated-hazard]")
+            && found[0].contains("'NFR-101'")
+            && found[0].contains("status holds 'rejected'"),
+        "{found:#?}"
+    );
+    let _ = fs::remove_dir_all(&corpus);
+}

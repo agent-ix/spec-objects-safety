@@ -178,8 +178,7 @@ safety domain needs; FR-005 makes the skeletons executable fixtures; FR-006
 keeps the cross-module types referenced rather than copied. `integration/` carries the Quoin install
 boundary; the Quire engine boundary has no IT artifact of its own — the FR-003
 and FR-005 test harness is this module's Quire contract test, and the Quire
-CLI version is pinned once in `tools/package.json` (FR-005 Inputs). The Test Matrix in `tests.md` records
-every criterion's test case.
+CLI version is pinned once in `tools/package.json` (FR-005 Inputs).
 
 ## References
 

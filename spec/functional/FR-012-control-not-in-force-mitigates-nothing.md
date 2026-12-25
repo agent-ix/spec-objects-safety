@@ -54,6 +54,7 @@ with the `to_require` endpoint tests of quire-rs FR-105.
 | FR-012-AC-2 | The same three findings are raised, each naming the control, when the only control's `validity_interval` has ended or has not started. | Test |
 | FR-012-AC-3 | A control with no `status` or `status: approved`, and with no `validity_interval` or one that covers the evaluation date, raises none of the three findings. | Test |
 | FR-012-AC-4 | A control in force beside a rejected one raises none of the three findings. | Test |
+| FR-012-AC-5 | A hazard whose only mitigator is an NFR with `status: rejected` raises `unmitigated-hazard`, naming the NFR. | Test |
 
 ## Dependencies
 

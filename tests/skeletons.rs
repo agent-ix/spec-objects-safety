@@ -108,7 +108,7 @@ fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-#[trace("TC-120", "FR-011-AC-5")]
+#[trace("FR-011-AC-5")]
 #[test]
 fn the_three_interaction_skeletons_validate_as_shipped() {
     for name in ["use_scenario", "use_error", "usability_evaluation"] {

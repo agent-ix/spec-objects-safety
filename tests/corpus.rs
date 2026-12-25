@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use ix_trace_rs::trace;
 use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
-#[trace("TC-118", "FR-011-AC-3", "FR-501-AC-3", "FR-501-AC-4")]
+#[trace("FR-011-AC-3", "FR-501-AC-3", "FR-501-AC-4")]
 #[test]
 fn valid_corpus_passes_strict_validation() {
     let valid = fixtures().join("valid");
@@ -27,7 +27,7 @@ fn valid_corpus_passes_strict_validation() {
     );
 }
 
-#[trace("TC-119", "FR-011-AC-4", "FR-501-AC-2", "FR-501-AC-4", "FR-502-AC-2")]
+#[trace("FR-011-AC-4", "FR-501-AC-2", "FR-501-AC-4", "FR-502-AC-2")]
 #[test]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
