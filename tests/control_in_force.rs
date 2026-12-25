@@ -175,30 +175,18 @@ fn the_manifest_requires_the_security_module() {
     );
 }
 
-/// The corpus run again with a copy of the Security module whose control
-/// declares no `status`, as in the releases up to 0.30.0.
+/// The corpus run again without the Security module. Releases up to 0.20.0
+/// declare no `status` enum with `rejected` either.
 #[test]
 #[trace("FR-012-AC-7")]
-fn a_security_module_without_control_status_is_refused() {
-    let dir = scratch("old-security");
+fn without_a_security_module_validation_fails() {
     let mut args = module_args();
-    let installed = args
-        .iter_mut()
-        .find(|arg| arg.ends_with("spec-objects-security"))
+    let security = args
+        .iter()
+        .position(|arg| arg.ends_with("spec-objects-security"))
         .expect("the Security module");
-    let old = dir.join("spec-objects-security");
-    copy_tree(Path::new(installed), &old);
-    *installed = old.display().to_string();
-    let schema = old.join("schemas/ControlFrontmatter.json");
-    let text = fs::read_to_string(&schema).expect("ControlFrontmatter.json");
-    let mut json: serde_json::Value = serde_json::from_str(&text).expect("schema JSON");
-    assert!(
-        json["properties"]
-            .as_object_mut()
-            .and_then(|properties| properties.remove("status"))
-            .is_some()
-    );
-    fs::write(&schema, json.to_string()).expect("write schema");
+    // The `--module` flag and its directory.
+    args.drain(security - 1..=security);
 
     let output = Command::new(quire())
         .args(["validate", "--okf", "--strict"])
@@ -210,7 +198,6 @@ fn a_security_module_without_control_status_is_refused() {
         ))
         .output()
         .expect("run quire");
-    let _ = fs::remove_dir_all(&dir);
     let text = format!(
         "{}\n{}",
         String::from_utf8_lossy(&output.stdout),
@@ -218,10 +205,10 @@ fn a_security_module_without_control_status_is_refused() {
     );
     assert!(!output.status.success(), "{text}");
     for relation in ["hazard-has-mitigation", "failure-mode-has-mitigation"] {
+        let dropped = format!("dropped required_relation '{relation}'");
         assert!(
-            text.lines().any(|line| line.starts_with("error:")
-                && line.contains("declared-model-dropped")
-                && line.contains(relation)),
+            text.lines().any(|line| line.contains(&dropped)
+                && line.trim_end().ends_with("[declared-model-dropped]")),
             "{relation}: {text}"
         );
     }

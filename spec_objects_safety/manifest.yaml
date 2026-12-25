@@ -8,8 +8,7 @@ core_record:
     id: enterprise
     version: 1.0.0
 # The mitigation checks of FR-012 read a control's `status` and
-# `validity_interval`. Nothing enforces this entry: a Security module without
-# `status` is refused by the `declared-model-dropped` error its checks draw.
+# `validity_interval`. Quire and Quoin do not read this entry.
 depends_on:
 - name: spec-objects-security
   version_range: ^0.3.0

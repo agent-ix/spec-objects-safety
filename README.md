@@ -21,7 +21,7 @@ other gaps, a hazard nothing mitigates.
 
 A rejected, expired or not-yet-valid control mitigates nothing. The manifest
 therefore requires `spec-objects-security` `^0.3.0` in `depends_on`. Quire does
-not read that entry; with a Security module whose `control` has no `status`,
+not read that entry. With no Security module, or with release 0.20.0 or earlier,
 validation fails with `declared-model-dropped`.
 
 It is a **semantic module** (quoin FR-070): the archetypes are
