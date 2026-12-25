@@ -43,8 +43,19 @@ with the `to_require` endpoint tests of quire-rs FR-105.
 - The `control-without-*` checks of [FR-302](./FR-302-risk-control-implemented-and-verified.md) report on the control
   itself and SHALL apply whether or not it is in force.
 - The rules need a Quire with quire-rs FR-105. An older one does not load the module.
-- The rules need a Security module whose `control` declares `status`. With one that does not, Quire drops
-  `hazard-has-mitigation` and `failure-mode-has-mitigation` and reports `declared-model-dropped`.
+- The manifest SHALL require the Security module in `depends_on`, as `spec-objects-security` at `^0.3.0`, the lowest
+  version range whose `control` can declare `status` and `validity_interval`. The range is matched against the manifest
+  `version` field. A module version does not identify the two
+  fields: some 0.3.0 builds declare no `validity_interval`. `quire validate` does not read `depends_on`;
+  `quire relations --module` refuses when no Security module matches it.
+- With no Security module, or with release 0.20.0 or earlier, validation SHALL fail: Quire drops
+  `hazard-has-mitigation` and `failure-mode-has-mitigation` and reports `declared-model-dropped` as an error for each.
+  Quire drops them because the only `status` with an `enum` is then that of a `tension`, which lacks `rejected`. The
+  `tension` states stay the three of [FR-401](./FR-401-tension-object-type.md): a conflict is never `rejected`, and a
+  fourth state would pass both tension completeness rules.
+- Under `quire validate`, release 0.30.0, which declares neither field on a `control`, still loads both checks. They
+  read the frontmatter of the control document: a `class_reclassification` there has a `status` with `rejected` in its
+  `enum`.
 
 ## Acceptance Criteria
 
@@ -55,6 +66,7 @@ with the `to_require` endpoint tests of quire-rs FR-105.
 | FR-012-AC-3 | A control with no `status` or `status: approved`, and with no `validity_interval` or one that covers the evaluation date, raises none of the three findings. | Test |
 | FR-012-AC-4 | A control in force beside a rejected one raises none of the three findings. | Test |
 | FR-012-AC-5 | A hazard whose only mitigator is an NFR with `status: rejected` raises `unmitigated-hazard`, naming the NFR. | Test |
+| FR-012-AC-7 | With no Security module, validating a corpus fails and reports `declared-model-dropped` for `hazard-has-mitigation` and for `failure-mode-has-mitigation`. | Test |
 
 ## Dependencies
 

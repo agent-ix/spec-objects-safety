@@ -19,6 +19,12 @@ independence rules they are compared with — with their body contracts, their a
 the domain lexicon, and the `traceability` model that reports, among
 other gaps, a hazard nothing mitigates.
 
+A rejected, expired or not-yet-valid control mitigates nothing. The manifest
+therefore requires `spec-objects-security` `^0.3.0` in `depends_on`, a range
+matched against the manifest `version` field. `quire validate` does not read that
+entry, but `quire relations` refuses when it is not met. With no Security module,
+or with release 0.20.0 or earlier, validation fails with `declared-model-dropped`.
+
 It is a **semantic module** (quoin FR-070): the archetypes are
 authored in `typespec/main.tsp` against `@agent-ix/semantic-core`, emitted to
 JSON Schema 2020-12 under `spec_objects_safety/schemas/`, and referenced from

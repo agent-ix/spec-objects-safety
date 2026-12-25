@@ -3,10 +3,11 @@
 mod support;
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use ix_trace_rs::trace;
-use support::{copy_tree, fixtures, scratch, validate};
+use support::{copy_tree, fixtures, module_args, quire, scratch, validate};
 
 /// Each finding of FR-012 the valid corpus draws when its one control stops
 /// counting, by check and document. HAZ-001 and FM-001 are not here: the
@@ -48,7 +49,7 @@ fn findings(corpus: &Path) -> Vec<String> {
 }
 
 /// The valid corpus with `keys` on CTRL-001, its only control.
-fn corpus_with(name: &str, keys: &str) -> std::path::PathBuf {
+fn corpus_with(name: &str, keys: &str) -> PathBuf {
     let corpus = scratch(name);
     copy_tree(&fixtures().join("valid"), &corpus);
     state(&corpus.join("spec/CTRL-001.md"), keys);
@@ -160,4 +161,43 @@ fn a_rejected_nfr_mitigates_nothing() {
         "{found:#?}"
     );
     let _ = fs::remove_dir_all(&corpus);
+}
+
+/// The corpus run again without the Security module. Releases up to 0.20.0
+/// declare no `status` enum with `rejected` either.
+#[test]
+#[trace("FR-012-AC-7")]
+fn without_a_security_module_validation_fails() {
+    let mut args = module_args();
+    let security = args
+        .iter()
+        .position(|arg| arg.ends_with("spec-objects-security"))
+        .expect("the Security module");
+    // The `--module` flag and its directory.
+    args.drain(security - 1..=security);
+
+    let output = Command::new(quire())
+        .args(["validate", "--okf", "--strict"])
+        .args(&args)
+        .arg("--repo")
+        .arg(format!(
+            "example-org/example-kb={}",
+            fixtures().join("valid").display()
+        ))
+        .output()
+        .expect("run quire");
+    let text = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(!output.status.success(), "{text}");
+    for relation in ["hazard-has-mitigation", "failure-mode-has-mitigation"] {
+        let dropped = format!("dropped required_relation '{relation}'");
+        assert!(
+            text.lines().any(|line| line.contains(&dropped)
+                && line.trim_end().ends_with("[declared-model-dropped]")),
+            "{relation}: {text}"
+        );
+    }
 }
