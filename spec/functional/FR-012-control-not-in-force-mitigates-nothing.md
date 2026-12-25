@@ -46,11 +46,13 @@ with the `to_require` endpoint tests of quire-rs FR-105.
 - The manifest SHALL require the Security module in `depends_on`, as `spec-objects-security` at `^0.3.0`, the lowest
   version range whose `control` can declare `status` and `validity_interval`. A module version does not identify the two
   fields: some 0.3.0 builds declare no `validity_interval`. Quire and Quoin do not read `depends_on`.
-- With a Security module whose `control` declares no `status`, validation SHALL fail: Quire drops
+- With no Security module, or with release 0.20.0 or earlier, validation SHALL fail: Quire drops
   `hazard-has-mitigation` and `failure-mode-has-mitigation` and reports `declared-model-dropped` as an error for each.
-  The drop follows from the `status` of a `tension`, the only `status` with an `enum` here, which lacks `rejected`. The
+  Quire drops them because the only `status` with an `enum` is then that of a `tension`, which lacks `rejected`. The
   `tension` states stay the three of [FR-401](./FR-401-tension-object-type.md): a conflict is never `rejected`, and a
   fourth state would pass both tension completeness rules.
+- Release 0.30.0 declares neither field on a `control` and still loads both checks, which read the frontmatter of the
+  control document: a `class_reclassification` there has a `status` with `rejected` in its `enum`.
 
 ## Acceptance Criteria
 
@@ -62,7 +64,7 @@ with the `to_require` endpoint tests of quire-rs FR-105.
 | FR-012-AC-4 | A control in force beside a rejected one raises none of the three findings. | Test |
 | FR-012-AC-5 | A hazard whose only mitigator is an NFR with `status: rejected` raises `unmitigated-hazard`, naming the NFR. | Test |
 | FR-012-AC-6 | The manifest `depends_on` lists `spec-objects-security` at `^0.3.0`. | Test |
-| FR-012-AC-7 | With a Security module whose `control` declares no `status`, validating a corpus fails and reports `declared-model-dropped` for `hazard-has-mitigation` and for `failure-mode-has-mitigation`. | Test |
+| FR-012-AC-7 | With no Security module, validating a corpus fails and reports `declared-model-dropped` for `hazard-has-mitigation` and for `failure-mode-has-mitigation`. | Test |
 
 ## Dependencies
 
