@@ -3,10 +3,11 @@
 mod support;
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use ix_trace_rs::trace;
-use support::{copy_tree, fixtures, scratch, validate};
+use support::{copy_tree, fixtures, module_args, quire, root, scratch, validate};
 
 /// Each finding of FR-012 the valid corpus draws when its one control stops
 /// counting, by check and document. HAZ-001 and FM-001 are not here: the
@@ -48,7 +49,7 @@ fn findings(corpus: &Path) -> Vec<String> {
 }
 
 /// The valid corpus with `keys` on CTRL-001, its only control.
-fn corpus_with(name: &str, keys: &str) -> std::path::PathBuf {
+fn corpus_with(name: &str, keys: &str) -> PathBuf {
     let corpus = scratch(name);
     copy_tree(&fixtures().join("valid"), &corpus);
     state(&corpus.join("spec/CTRL-001.md"), keys);
@@ -160,4 +161,68 @@ fn a_rejected_nfr_mitigates_nothing() {
         "{found:#?}"
     );
     let _ = fs::remove_dir_all(&corpus);
+}
+
+#[test]
+#[trace("FR-012-AC-6")]
+fn the_manifest_requires_the_security_module() {
+    let manifest = fs::read_to_string(root().join("spec_objects_safety/manifest.yaml"))
+        .expect("manifest.yaml");
+    assert!(
+        manifest
+            .contains("\ndepends_on:\n- name: spec-objects-security\n  version_range: ^0.3.0\n"),
+        "manifest.yaml does not require spec-objects-security ^0.3.0"
+    );
+}
+
+/// The corpus run again with a copy of the Security module whose control
+/// declares no `status`, as in the releases up to 0.30.0.
+#[test]
+#[trace("FR-012-AC-7")]
+fn a_security_module_without_control_status_is_refused() {
+    let dir = scratch("old-security");
+    let mut args = module_args();
+    let installed = args
+        .iter_mut()
+        .find(|arg| arg.ends_with("spec-objects-security"))
+        .expect("the Security module");
+    let old = dir.join("spec-objects-security");
+    copy_tree(Path::new(installed), &old);
+    *installed = old.display().to_string();
+    let schema = old.join("schemas/ControlFrontmatter.json");
+    let text = fs::read_to_string(&schema).expect("ControlFrontmatter.json");
+    let mut json: serde_json::Value = serde_json::from_str(&text).expect("schema JSON");
+    assert!(
+        json["properties"]
+            .as_object_mut()
+            .and_then(|properties| properties.remove("status"))
+            .is_some()
+    );
+    fs::write(&schema, json.to_string()).expect("write schema");
+
+    let output = Command::new(quire())
+        .args(["validate", "--okf", "--strict"])
+        .args(&args)
+        .arg("--repo")
+        .arg(format!(
+            "example-org/example-kb={}",
+            fixtures().join("valid").display()
+        ))
+        .output()
+        .expect("run quire");
+    let _ = fs::remove_dir_all(&dir);
+    let text = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(!output.status.success(), "{text}");
+    for relation in ["hazard-has-mitigation", "failure-mode-has-mitigation"] {
+        assert!(
+            text.lines().any(|line| line.starts_with("error:")
+                && line.contains("declared-model-dropped")
+                && line.contains(relation)),
+            "{relation}: {text}"
+        );
+    }
 }

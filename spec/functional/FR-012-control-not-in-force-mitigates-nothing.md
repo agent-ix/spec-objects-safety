@@ -48,7 +48,7 @@ with the `to_require` endpoint tests of quire-rs FR-105.
   fields: some 0.3.0 builds declare no `validity_interval`. Quire and Quoin do not read `depends_on`.
 - With a Security module whose `control` declares no `status`, validation SHALL fail: Quire drops
   `hazard-has-mitigation` and `failure-mode-has-mitigation` and reports `declared-model-dropped` as an error for each.
-  The drop follows from the `status` of a `tension`, the only other `status` with an `enum`, which lacks `rejected`. The
+  The drop follows from the `status` of a `tension`, the only `status` with an `enum` here, which lacks `rejected`. The
   `tension` states stay the three of [FR-401](./FR-401-tension-object-type.md): a conflict is never `rejected`, and a
   fourth state would pass both tension completeness rules.
 

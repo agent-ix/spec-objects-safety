@@ -19,6 +19,11 @@ independence rules they are compared with — with their body contracts, their a
 the domain lexicon, and the `traceability` model that reports, among
 other gaps, a hazard nothing mitigates.
 
+A rejected, expired or not-yet-valid control mitigates nothing. The manifest
+therefore requires `spec-objects-security` `^0.3.0` in `depends_on`. Quire does
+not read that entry; with a Security module whose `control` has no `status`,
+validation fails with `declared-model-dropped`.
+
 It is a **semantic module** (quoin FR-070): the archetypes are
 authored in `typespec/main.tsp` against `@agent-ix/semantic-core`, emitted to
 JSON Schema 2020-12 under `spec_objects_safety/schemas/`, and referenced from
