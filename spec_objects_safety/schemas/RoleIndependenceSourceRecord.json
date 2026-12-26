@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/RoleIndependenceSourceRecord.json",
+  "type": "object",
+  "properties": {
+    "record": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^spec/[^<>]+$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "record",
+    "path",
+    "sha256"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "The two typed source records used to compute a release-independence report.",
+  "additionalProperties": false
+}
