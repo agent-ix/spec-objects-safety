@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/RoleIndependenceReport.json",
+  "type": "object",
+  "properties": {
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/FieldDecl.json"
+      },
+      "minItems": 1,
+      "contains": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/IdentityField.json"
+      }
+    },
+    "outcome": {
+      "type": "string",
+      "const": "met"
+    },
+    "release_roles": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/RoleIndependenceSourceRecord.json"
+    },
+    "independence_policy": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/RoleIndependenceSourceRecord.json"
+    },
+    "input_json": {
+      "type": "string",
+      "minLength": 2
+    },
+    "report_json": {
+      "type": "string",
+      "minLength": 2
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/RelationDecl.json"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/ClauseRef.json"
+      }
+    }
+  },
+  "required": [
+    "fields",
+    "outcome",
+    "release_roles",
+    "independence_policy",
+    "input_json",
+    "report_json"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A Quoin-generated record for a release whose policy outcome is met.",
+  "additionalProperties": false
+}

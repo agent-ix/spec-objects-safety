@@ -1166,3 +1166,42 @@ model IndependencePolicy {
   clauses?: ClauseRef[];
   ...Record<never>;
 }
+
+/** The two typed source records used to compute a release-independence report. */
+@extension("additionalProperties", false)
+model RoleIndependenceSourceRecord {
+  record: SemanticId;
+
+  @pattern("^spec/[^<>]+$")
+  path: string;
+
+  @pattern("^[0-9a-f]{64}$")
+  sha256: string;
+
+  ...Record<never>;
+}
+
+/** A Quoin-generated record for a release whose policy outcome is met. */
+@extension("additionalProperties", false)
+model RoleIndependenceReport {
+  @minItems(1)
+  @contains(IdentityField)
+  fields: FieldDecl[];
+
+  outcome: "met";
+  release_roles: RoleIndependenceSourceRecord;
+  independence_policy: RoleIndependenceSourceRecord;
+
+  @minLength(2)
+  input_json: string;
+
+  @minLength(2)
+  report_json: string;
+
+  @minItems(2)
+  @maxItems(2)
+  @uniqueItems
+  relations?: RelationDecl[];
+  clauses?: ClauseRef[];
+  ...Record<never>;
+}

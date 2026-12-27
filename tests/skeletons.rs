@@ -74,13 +74,35 @@ fn validate_replaced_cell(
     outcome
 }
 
+#[trace("FR-503-AC-17")]
+#[test]
+fn role_independence_report_requires_met_and_both_source_links() {
+    let (success, errors) = validate_replaced_cell(
+        "role-report-not-met",
+        "role_independence_report",
+        "outcome: met",
+        "outcome: not_met",
+    );
+    assert!(!success, "a non-met report was accepted");
+    assert!(!errors.is_empty(), "the invalid outcome had no diagnostic");
+
+    let (success, errors) = validate_replaced_cell(
+        "role-report-wrong-link",
+        "role_independence_report",
+        "record: ix://example/INDEPENDENCE-POLICY-001",
+        "record: HAZ-001",
+    );
+    assert!(!success, "a non-semantic source id was accepted");
+    assert!(!errors.is_empty(), "the invalid source id had no diagnostic");
+}
+
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
 /// Trace: FR-110-AC-1.
 #[test]
 fn every_skeleton_a_person_writes_from_validates_with_no_error() {
     let dir = skeletons_dir();
     let exported = exports();
-    assert_eq!(exported.len(), 20, "{exported:?}");
+    assert_eq!(exported.len(), 21, "{exported:?}");
     for name in &exported {
         assert!(
             dir.join(format!("{name}.md")).is_file(),
@@ -118,10 +140,14 @@ fn the_three_interaction_skeletons_validate_as_shipped() {
     }
 }
 
-#[trace("FR-501-AC-1", "FR-502-AC-1")]
+#[trace("FR-501-AC-1", "FR-502-AC-1", "FR-503-AC-17")]
 #[test]
-fn the_role_record_and_policy_skeletons_validate_as_shipped() {
-    for name in ["release_roles", "independence_policy"] {
+fn the_role_records_and_report_skeletons_validate_as_shipped() {
+    for name in [
+        "release_roles",
+        "independence_policy",
+        "role_independence_report",
+    ] {
         let (success, errors) = validate(&skeletons_dir().join(format!("{name}.md")));
         assert!(success && errors.is_empty(), "{name}: {errors:?}");
     }

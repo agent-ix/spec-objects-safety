@@ -41,6 +41,7 @@ semantic:
   - tension
   - independence_policy
   - release_roles
+  - role_independence_report
   # EMPTY ON PURPOSE, and not a claim that this module stands alone. A hazard
   # references controls (`agent-ix/spec-objects-security` `control`), risks
   # (`risk`), the interfaces and components a failure mode sits in
@@ -1234,6 +1235,29 @@ object_types:
           from: section_body
           after_heading: Invariants
           required: false
+
+# ── role_independence_report ─────────────────────────────────────────────
+# FR-503: a generated, typed report is evidence only when the checked release
+# meets its policy. The two source records remain explicit references; a raw
+# release_roles record is not an independence result.
+- name: role_independence_report
+  allowed_links:
+    references: [release_roles, independence_policy]
+  data_schema:
+    schema: schemas/RoleIndependenceReport.json
+  body_extraction:
+    yield_pattern:
+      match:
+        id: *id001
+        title: *id002
+        type: *id003
+        properties:
+          from: table_row
+          under_section: Properties
+          required: true
+          assert:
+            columns: [Field, Type, Multiplicity, Constraints]
+            min_rows: 1
 
 # FR-058 (quire-rs): upward-trace completeness. THE POINT OF THIS
 # MODULE, and the reason agent-ix/spec-objects-security#5 exists.
