@@ -4,7 +4,7 @@ title: "ProjectRiskManagementPlan"
 type: risk_management_plan
 object: risk_management_plan
 ---
-<!-- risk_management_plan authoring skeleton (spec-objects-safety). FICTIONAL
+<!-- risk_management_plan authoring template (spec-objects-safety). FICTIONAL
      EXAMPLE ONLY: every row is demonstrative and MUST be replaced with the
      project's actual plan before use. This module ships no approved plan,
      no default responsibility and no default method, and no tool fills one in.

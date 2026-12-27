@@ -4,7 +4,7 @@ title: "ResidualRiskOfDecelerationSituation"
 type: residual_risk
 object: residual_risk
 ---
-<!-- residual_risk authoring skeleton (spec-objects-safety). FICTIONAL EXAMPLE
+<!-- residual_risk authoring template (spec-objects-safety). FICTIONAL EXAMPLE
      ONLY: the rationale is demonstrative and MUST be replaced before use.
      This example records no decision or approval. Contract (manifest body_extraction
      asserts):

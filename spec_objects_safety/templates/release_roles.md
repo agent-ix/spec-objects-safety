@@ -4,7 +4,7 @@ title: "ProductReleaseRoles"
 type: release_roles
 object: release_roles
 ---
-<!-- release_roles authoring skeleton (spec-objects-safety). FICTIONAL EXAMPLE
+<!-- release_roles authoring template (spec-objects-safety). FICTIONAL EXAMPLE
      ONLY: nobody named here held a role. Replace every row. Contract:
      - "## Release": one row.
      - "## Items": one row per item, with the level your project assigned.

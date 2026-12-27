@@ -11,7 +11,7 @@ relationships:
 
 ## Statement
 
-The `tension` schema, skeleton and manifest entry SHALL use generic terms only.
+The `tension` schema, template and manifest entry SHALL use generic terms only.
 
 The module SHALL take every `tension` acceptance from a person's written name and from nothing it computes.
 
@@ -25,12 +25,12 @@ rule or a default would be a risk nobody owns. Source: PLAT-1480.
 | Metric | Target | Threshold | Method |
 |--------|--------|-----------|--------|
 | Schema defaults for `decided_by` or `status` | 0 | 0 | Test |
-| Paywalled-standard names or quotations in the `tension` schema, skeleton and manifest entry | 0 | 0 | Inspection |
+| Paywalled-standard names or quotations in the `tension` schema, template and manifest entry | 0 | 0 | Inspection |
 
 ## Verification
 
 A test reads the emitted `Tension.json` and asserts it declares no default for `decided_by` or
-`status`. An inspection of the schema, skeleton and manifest entry confirms no paywalled text.
+`status`. An inspection of the schema, template and manifest entry confirms no paywalled text.
 
 ## Dependencies
 

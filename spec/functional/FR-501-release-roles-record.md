@@ -56,8 +56,8 @@ read here.
 - Several people MAY hold one role for one item. Each has a row.
 - The type SHALL allow a `references` edge to `independence_policy` documents and to nothing else.
 - The record schema SHALL NOT declare a statement of independence, an approver, a date or a signature.
-- The skeleton SHALL validate as shipped.
-- The skeleton SHALL say that its values are fictional.
+- The template SHALL validate as shipped.
+- The template SHALL say that its values are fictional.
 
 ## Acceptance Criteria
 

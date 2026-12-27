@@ -50,7 +50,7 @@ NOT create a safety judgement.
 - The module SHALL add no new edge verb.
 - The module SHALL NOT declare a copy of the upstream `hazard` type.
 - The module SHALL NOT declare a copy of the upstream `control` type.
-- TypeSpec SHALL be the only source of the generated schemas. Skeletons and
+- TypeSpec SHALL be the only source of the generated schemas. Templates and
   fixtures SHALL use synthetic, product-neutral names and authored values.
 
 ## Acceptance Criteria
@@ -61,7 +61,7 @@ NOT create a safety judgement.
 | FR-011-AC-2 | The manifest declares exactly the `references` targets stated here for each type; no other verb or target is admitted. | Test |
 | FR-011-AC-3 | The valid corpus contains a use scenario, a use error referencing that scenario, an existing hazard and an existing control, and an evaluation referencing the scenario and error; strict validation passes. | Test |
 | FR-011-AC-4 | The missing-target case reports `semantic.invalid-model-cell` and `MISSING-HAZARD-001`; the unsupported-target case reports `semantic.invalid-model-cell` and `RMP-001`. | Test |
-| FR-011-AC-5 | Each of the three new starter skeletons validates as shipped. | Test |
+| FR-011-AC-5 | Each of the three new starter templates validates as shipped. | Test |
 | FR-011-AC-6 | Every generated schema matches TypeSpec output. | Test |
 
 ## Dependencies

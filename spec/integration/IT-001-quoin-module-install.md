@@ -35,7 +35,7 @@ root when one can be given, so a developer's catalog is never left mutated.
 ## Inputs
 
 The module directory `spec_objects_safety/`, containing `manifest.yaml`, the
-emitted `schemas/` and the skeletons; every `data_schema` in it is the
+emitted `schemas/` and the templates; every `data_schema` in it is the
 reference form `{schema}`.
 
 ## Test Procedure
@@ -50,7 +50,7 @@ Each step performs one discrete action and has its own success criterion.
    - IT-001-SC-03: `spec-objects-safety` appears in the list.
 4. Load the installed module directory through Quire's registry loader.
    - IT-001-SC-04: every declared object type, including `hazard` and `failure_mode`, is registered.
-5. Validate a shipped skeleton against the installed copy.
+5. Validate a shipped template against the installed copy.
    - IT-001-SC-05: validation reports no `semantic.*` load failure, so the referenced schema resolved from the installed location.
 6. Restore the catalog to the state recorded in step 1.
    - IT-001-SC-06: the prior entry is reinstated, or the module is removed when none was installed.
@@ -58,7 +58,7 @@ Each step performs one discrete action and has its own success criterion.
 ## Expected Results
 
 The install succeeds, the module is listed, Quire registers every declared object type
-from the installed copy, a skeleton validates against it,
+from the installed copy, a template validates against it,
 and the developer's catalog ends the run in the state it started in. The test
 passes only when every per-step success criterion holds.
 
