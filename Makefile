@@ -13,7 +13,7 @@ CARGO ?= cargo
 # the endpoint tests of FR-012 need quire-rs FR-105.
 QUIRE_CLI_REV := c831e652ec21cf0d15dcfb9856b80dcec3897984
 QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
-FCD_REV := f609cac7924e5b201f63e63a72457b9e15910289
+FCD_REV := bd679ae6fd6b18fe060f805b23fa4544856341b5
 FCD_REPOSITORY ?= https://github.com/agent-ix/filament-core-data.git
 FCD_DIR := tools/native
 NATIVE_BIN := tools/native-bin
