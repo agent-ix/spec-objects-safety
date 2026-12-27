@@ -1201,7 +1201,7 @@ model RoleIndependenceReport {
   @minItems(2)
   @maxItems(2)
   @uniqueItems
-  relations: RelationDecl[];
+  relations?: RelationDecl[];
   clauses?: ClauseRef[];
   ...Record<never>;
 }
