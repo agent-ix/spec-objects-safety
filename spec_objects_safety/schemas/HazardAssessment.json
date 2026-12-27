@@ -4,16 +4,44 @@
   "type": "object",
   "properties": {
     "severity": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/SeverityAssessment.json"
+      "anyOf": [
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/Severity.json"
+        },
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/EpistemicState.json"
+        }
+      ]
     },
     "likelihood": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/LikelihoodAssessment.json"
+      "anyOf": [
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/Likelihood.json"
+        },
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/EpistemicState.json"
+        }
+      ]
     },
     "exposure": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ExposureAssessment.json"
+      "anyOf": [
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/Exposure.json"
+        },
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/EpistemicState.json"
+        }
+      ]
     },
     "controllability": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ControllabilityAssessment.json"
+      "anyOf": [
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/Controllability.json"
+        },
+        {
+          "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/EpistemicState.json"
+        }
+      ]
     },
     "rationale": {
       "type": "string",

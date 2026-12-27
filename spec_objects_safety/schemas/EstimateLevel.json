@@ -1,7 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/EstimateLevel.json",
-  "type": "string",
-  "minLength": 1,
-  "description": "A level a person enters on an estimate: any non-empty text that is none of\nthe three `EpistemicState` members. The project's acceptability policy names\nthe levels; this module fixes no list, so a project can use its own scale.\nExcluding the three members keeps a marker distinct from every level, so a\nproject cannot name a level `not_assessed`."
+  "anyOf": [
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/EstimateLevelText.json"
+    },
+    {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/EpistemicState.json"
+    }
+  ],
+  "description": "A level entered on an estimate, or one of the `EpistemicState` markers.\nA marker validates only through the marker branch."
 }

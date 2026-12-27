@@ -4,7 +4,16 @@
   "type": "object",
   "properties": {
     "phase": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/EstimatePhase.json"
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "pre_control"
+        },
+        {
+          "type": "string",
+          "const": "post_control"
+        }
+      ]
     }
   },
   "description": "The frontmatter keys of a risk estimate document that the manifest's\nrequired relations select on. `phase` is a top-level frontmatter key, so the\nrelation `where` clauses can name it and the engine sees it as declared.\nOpen to the identity keys every document carries."

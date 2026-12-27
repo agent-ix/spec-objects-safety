@@ -120,53 +120,6 @@ enum Controllability {
   C3,
 }
 
-/** A scored severity or one of the three distinct epistemic markers. */
-enum SeverityAssessment {
-  negligible,
-  marginal,
-  critical,
-  catastrophic,
-  `unknown`,
-  not_assessed,
-  not_applicable,
-}
-
-/** A scored likelihood or one of the three distinct epistemic markers. */
-enum LikelihoodAssessment {
-  incredible,
-  improbable,
-  remote,
-  occasional,
-  probable,
-  frequent,
-  `unknown`,
-  not_assessed,
-  not_applicable,
-}
-
-/** A scored exposure or one of the three distinct epistemic markers. */
-enum ExposureAssessment {
-  E0,
-  E1,
-  E2,
-  E3,
-  E4,
-  `unknown`,
-  not_assessed,
-  not_applicable,
-}
-
-/** A scored controllability or one of the three distinct epistemic markers. */
-enum ControllabilityAssessment {
-  C0,
-  C1,
-  C2,
-  C3,
-  `unknown`,
-  not_assessed,
-  not_applicable,
-}
-
 /**
  * Whether, and how directly, a failure can be observed before it causes harm.
  * `none` is a scored value — nothing observes this failure — and is the worst
@@ -177,17 +130,6 @@ enum Detection {
   indirect,
   direct,
   automatic,
-}
-
-/** A detection rating or one of the three distinct epistemic markers. */
-enum DetectionAssessment {
-  none,
-  indirect,
-  direct,
-  automatic,
-  `unknown`,
-  not_assessed,
-  not_applicable,
 }
 
 /**
@@ -239,10 +181,10 @@ enum LifecycleStatus {
  */
 @extension("additionalProperties", false)
 model HazardAssessment {
-  severity: SeverityAssessment;
-  likelihood: LikelihoodAssessment;
-  exposure?: ExposureAssessment;
-  controllability?: ControllabilityAssessment;
+  severity: Severity | EpistemicState;
+  likelihood: Likelihood | EpistemicState;
+  exposure?: Exposure | EpistemicState;
+  controllability?: Controllability | EpistemicState;
 
   @minLength(1)
   rationale: string;
@@ -264,7 +206,7 @@ model FailureAnalysis {
   @minLength(1)
   cause: string;
 
-  detection: DetectionAssessment;
+  detection: Detection | EpistemicState;
 
   ...Record<never>;
 }
@@ -477,8 +419,18 @@ enum EstimatePhase {
  * Excluding the three members keeps a marker distinct from every level, so a
  * project cannot name a level `not_assessed`.
  */
+@extension("not", #{ `enum`: #["unknown", "not_assessed", "not_applicable"] })
 @minLength(1)
-scalar EstimateLevel extends string;
+scalar EstimateLevelText extends string;
+
+/**
+ * A level entered on an estimate, or one of the `EpistemicState` markers.
+ * A marker validates only through the marker branch.
+ */
+union EstimateLevel {
+  EstimateLevelText,
+  EpistemicState,
+}
 
 /**
  * The judgement of a risk estimate: one person's view of how bad (`severity`)
@@ -543,7 +495,7 @@ model RiskEstimate {
  * Open to the identity keys every document carries.
  */
 model RiskEstimateFrontmatter {
-  phase?: EstimatePhase;
+  phase?: "pre_control" | "post_control";
 }
 
 // ---------------------------------------------------------------------------
@@ -896,14 +848,9 @@ model TensionResolutionRelationship {
   type: "resolved_by";
 }
 
-enum TensionRelationshipType {
-  conflicts_with,
-  resolved_by,
-}
-
-model TensionRelationship {
-  target: string;
-  type: TensionRelationshipType;
+union TensionRelationship {
+  TensionConflictRelationship,
+  TensionResolutionRelationship,
 }
 
 const tensionFrontmatterRules = #[
