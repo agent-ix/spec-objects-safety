@@ -89,7 +89,7 @@ fn role_independence_report_requires_met_and_both_source_links() {
     let (success, errors) = validate_replaced_cell(
         "role-report-wrong-link",
         "role_independence_report",
-        "target: INDEPENDENCE-POLICY-001",
+        "target: ix://example/INDEPENDENCE-POLICY-001",
         "target: HAZ-001",
     );
     assert!(!success, "a reference to another record type was accepted");
