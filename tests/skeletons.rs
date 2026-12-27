@@ -89,11 +89,11 @@ fn role_independence_report_requires_met_and_both_source_links() {
     let (success, errors) = validate_replaced_cell(
         "role-report-wrong-link",
         "role_independence_report",
-        "target: ix://example/INDEPENDENCE-POLICY-001",
-        "target: not-a-semantic-id",
+        "record: ix://example/INDEPENDENCE-POLICY-001",
+        "record: HAZ-001",
     );
-    assert!(!success, "a malformed source reference was accepted");
-    assert!(!errors.is_empty(), "the malformed link had no diagnostic");
+    assert!(!success, "a non-semantic source id was accepted");
+    assert!(!errors.is_empty(), "the invalid source id had no diagnostic");
 }
 
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
