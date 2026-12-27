@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/SeverityAssessment.json",
+  "type": "string",
+  "enum": [
+    "negligible",
+    "marginal",
+    "critical",
+    "catastrophic",
+    "unknown",
+    "not_assessed",
+    "not_applicable"
+  ],
+  "description": "A scored severity or one of the three distinct epistemic markers."
+}

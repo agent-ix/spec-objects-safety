@@ -1,0 +1,75 @@
+{
+  "providers": {
+    "module": [
+      "node_modules/@agent-ix/semantic-core/generated/json-schema"
+    ],
+    "compiler": [
+      "packages/semantic-core/generated/json-schema",
+      "packages/semantic-core/relation-carrier/generated/json-schema"
+    ]
+  },
+  "samples": {
+    "object_types": {
+      "hazard": {
+        "record": "native/samples/hazard.json"
+      },
+      "failure_mode": {
+        "record": "native/samples/failure_mode.json"
+      },
+      "harm": {
+        "record": "native/samples/harm.json"
+      },
+      "hazardous_situation": {
+        "record": "native/samples/hazardous_situation.json"
+      },
+      "risk_estimate": {
+        "record": "native/samples/risk_estimate.json"
+      },
+      "acceptability_policy": {
+        "record": "native/samples/acceptability_policy.json"
+      },
+      "residual_risk": {
+        "record": "native/samples/residual_risk.json"
+      },
+      "benefit_risk": {
+        "record": "native/samples/benefit_risk.json"
+      },
+      "overall_residual_risk_evaluation": {
+        "record": "native/samples/overall_residual_risk_evaluation.json"
+      },
+      "risk_management_plan": {
+        "record": "native/samples/risk_management_plan.json"
+      },
+      "risk_management_review": {
+        "record": "native/samples/risk_management_review.json"
+      },
+      "software_development_plan": {
+        "record": "native/samples/software_development_plan.json"
+      },
+      "configuration_management_plan": {
+        "record": "native/samples/configuration_management_plan.json"
+      },
+      "design_review": {
+        "record": "native/samples/design_review.json"
+      },
+      "use_scenario": {
+        "record": "native/samples/use_scenario.json"
+      },
+      "use_error": {
+        "record": "native/samples/use_error.json"
+      },
+      "usability_evaluation": {
+        "record": "native/samples/usability_evaluation.json"
+      },
+      "tension": {
+        "record": "native/samples/tension.json"
+      },
+      "independence_policy": {
+        "record": "native/samples/independence_policy.json"
+      },
+      "release_roles": {
+        "record": "native/samples/release_roles.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"fields":[{"name":"record_id","type":{"target":{"kind":"KernelScalar","value":"String"}},"identity":true}],"error":{"action_or_omission":"Synthetic incorrect action","consequence":"No external effect in the isolated lab"}}

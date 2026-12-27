@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/ControllabilityAssessment.json",
+  "type": "string",
+  "enum": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "unknown",
+    "not_assessed",
+    "not_applicable"
+  ],
+  "description": "A scored controllability or one of the three distinct epistemic markers."
+}

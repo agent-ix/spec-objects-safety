@@ -1,0 +1,1 @@
+{"fields":[{"name":"record_id","type":{"target":{"kind":"KernelScalar","value":"String"}},"identity":true}],"scenario":{"user_goal":"Synthetic lab task","intended_actions":"Use the emulated service","conditions":"Isolated lab environment"}}

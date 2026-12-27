@@ -13,6 +13,13 @@ CARGO ?= cargo
 # the endpoint tests of FR-012 need quire-rs FR-105.
 QUIRE_CLI_REV := c831e652ec21cf0d15dcfb9856b80dcec3897984
 QUIRE_RS_REV := 721ade58f61593df7cf92a15ef63964aea8f5df3
+FCD_REV := ced6fc616ac2394c6494105d583f9f4e2d4e3c92
+FCD_REPOSITORY ?= https://github.com/agent-ix/filament-core-data.git
+FCD_DIR := tools/native
+SEMANTIC_CORE_044_DIR := tools/semantic-core-044
+SEMANTIC_CORE_044_REV := 5a665fc572cc7eef349946d0a0f98be75f1b1065
+NATIVE_BIN := tools/native-bin
+MODULE_PACKAGE := $(NATIVE_BIN)/bin/module-package
 
 # The Security module at a commit: no release declares a control's `status` or
 # `validity_interval` (FR-012).
@@ -29,6 +36,8 @@ help:
 	@echo "make format         - cargo fmt"
 	@echo "make ci             - everything CI runs"
 	@echo "make pack           - npm pack --dry-run"
+	@echo "make native-setup   - build the pinned native compiler and install its dependencies"
+	@echo "make native-lower   - check native declarations and samples"
 	@echo "make clean          - remove installed tools and build output"
 
 .PHONY: install
@@ -58,6 +67,30 @@ modules:
 	$(CARGO) install --force --git https://github.com/agent-ix/quire-cli --rev $(QUIRE_CLI_REV) --root tools/quire-cli \
 		--config "patch.'https://github.com/agent-ix/quire-rs'.quire-rs.path='$(CURDIR)/tools/quire-rs'" quire-cli
 
+.PHONY: native-compiler
+native-compiler:
+	test -d $(FCD_DIR)/.git || git init --quiet $(FCD_DIR)
+	git -C $(FCD_DIR) fetch --quiet --depth 1 $(FCD_REPOSITORY) $(FCD_REV)
+	git -C $(FCD_DIR) checkout --quiet --detach $(FCD_REV)
+	cd $(FCD_DIR) && CARGO_NET_OFFLINE=false CARGO_TARGET_DIR=target $(CARGO) install --locked \
+		--path crates/semantic-compiler --root $(CURDIR)/$(NATIVE_BIN)
+
+.PHONY: native-semantic-core-044
+native-semantic-core-044:
+	test -d $(SEMANTIC_CORE_044_DIR)/.git || git init --quiet $(SEMANTIC_CORE_044_DIR)
+	git -C $(SEMANTIC_CORE_044_DIR) fetch --quiet --depth 1 $(FCD_REPOSITORY) $(SEMANTIC_CORE_044_REV)
+	git -C $(SEMANTIC_CORE_044_DIR) checkout --quiet --detach $(SEMANTIC_CORE_044_REV)
+
+.PHONY: native-setup
+native-setup: install modules native-compiler native-semantic-core-044
+	cd $(FCD_DIR) && pnpm install --frozen-lockfile
+	cd $(FCD_DIR) && poetry env use python3.13 && poetry install
+	cd $(FCD_DIR) && CARGO_NET_OFFLINE=false $(CARGO) fetch --locked --manifest-path crates/module-dataclass/Cargo.toml
+
+.PHONY: native-lower
+native-lower: install modules native-compiler native-semantic-core-044
+	$(MODULE_PACKAGE) check --repository . --module spec_objects_safety
+
 .PHONY: test
 test:
 	$(CARGO) test --locked
@@ -80,4 +113,4 @@ pack:
 
 .PHONY: clean
 clean:
-	rm -rf node_modules tools/node_modules tools/quire-cli tools/quire-rs tools/spec-objects-security target
+	rm -rf node_modules tools/node_modules tools/quire-cli tools/quire-rs tools/spec-objects-security target $(FCD_DIR) $(SEMANTIC_CORE_044_DIR) $(NATIVE_BIN)
