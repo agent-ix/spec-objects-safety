@@ -1,9 +1,0 @@
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/TensionRelationshipType.json",
-  "type": "string",
-  "enum": [
-    "conflicts_with",
-    "resolved_by"
-  ]
-}
