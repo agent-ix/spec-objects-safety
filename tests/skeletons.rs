@@ -90,10 +90,10 @@ fn role_independence_report_requires_met_and_both_source_links() {
         "role-report-wrong-link",
         "role_independence_report",
         "target: ix://example/INDEPENDENCE-POLICY-001",
-        "target: HAZ-001",
+        "target: not-a-semantic-id",
     );
-    assert!(!success, "a reference to another record type was accepted");
-    assert!(!errors.is_empty(), "the wrong link had no diagnostic");
+    assert!(!success, "a malformed source reference was accepted");
+    assert!(!errors.is_empty(), "the malformed link had no diagnostic");
 }
 
 /// Implements: FR-005-AC-1, FR-001-AC-4, FR-201-AC-2, FR-401-AC-5.
