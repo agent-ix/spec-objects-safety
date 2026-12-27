@@ -23,6 +23,10 @@
     "independence_policy": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-objects-safety/RoleIndependenceSourceRecord.json"
     },
+    "input_json": {
+      "type": "string",
+      "minLength": 2
+    },
     "report_json": {
       "type": "string",
       "minLength": 2
@@ -48,6 +52,7 @@
     "outcome",
     "release_roles",
     "independence_policy",
+    "input_json",
     "report_json",
     "relations"
   ],

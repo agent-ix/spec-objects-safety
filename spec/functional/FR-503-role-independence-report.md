@@ -150,7 +150,7 @@ policy are met.
 | FR-503-AC-14 | A holder of a role that no row of the policy names gives `role_without_rules`; a role that the policy names only from a higher level gives none. | Test |
 | FR-503-AC-15 | Organisations that differ in Unicode composition or in an invisible character are equal. Organisations, units, identities or names of people that differ only in punctuation, spaces between letters or accents give `spelling_unclear`. No such pair gives `met`, also when a third row links the two people. Values that differ in a vowel sign that is written as a mark are not alike; values that differ only in an accent are. Values that differ only in a Hebrew point, an Arabic vowel or hamza mark, or a Devanagari nasal sign are alike. Values that differ only by one of the second spellings listed above are alike. | Test |
 | FR-503-AC-16 | `none`, `n/a` and a dash as identity, organisation or unit give the same finding as `unknown`. | Test |
-| FR-503-AC-17 | A typed `role_independence_report` record contains a `met` report, references exactly the validated release_roles and independence_policy records, and records their SHA-256 digests. The record type cannot represent `missing` or `not_met` as accepted evidence. | Test |
+| FR-503-AC-17 | A typed `role_independence_report` record contains the semantic inputs and approval trails used for its `met` report, references exactly the validated release_roles and independence_policy records, and records their SHA-256 digests. A consumer can reproduce the report from those inputs. The record type cannot represent `missing` or `not_met` as accepted evidence. | Test |
 
 ## Dependencies
 

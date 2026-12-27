@@ -12,6 +12,7 @@ independence_policy:
   record: INDEPENDENCE-POLICY-001
   path: spec/INDEPENDENCE-POLICY-001.md
   sha256: abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789
+input_json: '{"release_roles":{},"independence_policy":{},"approval_trails":[]}'
 report_json: '{"outcome":"met","items":[]}'
 relationships:
   - target: RELEASE-ROLES-001

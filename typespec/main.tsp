@@ -1193,6 +1193,9 @@ model RoleIndependenceReport {
   independence_policy: RoleIndependenceSourceRecord;
 
   @minLength(2)
+  input_json: string;
+
+  @minLength(2)
   report_json: string;
 
   @minItems(2)
