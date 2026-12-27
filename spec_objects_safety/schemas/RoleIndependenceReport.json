@@ -53,8 +53,7 @@
     "release_roles",
     "independence_policy",
     "input_json",
-    "report_json",
-    "relations"
+    "report_json"
   ],
   "unevaluatedProperties": {
     "not": {}

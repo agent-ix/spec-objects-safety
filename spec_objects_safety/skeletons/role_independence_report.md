@@ -14,11 +14,6 @@ independence_policy:
   sha256: abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789
 input_json: '{"release_roles":{},"independence_policy":{},"approval_trails":[]}'
 report_json: '{"outcome":"met","items":[]}'
-relations:
-  - target: RELEASE-ROLES-001
-    type: references
-  - target: INDEPENDENCE-POLICY-001
-    type: references
 relationships:
   - target: RELEASE-ROLES-001
     type: references
